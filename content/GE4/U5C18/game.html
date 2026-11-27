@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In the Afternoon (GE4 U5C18)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  color:#123c1e;padding:10px 12px 30px;overflow-x:hidden;
+  transition:background 1.2s ease;
+  background:linear-gradient(180deg,#2f7fd6 0%,#5aa7e8 55%,#a8d4f5 100%);
+}
+body.morning{background:linear-gradient(180deg,#7fa8dd 0%,#b9d4f0 55%,#ffe2b8 100%)}
+
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+/* ---------- TOP BAR ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:900px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(1.1em,3.4vw,1.8em);color:#fff;text-shadow:2px 2px 8px rgba(0,0,0,.35)}
+.togs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc{background:rgba(255,255,255,.25);padding:4px 14px;border-radius:20px;font-size:.85em;font-weight:900;color:#fff;white-space:nowrap;backdrop-filter:blur(4px)}
+.clockchip{background:rgba(255,255,255,.25);padding:4px 14px;border-radius:20px;font-size:.95em;font-weight:900;color:#fff;white-space:nowrap;backdrop-filter:blur(4px)}
+.tg{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);border-radius:20px;padding:4px 12px;font-size:.88em;font-weight:900;cursor:pointer;user-select:none;color:rgba(255,255,255,.8);transition:all .2s;white-space:nowrap}
+.tg.on{color:#1b5e20;border-color:#2ed573;background:rgba(46,213,115,.4);box-shadow:0 0 14px rgba(46,213,115,.5)}
+.tg:hover{transform:scale(1.05)}
+
+/* ---------- STAGE = SKY ---------- */
+.stage{width:100%;max-width:900px;position:relative;overflow:hidden;
+  border:3px solid rgba(255,255,255,.65);border-radius:24px;
+  min-height:clamp(340px,52vh,460px);
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(180deg,#1e63c8 0%,#2f7fd6 45%,#6fb3ee 100%);
+  transition:background 1.2s ease;}
+.stage.morning{background:linear-gradient(180deg,#7fa8dd 0%,#b9d4f0 55%,#ffe2b8 100%)}
+.stage .sun{position:absolute;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,#fff7c2 0%,#ffd94d 45%,rgba(255,217,77,0) 72%);
+  transition:all 1.2s ease;pointer-events:none}
+.stage.afternoon .sun{top:14px;left:26px;right:auto;opacity:.95;animation:corona 5s ease-in-out infinite}
+@keyframes corona{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.stage.morning .sun{top:auto;bottom:14%;left:auto;right:6%;opacity:.7;transform:scale(.85)}
+.stage .cloud{position:absolute;opacity:.85;pointer-events:none;animation:drift linear infinite;font-size:2.2em;transition:opacity 1.2s ease;white-space:nowrap}
+.stage.afternoon .cloud{opacity:0}
+.stage .lazycloud{position:absolute;top:16%;left:0;pointer-events:none;font-size:2.4em;opacity:0;transition:opacity 1.2s ease;white-space:nowrap}
+.stage.afternoon .lazycloud{opacity:.75;animation:lazedrift 95s linear infinite}
+@keyframes lazedrift{from{transform:translateX(105vw)}to{transform:translateX(-16vw)}}
+@keyframes drift{from{transform:translateX(-14vw)}to{transform:translateX(105vw)}}
+.fog{position:absolute;left:0;bottom:-6px;width:220%;height:30%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:4;
+  background:radial-gradient(ellipse 45% 60% at 20% 80%,rgba(255,255,255,.85),transparent 70%),
+             radial-gradient(ellipse 55% 70% at 60% 90%,rgba(255,255,255,.75),transparent 70%),
+             radial-gradient(ellipse 40% 55% at 90% 85%,rgba(255,255,255,.8),transparent 70%)}
+.fog2{position:absolute;left:-40%;bottom:-4px;width:220%;height:22%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:4;
+  background:radial-gradient(ellipse 50% 65% at 30% 85%,rgba(255,255,255,.9),transparent 70%),
+             radial-gradient(ellipse 45% 60% at 75% 90%,rgba(255,255,255,.85),transparent 70%)}
+.stage.morning .fog{opacity:.75;animation:fogcrawl 26s linear infinite}
+.stage.morning .fog2{opacity:.55;animation:fogcrawl 17s linear infinite reverse}
+@keyframes fogcrawl{from{transform:translateX(0)}to{transform:translateX(-9%)}}
+
+/* ---------- SCENE: KID + PLUS + ACTIVITY ---------- */
+.scene{position:relative;z-index:5;display:flex;align-items:flex-end;justify-content:center;gap:2vmin;
+  margin:10px 0 4px;min-height:clamp(170px,28vh,250px);width:100%;padding:0 12px}
+.kidimg{height:clamp(150px,25vh,220px);width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));
+  animation:kidIn .5s cubic-bezier(.34,1.56,.64,1);transition:transform .5s cubic-bezier(.34,1.3,.64,1)}
+@keyframes kidIn{from{transform:translateY(60px) scale(.5);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.scene.split .kidimg{transform:translateX(-4vmin)}
+.plus{display:none;font-weight:900;font-size:clamp(48px,9vh,84px);color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.35);
+  align-self:center;opacity:0;transform:scale(0);transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.scene.split .plus{display:block;opacity:1;transform:scale(1)}
+.actwrap{display:none;flex-direction:column;align-items:center;align-self:center;
+  opacity:0;transform:scale(0) rotate(-10deg);transition:all .5s .15s cubic-bezier(.34,1.56,.64,1)}
+.scene.split .actwrap{display:flex;opacity:1;transform:scale(1) rotate(0)}
+.actimg{height:clamp(110px,19vh,170px);width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.wordchip{background:#fff;border:3px solid #f9ca24;color:#4a3200;font-weight:900;
+  font-size:clamp(.85em,2.2vw,1.1em);padding:3px 16px;border-radius:40px;margin-top:6px;
+  box-shadow:0 6px 16px rgba(0,0,0,.2);white-space:nowrap}
+.kidtag{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;
+  background:#fff;border:2px solid #2ed573;color:#1a5c2e;font-weight:900;font-size:15px;padding:1px 10px;border-radius:12px}
+
+/* ---------- BUBBLE ---------- */
+.bubble{position:relative;z-index:7;width:calc(100% - 24px);max-width:700px;margin:14px auto 4px;min-height:56px;
+  background:rgba(255,255,255,.92);border:3px solid #fff;border-radius:20px;padding:8px 16px;text-align:center;
+  display:flex;flex-direction:column;justify-content:center;gap:4px;
+  font-size:clamp(.95em,2.4vw,1.4em);font-weight:900;line-height:1.4;color:#1a5c2e;transition:.35s;
+  box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.bubble .row{animation:fadeUp .35s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bubble.bigquestion{border-color:#f9ca24;background:#fffbe8}
+.hl-q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.hl-a{background:rgba(46,213,115,.35);border-radius:8px;padding:0 7px}
+
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:56px;position:relative;z-index:7;margin:8px 0 10px}
+.btn{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(1em,2.6vw,1.2em);border:none;border-radius:50px;
+  padding:12px 36px;cursor:pointer;transition:all .2s;color:#3d2c00}
+.btn:hover{transform:scale(1.06)}
+.btn:active{transform:scale(.97)}
+.btn.b-q{background:linear-gradient(135deg,#f9ca24,#f0932b);box-shadow:0 8px 24px rgba(249,202,36,.5);animation:glow 2s ease-in-out infinite}
+.btn.b-a{background:linear-gradient(135deg,#7bed9f,#2ed573);box-shadow:0 8px 24px rgba(46,213,115,.5)}
+.btn.b-n{background:linear-gradient(135deg,#81d4fa,#29b6f6);box-shadow:0 8px 24px rgba(41,182,246,.5);animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+
+/* ---------- START OVERLAY ---------- */
+.startov{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#2f7fd6 0%,#5aa7e8 55%,#a8d4f5 100%);padding:16px;cursor:pointer}
+.startov .card{background:rgba(255,255,255,.95);border-radius:26px;max-width:620px;width:100%;padding:24px 28px;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;color:#123c1e;max-height:92vh;overflow:auto}
+.startov h2{font-size:clamp(1.4em,4.5vw,2em);margin-bottom:2px}
+.startov .sub{font-weight:700;color:#3f7d52;margin-bottom:12px}
+.startov ol{text-align:left;margin:10px 0 14px 22px;font-weight:700;line-height:1.55;font-size:clamp(.9em,2.5vw,1.02em)}
+.startov .tgt{background:rgba(46,213,115,.15);border:2px solid #2ed573;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.startov .tgt .t{font-size:.8em;font-weight:900;letter-spacing:1px;color:#2e7d43;text-transform:uppercase;margin-bottom:4px}
+.startov .tgt .s{font-weight:900;font-size:clamp(.95em,2.6vw,1.1em);line-height:1.5}
+.startov .tgt .q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.startov .tap{font-weight:900;color:#c0392b;animation:blinkT 1.4s ease-in-out infinite}
+@keyframes blinkT{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media(max-width:640px){
+  .actimg{height:90px}
+  .kidimg{height:120px}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="topbar">
+  <h1>🌤️ In the Afternoon</h1>
+  <div class="togs">
+    <button class="tg" id="amBtn" onclick="toggleMix()">🎲 mix morning/afternoon</button>
+    <button class="tg" id="vocBtn" onclick="toggleVocab()">📚 review vocabulary</button>
+    <span class="rc" id="rc">Round 1</span>
+    <span class="clockchip" id="clockChip">⏰ 3:00</span>
+    <button class="tg on" id="sndBtn" onclick="toggleSound()">🔊</button>
+  </div>
+</div>
+
+<div class="stage afternoon" id="stage">
+  <div class="sun"></div>
+  <div class="cloud" style="top:10%;animation-duration:60s">☁️</div>
+  <div class="cloud" style="top:22%;animation-duration:85s;animation-delay:-40s;font-size:1.8em">☁️</div>
+  <div class="cloud" style="top:6%;animation-duration:100s;animation-delay:-70s;font-size:1.5em">☁️</div>
+  <div class="lazycloud">☁️</div>
+  <div class="fog"></div><div class="fog2"></div>
+  <div class="scene" id="scene"></div>
+  <div class="bubble" id="speech" style="display:none"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<div class="startov" id="startOv">
+  <div class="card">
+    <h2>🌤️ In the Afternoon</h2>
+    <div class="sub">GE4 Unit 5 Class 18 — What does he/she do?</div>
+    <div class="tgt">
+      <div class="t">Target structures</div>
+      <div class="s"><span class="q">What does he/she do in the afternoon?</span><br>In the afternoon, he <b>takes a nap</b>. / she <b>rides a scooter</b>.</div>
+    </div>
+    <ol>
+      <li>Invite two students — one asks, one answers (class joins in).</li>
+      <li>Look — a boy or a girl! The asker asks the class.</li>
+      <li>Press <b>“❓ Reveal Question”</b> — ask and answer together, then the <b>+ activity</b> pops in. Say what it is!</li>
+      <li>Everyone answers aloud. Press <b>“🗣️ Reveal Answer”</b> and say the full sentence together.</li>
+      <li>Swap roles — <b>“☀️ Next Round”</b>. Optional toggles on top: <b>🎲 mix morning/afternoon</b> (random sky each round — the time is in the question and the answer!) and <b>📚 review vocabulary</b> (adds more activities).</li>
+    </ol>
+    <div class="tap">👆 Tap anywhere to start</div>
+  </div>
+</div>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".built"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose",".wrongbrick"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .rbubble";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<script>
+/* ============ ACTIVITIES (C18 + vocabulary review) ============
+   Object PNGs per conventions §6. The 10 review items are
+   toggled into the pool by the "review vocabulary" button. */
+const ACTS=[
+  {id:'nap',     chip:'take a nap',       third:'takes a nap',       img:'assets/nap.png'},
+  {id:'bath',    chip:'take a bath',      third:'takes a bath',      img:'assets/bath.png'},
+  {id:'kite',    chip:'fly a kite',       third:'flies a kite',      img:'assets/kite.png'},
+  {id:'scooter', chip:'ride a scooter',   third:'rides a scooter',   img:'assets/scooter.png'},
+  {id:'bike',    chip:'ride a bike',      third:'rides a bike',      img:'assets/bike.png'},
+  {id:'library', chip:'go to the library',third:'goes to the library',img:'assets/library.png'},
+  {id:'clean',     chip:'clean the room',     third:'cleans the room',     img:'assets/clean.png',     review:true},
+  {id:'chat',      chip:'chat with friends',  third:'chats with friends',  img:'assets/chat.png',      review:true},
+  {id:'cook',      chip:'cook food',          third:'cooks food',          img:'assets/cook.png',      review:true},
+  {id:'tv',        chip:'watch TV',           third:'watches TV',          img:'assets/tv.png',        review:true},
+  {id:'newspaper', chip:'read a newspaper',   third:'reads a newspaper',   img:'assets/newspaper.png', review:true},
+  {id:'school',    chip:'go to school',       third:'goes to school',      img:'assets/school.png',    review:true},
+  {id:'shop',      chip:'go to the shop',     third:'goes to the shop',    img:'assets/shop.png',      review:true},
+  {id:'noodles',   chip:'eat noodles',        third:'eats noodles',        img:'assets/noodles.png',   review:true},
+  {id:'burger',    chip:'eat a hamburger',    third:'eats a hamburger',    img:'assets/burger.png',    review:true},
+  {id:'pizza',     chip:'eat a pizza',        third:'eats a pizza',        img:'assets/pizza.png',     review:true}
+];
+const KIDS=[
+  {p:'he', who:'the boy', img:'assets/kid_boy.png'},
+  {p:'she', who:'the girl', img:'assets/kid_girl.png'}
+];
+const byId=id=>ACTS.find(a=>a.id===id);
+
+/* ============ WeightedPool (conventions §1B) ============ */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i]}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+
+/* ============ STATE ============ */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),scene=$('scene'),speech=$('speech'),controls=$('controls'),
+      rc=$('rc'),clockChip=$('clockChip'),startOv=$('startOv');
+let round=0,soundOn=true,AC=null;
+let current=null,kid=null,pool=null;
+let randMode=false,vocabReview=false,roundDay='afternoon';
+const kidPool=new WeightedPool([0,1]);
+const dayPool=new WeightedPool(['morning','afternoon']);
+const qp=new URLSearchParams(location.search);
+
+function activeActs(){return ACTS.filter(a=>!a.review||vocabReview)}
+function rebuildPool(){pool=new WeightedPool(activeActs().map(a=>a.id))}
+function daypart(){return randMode?roundDay:'afternoon'}
+function preload(list){list.forEach(a=>{const i=new Image();i.src=a.img})}
+
+/* ============ SOUND (synth, conventions §5) ============ */
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function tone(f,type,dur,vol,del){
+  if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);
+}
+function playPop(f){tone(f||520,'sine',.12,.22)}
+function playDing(){tone(880,'triangle',.15,.2);tone(1320,'triangle',.18,.16,.08)}
+function playFanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,'triangle',.2,.2,i*.1))}
+function toggleSound(){soundOn=!soundOn;$('sndBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)initAudio()}
+
+/* ============ CONFETTI ============ */
+const cv=$('confetti'),cx2=cv.getContext('2d');let parts=[],confOn=false;
+function sizeCanvas(){cv.width=innerWidth;cv.height=innerHeight}
+sizeCanvas();addEventListener('resize',sizeCanvas);
+function boom(x,y,n){
+  const cols=['#f9ca24','#2ed573','#ff6b6b','#54a0ff','#ff9f43','#eccc68'];
+  for(let i=0;i<n;i++){
+    parts.push({x,y,vx:(Math.random()-.5)*13,vy:-3-Math.random()*8,g:.28,
+      s:5+Math.random()*7,c:cols[~~(Math.random()*cols.length)],r:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:70+Math.random()*40});
+  }
+  if(!confOn){confOn=true;requestAnimationFrame(confTick)}
+}
+function confTick(){
+  cx2.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life--;
+    cx2.save();cx2.translate(p.x,p.y);cx2.rotate(p.r);cx2.globalAlpha=Math.min(1,p.life/40);
+    cx2.fillStyle=p.c;cx2.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx2.restore();
+  }
+  if(parts.length)requestAnimationFrame(confTick);else confOn=false;
+}
+
+/* ============ SKY + CLOCK ============ */
+function applySky(){
+  stage.className='stage '+daypart();
+  document.body.className=daypart();
+}
+function setClock(){
+  let h,m;
+  if(daypart()==='morning'){h=6+~~(Math.random()*4);m=~~(Math.random()*60)}        // 6:00–9:59
+  else{h=12+~~(Math.random()*6);m=~~(Math.random()*60)}                             // 12:00–17:59
+  clockChip.textContent='⏰ '+h+':'+String(m).padStart(2,'0');
+}
+
+/* ============ TOGGLES ============ */
+function toggleMix(){
+  initAudio();playPop(600);
+  randMode=!randMode;
+  $('amBtn').classList.toggle('on',randMode);
+  applySky();setClock();
+}
+function toggleVocab(){
+  initAudio();playPop(640);
+  vocabReview=!vocabReview;
+  $('vocBtn').classList.toggle('on',vocabReview);
+  rebuildPool();
+  if(vocabReview)preload(ACTS.filter(a=>a.review));   // warm the new pictures
+}
+
+/* ============ FLOW (endless) ============ */
+function newRound(){
+  round++;
+  rc.textContent='Round '+round;
+  if(qp.get('act')&&round===1)current=byId(qp.get('act'));
+  else current=byId(pool.pick());
+  kid=(qp.get('kid')&&round===1)?KIDS[qp.get('kid')==='girl'?1:0]:KIDS[kidPool.pick()];
+  if(qp.get('mode')==='morning'&&round===1)roundDay='morning';   // debug: force one round
+  else if(randMode)roundDay=dayPool.pick();     // random each round; only used in mix mode
+  else roundDay='afternoon';
+  setClock();
+  applySky();
+  scene.className='scene';
+  scene.innerHTML='<img class="kidimg" src="'+kid.img+'" alt="'+kid.who+'">'+
+    '<span class="plus">+</span>'+
+    '<div class="actwrap"><img class="actimg" src="'+current.img+'" alt="'+current.chip+'"></div>';
+  speech.style.display='none';      // no prompt — straight to the question
+  controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+  setTimeout(()=>playPop(560),200);
+}
+function revealQuestion(){
+  initAudio();playDing();
+  scene.classList.add('split');     // kid slides left, + and activity pop in
+  speech.style.display='';
+  speech.className='bubble bigquestion';
+  speech.innerHTML='<div class="row"><span class="hl-q">What does '+kid.p+' do in the '+daypart()+'?</span></div>';
+  controls.innerHTML='<button class="btn b-a" onclick="revealAnswer()">🗣️ Reveal Answer</button>';
+}
+function revealAnswer(){
+  initAudio();playFanfare();
+  speech.className='bubble solid';
+  speech.innerHTML='<div class="row">In the '+daypart()+', '+kid.p+' <span class="hl-a">'+current.third+'</span>.</div>';
+  boom(innerWidth*.5,innerHeight*.32,55);
+  controls.innerHTML='<button class="btn b-n" onclick="nextRound()">☀️ Next Round</button>';
+}
+function nextRound(){playPop(700);newRound()}
+
+/* ============ START ============ */
+function startGame(){
+  if(startOv)startOv.remove();
+  initAudio();
+  if(qp.get('mode')==='random'){randMode=true;$('amBtn').classList.add('on')}
+  else if(qp.get('mode')==='morning'){randMode=true;roundDay='morning';$('amBtn').classList.add('on')}   // debug: force one round
+  if(qp.get('vocab')==='1'){vocabReview=true;$('vocBtn').classList.add('on')}
+  rebuildPool();
+  preload(activeActs());      // warm every active picture BEFORE the first round
+  applySky();
+  newRound();
+  if(qp.get('phase')==='question')revealQuestion();
+  else if(qp.get('phase')==='answer'){revealQuestion();setTimeout(revealAnswer,800)}
+}
+startOv.addEventListener('click',startGame,{once:true});
+if(qp.get('go'))startGame();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

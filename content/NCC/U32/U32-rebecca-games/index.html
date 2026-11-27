@@ -104,7 +104,7 @@
 
 <header>
   <div class="brand">🤒 Can Rebecca Come Out and Play?
-    <small>NCC1-3 · Unit 32 · Bonus Games · Class K6068</small>
+    <small>NCC1-3 · Unit 32 · Bonus Games</small>
   </div>
   <div id="stars">⭐ 0</div>
 </header>
@@ -149,11 +149,11 @@
   <details class="teacher">
     <summary>🧑‍🏫 Teacher cheat-sheet (offline extensions)</summary>
     <ul>
-      <li><b>Before “Feed Rebecca”:</b> ask Joey what HE eats when he's ill — <i>“When I have a cold, I eat…”</i> — then play.</li>
+      <li><b>Before “Feed Rebecca”:</b> ask the students what THEY eat when they're ill — <i>“When I have a cold, I eat…”</i> — then play.</li>
       <li><b>Keep It Right → TPR:</b> after each sentence, act it out (wrap a blanket, close the door, shush the baby). Then give silly commands: “Keep the teacher quiet!” 😄</li>
-      <li><b>Doctor, Doctor → reverse charades:</b> after the quiz, Joey acts an illness, you guess: “You look terrible! Do you have an earache?”</li>
+      <li><b>Doctor, Doctor → reverse charades:</b> after the quiz, a student acts an illness, you guess: “You look terrible! Do you have an earache?”</li>
       <li><b>Finish the Dialogue → role play:</b> swap roles, then change the illness (measles! mumps!) and re-perform the call.</li>
-      <li><b>Sensible or Silly → make your own:</b> Joey invents 2 silly sentences for YOU to judge. Kids love catching the teacher out.</li>
+      <li><b>Sensible or Silly → make your own:</b> the students invent 2 silly sentences for YOU to judge. Kids love catching the teacher out.</li>
       <li><b>Exit ticket:</b> “Chocolate always makes me feel better” — agree or disagree? What makes <i>you</i> feel better? (…because…)</li>
     </ul>
   </details>
@@ -477,7 +477,7 @@ document.getElementById('doc-next').onclick=()=>{
   if(docI>=docOrder.length){
     sfx.win(); confetti(); markDone('doctor');
     const el=document.getElementById('doc-final'); el.style.display='block';
-    el.innerHTML=`🏁 Clinic closed! You diagnosed ${docScore}/${docOrder.length} patients ${docScore>=7?'— Doctor Joey, M.D.! 🥼':''}`;
+    el.innerHTML=`🏁 Clinic closed! You diagnosed ${docScore}/${docOrder.length} patients ${docScore>=7?'— certified doctor! 🥼':''}`;
     document.getElementById('doc-next').style.display='none';
   } else renderDoc();
 };

@@ -1,0 +1,9 @@
+{
+  "name": "oneself-flashcards",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NCC1-3 U33 reflexive pronouns flashcard game",
+  "scripts": {
+    "dev": "node server.js"
+  }
+}

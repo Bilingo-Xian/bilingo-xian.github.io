@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE8 · U1C3 · How Can I Get There? — Directions</title>
+<style>
+  :root{
+    --ink:#2b2b3a; --card:#ffffff; --there:#ff5d8f; --grass:#cfe8b8; --good:#2e9e5b; --pre:#3f8fe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(160deg,#cfe8ff 0%,#d8f0d0 60%,#ffe9c7 100%);
+    color:var(--ink);overflow:hidden;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:10px;padding:10px 12px;max-width:1500px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;background:var(--card);
+    border:3px solid var(--ink);border-radius:18px;padding:6px 14px;box-shadow:0 4px 0 rgba(43,43,58,.25);flex:none;}
+  #topbar .title{font-size:clamp(16px,2vw,23px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:10px;font-weight:700;color:#777;letter-spacing:1px;}
+  #qcount{margin-left:auto;font-size:clamp(12px,1.6vw,16px);font-weight:800;background:#fff3d6;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.6vw,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);border-radius:12px;
+    padding:5px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(43,43,58,.25);white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  #soundbtn{font-size:17px;padding:4px 9px;}
+  #speedbtn.on{background:#e2f6e9;}
+
+  /* ---------- question bar ---------- */
+  #qbar{background:var(--card);border:3px solid var(--ink);border-radius:20px;
+    padding:8px 16px;box-shadow:0 5px 0 rgba(43,43,58,.22);
+    display:flex;align-items:center;gap:14px;flex-wrap:nowrap;flex:none;min-height:64px;}
+  #destchip{display:flex;align-items:center;gap:12px;min-width:0;}
+  #chipicon{width:clamp(44px,6vh,62px);height:clamp(44px,6vh,62px);flex:none;}
+  #ask{font-size:clamp(19px,3vh,31px);font-weight:900;white-space:nowrap;}
+  #destlabel{font-size:clamp(19px,3vh,31px);font-weight:900;white-space:nowrap;}
+  .th{color:var(--there);}
+  .pre{color:var(--pre);}
+
+  /* ---------- main: map + panel ---------- */
+  #main{flex:1;min-height:0;display:flex;gap:12px;}
+  #mapwrap{flex:1.5;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;}
+  #board{position:relative;background:var(--grass);border:4px solid var(--ink);border-radius:20px;
+    box-shadow:0 6px 0 rgba(43,43,58,.22);overflow:visible; /* walker head may rise above the top edge */
+    background-image:radial-gradient(rgba(43,43,58,.10) 1.5px, transparent 1.6px);background-size:22px 22px;}
+  .tile{position:absolute;user-select:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));
+    transition:left .55s cubic-bezier(.3,1.3,.4,1),top .55s cubic-bezier(.3,1.3,.4,1),opacity .45s,transform .45s;}
+  .tile svg{display:block;pointer-events:none;}
+  .tlabel{display:none;position:absolute;left:3px;right:3px;bottom:3px;background:rgba(255,255,255,.92);
+    border-radius:6px;font-weight:800;text-align:center;padding:1px 2px;pointer-events:none;
+    font-size:calc(var(--cell,72px)*0.135);line-height:1.15;border:1.5px solid rgba(43,43,58,.35);}
+  body.showlabels .tile .tlabel{display:block;}
+  #routesvg{position:absolute;left:0;top:0;z-index:620;pointer-events:none;}
+  #walker{position:absolute;z-index:860;pointer-events:none;transform-origin:50% 100%;}
+  #walker svg{display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));}
+  .pin{position:absolute;z-index:840;pointer-events:none;}
+  .star{position:absolute;z-index:840;pointer-events:none;animation:starbob 1.2s ease-in-out infinite;}
+  @keyframes starbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .flag{position:absolute;z-index:850;background:#e64545;color:#fff;font-weight:900;text-align:center;
+    border:2.5px solid var(--ink);border-radius:8px;pointer-events:none;white-space:nowrap;
+    font-size:calc(var(--cell,72px)*0.16);padding:2px 8px;}
+
+  #panel{flex:1;min-width:280px;max-width:470px;background:var(--card);border:3px solid var(--ink);border-radius:20px;
+    box-shadow:0 5px 0 rgba(43,43,58,.22);padding:14px;display:flex;flex-direction:column;gap:10px;}
+  #panel h2{font-size:clamp(17px,2.4vh,24px);font-weight:900;}
+  #steps{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px;}
+  .step{display:none;align-items:center;gap:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:14px;
+    padding:9px 12px;font-size:clamp(15px,2.2vh,22px);font-weight:900;line-height:1.25;
+    animation:stepIn .45s cubic-bezier(.3,1.4,.4,1) both;}
+  .step.arrive{background:#eafaf0;border-color:#7fce9d;}
+  .step .arrow{flex:none;width:clamp(34px,4.6vh,46px);height:clamp(34px,4.6vh,46px);}
+  @keyframes stepIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+  #stephint{font-size:clamp(12px,1.7vh,15px);font-weight:700;color:#888;text-align:center;}
+  #btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+  .bigbtn{flex:1;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:16px;padding:10px 12px;font-size:clamp(14px,2vh,20px);box-shadow:0 5px 0 rgba(43,43,58,.35);white-space:nowrap;}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  #showbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #nextbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+
+  #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%) translateY(-14px);z-index:600;
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 18px;
+    font-weight:900;font-size:clamp(14px,2vh,20px);box-shadow:0 5px 0 rgba(43,43,58,.25);
+    opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.4,.4,1),opacity .4s;white-space:nowrap;}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#cfe8ff 0%,#d8f0d0 60%,#ffe9c7 100%);padding:18px;overflow-y:auto;}
+  #overlay .sheet{max-width:780px;width:100%;background:var(--card);border:4px solid var(--ink);border-radius:26px;
+    padding:clamp(16px,3vh,32px);box-shadow:0 10px 0 rgba(43,43,58,.25);}
+  #overlay h1{font-size:clamp(26px,4.6vh,46px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:var(--there);}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#8a8a99;font-size:clamp(10px,1.6vh,14px);margin-top:6px;}
+  #overlay .story{margin-top:12px;font-size:clamp(14px,2vh,19px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:14px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(13px,1.9vh,17px);font-weight:800;line-height:1.55;}
+  #overlay .rulebox{margin-top:12px;background:#fff3d6;border:3px dashed #d99a2b;border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(14px,2.1vh,20px);font-weight:900;line-height:1.55;}
+  #overlay .tip{margin-top:10px;text-align:center;font-size:clamp(12px,1.7vh,15px);font-weight:700;color:#777;}
+  #startbtn{display:block;margin:16px auto 0;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#ff9d4d,#ff7a1a);border:4px solid var(--ink);border-radius:18px;
+    padding:12px 40px;font-size:clamp(16px,2.4vh,23px);box-shadow:0 7px 0 rgba(43,43,58,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🗺️ How Can I Get There?<span class="sub">GE8 · U1C3 · Directions · turn left / turn right</span></div>
+    <div id="qcount">Trips: <span id="qnum">0</span></div>
+    <button id="speedbtn" class="tbtn on" title="Statement speed">🐢 Slow</button>
+    <button id="namesbtn" class="tbtn on" title="Show building names">🏷️ Names: ON</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="qbar">
+    <span id="ask">🌟 How can I get to</span>
+    <div id="destchip"><div id="chipicon"></div><div id="destlabel"><span class="th">…</span>?</div></div>
+  </div>
+
+  <div id="main">
+    <div id="mapwrap">
+      <div id="board"></div>
+      <div id="toast"></div>
+    </div>
+    <div id="panel">
+      <h2>📋 Directions <span style="font-weight:700;color:#999;font-size:.72em;">— say them first, then reveal!</span></h2>
+      <div id="stephint">👆 Press SHOW THE DIRECTIONS when the class has said the way!</div>
+      <div id="steps"></div>
+      <div id="btnrow">
+        <button id="showbtn" class="bigbtn">👀 Show the directions!</button>
+        <button id="nextbtn" class="bigbtn">Next trip ➜</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🗺️ How Can I <span class="mag">Get</span> There?</h1>
+    <div class="unit">GE8 · UNIT 1 CLASS 3 · GETTING DIRECTIONS · GO STRAIGHT / TURN LEFT / TURN RIGHT</div>
+    <div class="story">You are here 📍 — but the ⭐ is far away! Look at the city map:
+    can you tell the way? Go along the street, turn at the places you know…</div>
+    <div class="howto">
+      <ol>
+        <li>🌟 The question appears: “How can I get to the …?”</li>
+        <li>🗣️ Students say the way: “Go straight… turn left at the …!”</li>
+        <li>👆 Reveal the directions — one step at a time — and watch the walker follow them!</li>
+        <li>🐢🐇 The speed button changes how fast the steps appear.</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “How can I get to the zoo?”</div>
+      <div class="rline">➜ “Go along this street. Turn left at the hospital.” / “Go straight for two blocks.”</div>
+    </div>
+    <div class="tip">💡 Every trip is a new city — the turns are always at real places, never at random corners!</div>
+    <button id="startbtn">▶ Start!</button>
+  </div>
+</div>
+
+<script>
+/* ==================== WORD DATA (from the U1C1 engine) ==================== */
+const WORDS={
+  hospital:{label:"hospital",art:"a",w:2,h:2},
+  park:{label:"park",art:"a",w:2,h:2},
+  mall:{label:"mall",art:"a",w:2,h:2},
+  pool:{label:"swimming pool",art:"a",w:2,h:2},
+  school:{label:"school",art:"a",w:2,h:1},
+  theater:{label:"theater",art:"a",w:2,h:1},
+  gym:{label:"gym",art:"a",w:1,h:2},
+  office:{label:"office",art:"an",w:1,h:2},
+  bakery:{label:"bakery",art:"a",w:1,h:1},
+  bank:{label:"bank",art:"a",w:1,h:1},
+  library:{label:"library",art:"a",w:1,h:1},
+  post:{label:"post office",art:"a",w:1,h:1},
+  police:{label:"police station",art:"a",w:1,h:1},
+  fire:{label:"fire station",art:"a",w:1,h:1},
+  shop:{label:"shop",art:"a",w:1,h:1},
+  zoo:{label:"zoo",art:"a",w:2,h:2},
+  road:{label:null,art:null,w:1,h:1,road:1},
+  cross:{label:null,art:null,w:1,h:1,road:1},
+  taxi:{label:"taxi",art:"a",plural:"taxis",w:1,h:1,road:1},
+  bus:{label:"bus",art:"a",plural:"buses",w:1,h:1,road:1},
+  busstop:{label:"bus stop",art:"a",plural:"bus stops",w:1,h:1,road:1},
+  subway:{label:"subway",art:"a",plural:null,w:1,h:1,separate:1}
+};
+const BUILDING_KEYS=["hospital","park","mall","pool","school","theater","gym","office","bakery","bank","library","post","police","fire","shop","zoo"];
+const ROAD_KEYS=["road","cross","taxi","bus","busstop"];
+
+/* ==================== TILE ICONS (inline SVG) ==================== */
+const INK="#2b2b3a";
+function wrap(W,H,inner){return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${inner}</svg>`;}
+function roadBase(ori){
+  let dashes="";
+  if(ori==="h"){for(let i=0;i<3;i++)dashes+=`<rect x="${12+i*30}" y="46" width="18" height="8" fill="#ffd23f"/>`;}
+  else{for(let i=0;i<3;i++)dashes+=`<rect x="46" y="${12+i*30}" width="8" height="18" fill="#ffd23f"/>`;}
+  return `<rect x="2" y="2" width="96" height="96" rx="6" fill="#585862" stroke="#3a3a44" stroke-width="3"/>`+dashes;
+}
+function icon(k,W,H,ori){
+  const bg=(c)=>`<rect x="3" y="3" width="${W-6}" height="${H-6}" rx="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`;
+  switch(k){
+    case "hospital": return wrap(W,H,
+      bg("#eef4f8")+
+      `<rect x="20" y="60" width="160" height="126" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <rect x="88" y="14" width="24" height="56" fill="#e0533d"/><rect x="72" y="30" width="56" height="24" fill="#e0533d"/>
+       <rect x="34" y="76" width="20" height="20" fill="#bfe3f0"/><rect x="66" y="76" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="114" y="76" width="20" height="20" fill="#bfe3f0"/><rect x="146" y="76" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="34" y="108" width="20" height="20" fill="#bfe3f0"/><rect x="66" y="108" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="114" y="108" width="20" height="20" fill="#bfe3f0"/><rect x="146" y="108" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="86" y="140" width="28" height="46" fill="#7aa7e8" stroke="${INK}" stroke-width="3"/>`);
+    case "park": return wrap(W,H,
+      bg("#bfe6b8")+
+      `<path d="M60 112 Q54 84 84 76 Q118 66 146 84 Q168 100 156 124 Q140 148 104 146 Q72 144 60 112 Z" fill="#8fd0f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="38" y="42" width="7" height="16" fill="#a4713a"/><circle cx="41" cy="34" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="97" y="34" width="7" height="16" fill="#a4713a"/><circle cx="100" cy="26" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="155" y="42" width="7" height="16" fill="#a4713a"/><circle cx="158" cy="34" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="31" y="122" width="7" height="16" fill="#a4713a"/><circle cx="34" cy="114" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="163" y="122" width="7" height="16" fill="#a4713a"/><circle cx="166" cy="114" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="67" y="166" width="7" height="16" fill="#a4713a"/><circle cx="70" cy="158" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="127" y="166" width="7" height="16" fill="#a4713a"/><circle cx="130" cy="158" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>`);
+    case "mall": return wrap(W,H,
+      bg("#fdeeda")+
+      `<rect x="14" y="56" width="172" height="130" rx="6" fill="#ffd9a8" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${16+i*21.5}" y="42" width="21.5" height="20" fill="${i%2?"#ffffff":"#ff8f3f"}" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <rect x="80" y="112" width="40" height="46" fill="#fff" stroke="${INK}" stroke-width="4"/>
+       <path d="M86 116 Q100 96 114 116" fill="none" stroke="${INK}" stroke-width="4"/>
+       <rect x="34" y="76" width="26" height="20" fill="#bfe3f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="140" y="76" width="26" height="20" fill="#bfe3f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="26" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="41" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="144" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="159" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>`);
+    case "pool": return wrap(W,H,
+      bg("#eaf6ff")+
+      `<rect x="16" y="16" width="168" height="168" rx="10" fill="#6fc7ef" stroke="${INK}" stroke-width="4"/>
+       <path d="M30 80 Q55 66 80 80 T130 80 T180 80" stroke="#ffffff" stroke-width="6" fill="none"/>
+       <path d="M30 130 Q55 116 80 130 T130 130 T180 130" stroke="#ffffff" stroke-width="6" fill="none"/>
+       <path d="M142 16 V58 M160 16 V58 M142 28 H160 M142 42 H160" stroke="#ffffff" stroke-width="6" fill="none"/>`);
+    case "school": return wrap(W,H,
+      bg("#fff6d8")+
+      `<rect x="14" y="8" width="172" height="84" fill="#e0533d" stroke="${INK}" stroke-width="4"/>
+       <line x1="14" y1="50" x2="186" y2="50" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="28" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="56" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <circle cx="100" cy="27" r="12" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M100 27 V19 M100 27 L106 30" stroke="${INK}" stroke-width="2.5" fill="none"/>
+       <rect x="128" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="156" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="90" y="58" width="20" height="34" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="105" cy="76" r="2" fill="${INK}"/>
+       <rect x="30" y="60" width="20" height="16" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="150" y="60" width="20" height="16" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>`);
+    case "theater": return wrap(W,H,
+      bg("#efe6ff")+
+      `<rect x="10" y="34" width="180" height="52" fill="#cbb7f0" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${24+i*23}" cy="34" r="12" fill="#e0533d" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <circle cx="66" cy="64" r="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="134" cy="64" r="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="60" cy="60" r="2.5" fill="${INK}"/><circle cx="72" cy="60" r="2.5" fill="${INK}"/>
+       <path d="M58 70 Q66 77 74 70" stroke="${INK}" stroke-width="3" fill="none"/>
+       <circle cx="128" cy="60" r="2.5" fill="${INK}"/><circle cx="140" cy="60" r="2.5" fill="${INK}"/>
+       <path d="M126 74 Q134 67 142 74" stroke="${INK}" stroke-width="3" fill="none"/>`);
+    case "gym": return wrap(W,H,
+      bg("#dff5ee")+
+      `<rect x="12" y="36" width="76" height="128" fill="#9fe0d0" stroke="${INK}" stroke-width="4"/>
+       <rect x="16" y="80" width="16" height="40" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="68" y="80" width="16" height="40" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="30" y="92" width="40" height="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "office": return wrap(W,H,
+      bg("#e8f0fa")+
+      `<rect x="10" y="16" width="80" height="168" fill="#aecbe8" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4].map(i=>`<rect x="20" y="${28+i*30}" width="22" height="18" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+        <rect x="56" y="${28+i*30}" width="22" height="18" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`).join("")}`);
+    case "bakery": return wrap(W,H,
+      bg("#fff2df")+
+      `<rect x="12" y="48" width="76" height="40" fill="#ffe6bf" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4].map(i=>`<rect x="${13+i*15.4}" y="34" width="15.4" height="16" fill="${i%2?"#ffffff":"#ff8f3f"}" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <ellipse cx="50" cy="70" rx="26" ry="14" fill="#e8a25a" stroke="${INK}" stroke-width="3.5"/>
+       <path d="M36 62 l8 6 M46 58 l8 6 M56 62 l8 6" stroke="#fff" stroke-width="3" fill="none"/>`);
+    case "bank": return wrap(W,H,
+      bg("#dff0e2")+
+      `<polygon points="8,34 50,12 92,34" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <rect x="14" y="84" width="72" height="12" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="20" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="44" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="68" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "library": return wrap(W,H,
+      bg("#f2e4d0")+
+      `<rect x="12" y="42" width="76" height="46" fill="#e0b98f" stroke="${INK}" stroke-width="4"/>
+       <polygon points="28,36 48,28 48,52 28,58" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <polygon points="72,36 52,28 52,52 72,58" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <line x1="50" y1="28" x2="50" y2="52" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="41" y="62" width="18" height="26" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M45 64 Q50 56 55 64" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
+    case "post": return wrap(W,H,
+      bg("#e3edfb")+
+      `<rect x="12" y="40" width="76" height="46" fill="#a8c8f0" stroke="${INK}" stroke-width="4"/>
+       <rect x="26" y="50" width="48" height="30" fill="#ffffff" stroke="${INK}" stroke-width="3.5"/>
+       <polygon points="26,50 50,68 74,50" fill="none" stroke="${INK}" stroke-width="3"/>`);
+    case "police": return wrap(W,H,
+      bg("#e3edfb")+
+      `<rect x="12" y="34" width="76" height="52" fill="#7fa8e0" stroke="${INK}" stroke-width="4"/>
+       <polygon points="50,40 56.5,55 73,55 60,65 65,80 50,71 35,80 40,65 27,55 43,55" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "fire": return wrap(W,H,
+      bg("#fde7e5")+
+      `<rect x="12" y="36" width="76" height="50" fill="#f0908a" stroke="${INK}" stroke-width="4"/>
+       <path d="M50 42 C62 56 64 66 55 76 C53 69 47 69 45 75 C36 66 39 53 50 42 Z" fill="#ffd23f" stroke="${INK}" stroke-width="3"/>`);
+    case "shop": return wrap(W,H,
+      bg("#ffeef4")+
+      `<rect x="12" y="46" width="76" height="40" fill="#ffd3e0" stroke="${INK}" stroke-width="4"/>
+       <path d="M31 34 Q50 12 69 34" fill="none" stroke="${INK}" stroke-width="3"/>
+       <path d="M32 34 H68 L62 50 H38 Z" fill="#ffb03f" stroke="${INK}" stroke-width="3"/>
+       <line x1="41" y1="34" x2="44" y2="50" stroke="${INK}" stroke-width="2"/>
+       <line x1="50" y1="34" x2="50" y2="50" stroke="${INK}" stroke-width="2"/>
+       <line x1="59" y1="34" x2="56" y2="50" stroke="${INK}" stroke-width="2"/>
+       <rect x="36" y="60" width="28" height="26" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M41 62 Q50 50 59 62" fill="none" stroke="${INK}" stroke-width="3"/>`);
+    case "zoo": return wrap(W,H,
+      bg("#e6f4e0")+
+      `<circle cx="66" cy="58" r="15" fill="#3a3a44"/><circle cx="134" cy="58" r="15" fill="#3a3a44"/>
+       <circle cx="100" cy="98" r="44" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <ellipse cx="82" cy="92" rx="10" ry="13" fill="#3a3a44" transform="rotate(-18 82 92)"/>
+       <ellipse cx="118" cy="92" rx="10" ry="13" fill="#3a3a44" transform="rotate(18 118 92)"/>
+       <circle cx="83" cy="90" r="3.4" fill="#ffffff"/><circle cx="117" cy="90" r="3.4" fill="#ffffff"/>
+       <ellipse cx="100" cy="110" rx="7" ry="5" fill="#3a3a44"/>
+       <path d="M92 121 Q100 127 108 121" stroke="${INK}" stroke-width="3" fill="none"/>
+       <rect x="14" y="146" width="172" height="8" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
+       <rect x="14" y="170" width="172" height="8" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
+       ${[22,58,94,130,166].map(x=>`<rect x="${x}" y="138" width="9" height="50" fill="#a4713a" stroke="${INK}" stroke-width="2.5"/>`).join("")}`);
+    case "subway": return wrap(W,H,
+      bg("#ffffff")+
+      `<rect x="8" y="8" width="84" height="84" rx="14" fill="#e60012" stroke="${INK}" stroke-width="3.5"/>
+       <g transform="translate(-8,0)">
+       <path d="M28 78 V50 Q28 38 40 38 H44 Q53 38 55.5 46 L58 56 L60.5 46 Q63 38 72 38 H76 Q88 38 88 50 V78 H75 V55 Q75 50 70 50 H68 L60 74 L52 50 H50 Q45 50 45 55 V78 Z" fill="#ffffff"/></g>`);
+    case "road": return wrap(W,H,roadBase(ori));
+    case "cross": return wrap(W,H,
+      `<rect x="2" y="2" width="96" height="96" rx="6" fill="#585862" stroke="#3a3a44" stroke-width="3"/>
+       <rect x="43" y="28" width="14" height="44" rx="6" fill="#2f2f38" stroke="${INK}" stroke-width="2.5"/>
+       <circle cx="50" cy="37" r="3.6" fill="#e0533d"/>
+       <circle cx="50" cy="50" r="3.6" fill="#ffd23f"/>
+       <circle cx="50" cy="63" r="3.6" fill="#69c76f"/>`);
+    case "taxi": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="16" y="56" width="68" height="24" rx="8" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="30" y="40" width="40" height="18" rx="6" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="35" y="44" width="13" height="10" fill="#bfe3f0"/><rect x="52" y="44" width="13" height="10" fill="#bfe3f0"/>
+         <circle cx="32" cy="82" r="7" fill="#3a3a44"/><circle cx="70" cy="82" r="7" fill="#3a3a44"/>`
+       :roadBase(ori)));
+    case "bus": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="12" y="42" width="76" height="34" rx="6" fill="#e0533d" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="18" y="48" width="15" height="12" fill="#dff2ff"/><rect x="37" y="48" width="15" height="12" fill="#dff2ff"/><rect x="56" y="48" width="15" height="12" fill="#dff2ff"/>
+         <circle cx="28" cy="78" r="7" fill="#3a3a44"/><circle cx="72" cy="78" r="7" fill="#3a3a44"/>`
+       :roadBase(ori)));
+    case "busstop": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="78" y="26" width="5" height="46" fill="#3a3a44"/>
+         <rect x="64" y="12" width="33" height="20" rx="4" fill="#5aa9e6" stroke="${INK}" stroke-width="3"/>
+         <rect x="69" y="17" width="23" height="10" fill="#dff2ff"/>`
+       :roadBase(ori)));
+  }
+  return wrap(W,H,bg("#dddddd"));
+}
+
+/* ==================== PERSON / MARKER ART ====================
+   Four upright states: facing right / left (side view, mirrored),
+   front (walking towards us), back (walking away). */
+function personSide(color,mirror){
+  return `<svg viewBox="0 0 60 96"><g ${mirror?'transform="translate(60,0) scale(-1,1)"':""} stroke-linecap="round">
+    <path d="M24 66 L18 90" stroke="${INK}" stroke-width="7"/>
+    <path d="M36 66 L42 90" stroke="${INK}" stroke-width="7"/>
+    <rect x="17" y="36" width="26" height="34" rx="11" fill="${color}" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M20 44 L8 56" stroke="${INK}" stroke-width="6"/>
+    <path d="M40 44 L52 52" stroke="${INK}" stroke-width="6"/>
+    <circle cx="30" cy="20" r="14" fill="#ffd9b3" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M16 18 Q18 4 30 4 Q44 4 44 18 Q44 10 30 10 Q18 10 16 18 Z" fill="#6b4a2f" stroke="${INK}" stroke-width="3"/>
+    <circle cx="25" cy="20" r="2.2" fill="${INK}"/><circle cx="35" cy="20" r="2.2" fill="${INK}"/>
+    <path d="M25 27 Q30 31 35 27" stroke="${INK}" stroke-width="2.5" fill="none"/>
+    <rect x="8" y="88" width="14" height="7" rx="3.5" fill="#e0533d" stroke="${INK}" stroke-width="2.5"/>
+    <rect x="38" y="88" width="14" height="7" rx="3.5" fill="#e0533d" stroke="${INK}" stroke-width="2.5"/>
+  </g></svg>`;
+}
+function personFront(color){
+  return `<svg viewBox="0 0 60 96"><g stroke-linecap="round">
+    <path d="M23 66 L20 90" stroke="${INK}" stroke-width="7"/>
+    <path d="M37 66 L40 90" stroke="${INK}" stroke-width="7"/>
+    <path d="M12 42 Q4 52 9 62" stroke="${INK}" stroke-width="6" fill="none"/>
+    <path d="M48 42 Q56 52 51 62" stroke="${INK}" stroke-width="6" fill="none"/>
+    <rect x="16" y="34" width="28" height="36" rx="12" fill="${color}" stroke="${INK}" stroke-width="3.5"/>
+    <circle cx="30" cy="20" r="15" fill="#ffd9b3" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M15 19 Q15 3 30 3 Q45 3 45 19 Q45 11 30 11 Q15 11 15 19 Z" fill="#6b4a2f" stroke="${INK}" stroke-width="3"/>
+    <circle cx="24" cy="21" r="2.4" fill="${INK}"/><circle cx="36" cy="21" r="2.4" fill="${INK}"/>
+    <path d="M24 28 Q30 33 36 28" stroke="${INK}" stroke-width="2.5" fill="none"/>
+  </g></svg>`;
+}
+function personBack(color){
+  return `<svg viewBox="0 0 60 96"><g stroke-linecap="round">
+    <path d="M23 66 L20 90" stroke="${INK}" stroke-width="7"/>
+    <path d="M37 66 L40 90" stroke="${INK}" stroke-width="7"/>
+    <path d="M12 42 Q4 52 9 62" stroke="${INK}" stroke-width="6" fill="none"/>
+    <path d="M48 42 Q56 52 51 62" stroke="${INK}" stroke-width="6" fill="none"/>
+    <rect x="16" y="34" width="28" height="36" rx="12" fill="${color}" stroke="${INK}" stroke-width="3.5"/>
+    <circle cx="30" cy="20" r="15" fill="#6b4a2f" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M19 12 Q30 5 41 12" stroke="#4e3421" stroke-width="3" fill="none"/>
+  </g></svg>`;
+}
+function personSVG(ori,color){
+  color=color||"#3fa7ff";
+  if(ori==="W")return personSide(color,true);
+  if(ori==="S")return personFront(color);
+  if(ori==="N")return personBack(color);
+  return personSide(color,false);
+}
+function oriOf(hDeg){
+  const s=((Math.round(hDeg/90)*90)%360+360)%360;
+  return s===0?"E":s===90?"S":s===180?"W":"N";
+}
+function starSVG(){
+  return `<svg viewBox="0 0 100 100">
+    <polygon points="50,6 61,36 94,38 68,58 77,90 50,71 23,90 32,58 6,38 39,36"
+      fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="50,26 55,41 71,42 59,52 63,67 50,58 37,67 41,52 29,42 45,41"
+      fill="#fff3c4" stroke="${INK}" stroke-width="2"/></svg>`;
+}
+</script>
+<script>
+/* ==================== CITY GENERATOR (the U1C1 engine, unchanged rules) ==================== */
+const COLS=9, ROWS=6, PAD=6;
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const isRoadC=c=>!!c&&(c.k==="road"||c.k==="cross"||c.k==="taxi"||c.k==="bus"||c.k==="busstop");
+
+function genCity(){
+  for(let attempt=0;attempt<80;attempt++){
+    const g=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+    const hy=1+rnd(ROWS-2);
+    const vx=1+rnd(COLS-2);
+    for(let x=0;x<COLS;x++)g[hy][x]={k:"road",ori:"h"};
+    for(let y=0;y<ROWS;y++)if(y!==hy)g[y][vx]={k:"road",ori:"v"};
+    const usedV=[vx],usedH=[hy];
+    let bad=false;
+    const nspur=1+rnd(2);
+    for(let s=0;s<nspur;s++){
+      if(Math.random()<0.5){
+        const cands=[];
+        for(let x=0;x<COLS;x++)if(!usedV.includes(x)&&!usedV.includes(x-1)&&!usedV.includes(x+1))cands.push(x);
+        if(!cands.length){bad=true;break;}
+        const x=cands[rnd(cands.length)];usedV.push(x);
+        if(Math.random()<0.5)for(let y=0;y<hy;y++)g[y][x]={k:"road",ori:"v"};
+        else for(let y=hy+1;y<ROWS;y++)g[y][x]={k:"road",ori:"v"};
+      }else{
+        const cands=[];
+        for(let y=0;y<ROWS;y++)if(!usedH.includes(y)&&!usedH.includes(y-1)&&!usedH.includes(y+1))cands.push(y);
+        if(!cands.length){bad=true;break;}
+        const y=cands[rnd(cands.length)];usedH.push(y);
+        if(Math.random()<0.5)for(let x=0;x<vx;x++)g[y][x]={k:"road",ori:"h"};
+        else for(let x=vx+1;x<COLS;x++)g[y][x]={k:"road",ori:"h"};
+      }
+    }
+    if(bad)continue;
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      const c=g[y][x];
+      if(!c||c.k!=="road")continue;
+      const roadAt=(x2,y2)=>x2>=0&&x2<COLS&&y2>=0&&y2<ROWS&&isRoadC(g[y2][x2]);
+      const hN=roadAt(x-1,y)||roadAt(x+1,y);
+      const vN=roadAt(x,y-1)||roadAt(x,y+1);
+      if(hN&&vN)g[y][x]={k:"cross"};
+    }
+    const hCells=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      const c=g[y][x];
+      if(c&&c.k==="road"&&c.ori==="h")hCells.push({x,y});
+    }
+    shuffle(hCells);
+    const vcount=2+rnd(2);
+    for(let i=0;i<vcount&&i<hCells.length;i++){const c=hCells[i];g[c.y][c.x]={k:["taxi","bus","busstop"][rnd(3)],ori:"h"};}
+    const sc=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(g[y][x])continue;
+      let adj=false;
+      if(y>0&&isRoadC(g[y-1][x]))adj=true;
+      if(y<ROWS-1&&isRoadC(g[y+1][x]))adj=true;
+      if(x>0&&isRoadC(g[y][x-1]))adj=true;
+      if(x<COLS-1&&isRoadC(g[y][x+1]))adj=true;
+      if(adj)sc.push({x,y});
+    }
+    if(!sc.length)continue;
+    const sp=sc[rnd(sc.length)];g[sp.y][sp.x]={k:"subway"};
+    const pool=shuffle(BUILDING_KEYS.slice());
+    let placed=0;
+    for(const bk of pool){
+      if(placed>=15)break;
+      const b=WORDS[bk],cand=[];
+      for(let y=0;y<=ROWS-b.h;y++)for(let x=0;x<=COLS-b.w;x++){
+        let free=true;
+        for(let dy=0;dy<b.h&&free;dy++)for(let dx=0;dx<b.w&&free;dx++)if(g[y+dy][x+dx])free=false;
+        if(!free)continue;
+        let roadN=0;
+        for(let dx=0;dx<b.w;dx++){
+          if(y>0&&isRoadC(g[y-1][x+dx]))roadN++;
+          if(y+b.h<ROWS&&isRoadC(g[y+b.h][x+dx]))roadN++;
+        }
+        for(let dy=0;dy<b.h;dy++){
+          if(x>0&&isRoadC(g[y+dy][x-1]))roadN++;
+          if(x+b.w<COLS&&isRoadC(g[y+dy][x+b.w]))roadN++;
+        }
+        if(roadN>=1)cand.push({x,y,roadN});
+      }
+      if(!cand.length)continue;
+      cand.sort((a,b2)=>b2.roadN-a.roadN);
+      const pick=cand[rnd(Math.min(3,cand.length))];
+      for(let dy=0;dy<b.h;dy++)for(let dx=0;dx<b.w;dx++)g[pick.y+dy][pick.x+dx]={k:bk};
+      placed++;
+    }
+    if(placed>=10)return cityFromGrid(g);
+  }
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  const hy=2,vx=4;
+  for(let x=0;x<COLS;x++)g[hy][x]={k:"road",ori:"h"};
+  for(let y=0;y<ROWS;y++)if(y!==hy)g[y][vx]={k:"road",ori:"v"};
+  g[hy][vx]={k:"cross"};
+  g[0][0]={k:"hospital"};g[0][7]={k:"park"};g[4][0]={k:"bakery"};g[4][2]={k:"bank"};g[4][7]={k:"shop"};g[1][0]={k:"subway"};
+  return cityFromGrid(g);
+}
+function cityFromGrid(g){
+  const inst=[];
+  const seen={};
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=g[y][x];
+    if(!c)continue;
+    if(!ROAD_KEYS.includes(c.k)&&c.k!=="subway"){
+      if(seen[c.k])continue;
+      seen[c.k]=1;
+      const d=WORDS[c.k];
+      inst.push({k:c.k,x,y,w:d.w,h:d.h,ori:"b"});
+    }else{
+      inst.push({k:c.k,x,y,w:1,h:1,ori:c.ori||"b"});
+    }
+  }
+  return inst;
+}
+
+/* ==================== MAP ==================== */
+let CELL=96, city=[];
+const board=document.getElementById("board");
+const mapwrap=document.getElementById("mapwrap");
+function fitBoard(){
+  const mw=mapwrap.clientWidth,mh=mapwrap.clientHeight;
+  CELL=Math.max(48,Math.min(140,Math.floor(Math.min((mw-20)/COLS,(mh-20)/ROWS))));
+  board.style.width=(CELL*COLS+PAD*2)+"px";
+  board.style.height=(CELL*ROWS+PAD*2)+"px";
+  board.style.setProperty("--cell",CELL+"px");
+  if(routeSvg){routeSvg.setAttribute("width",CELL*COLS+PAD*2);routeSvg.setAttribute("height",CELL*ROWS+PAD*2);}
+  city.forEach(p=>{p.el.style.width=(CELL*p.w-PAD*2)+"px";p.el.style.height=(CELL*p.h-PAD*2)+"px";
+    setPos(p,p.gx*CELL+PAD,p.gy*CELL+PAD);});
+  layoutMarkers();
+}
+function setPos(p,l,t){p.l=l;p.t=t;p.el.style.left=l+"px";p.el.style.top=t+"px";}
+function makeEl(inst){
+  const d=WORDS[inst.k]||{w:1,h:1};
+  const el=document.createElement("div");
+  el.className="tile";
+  el.style.width=(CELL*inst.w-PAD*2)+"px";
+  el.style.height=(CELL*inst.h-PAD*2)+"px";
+  el.innerHTML=icon(inst.k,100*inst.w,100*inst.h,inst.ori)+(d.label&&!d.road?`<div class="tlabel">${d.label}</div>`:"");
+  const p={k:inst.k,ori:inst.ori,gx:inst.x,gy:inst.y,w:inst.w,h:inst.h,el};
+  setPos(p,inst.x*CELL+PAD,inst.y*CELL+PAD);
+  board.appendChild(el);
+  return p;
+}
+function placeCity(instList){
+  city.forEach(p=>p.el.remove());
+  city=instList.map(makeEl);
+}
+function cellCenter(x,y){return [PAD+x*CELL+CELL/2,PAD+y*CELL+CELL/2];}
+
+/* ==================== SOUND / CONFETTI / TOAST ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);
+}
+function sTap(){tone(950,.05,"sine",.05);}
+function sGood(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.07));}
+function sPop(){tone(400,.12,"triangle",.16);tone(700,.14,"triangle",.16,.08);}
+document.getElementById("soundbtn").addEventListener("click",e=>{soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;
+  t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),2200);}
+</script>
+<script>
+/* ==================== TRIP PLANNER ====================
+   Start = a road tile in a corner of the city. Destination = a building on
+   the other side. Route = BFS over road tiles, so it is always walkable.
+   Every TURN must happen at a real place (a building by the road), or —
+   worst case — at the traffic lights of a crossing. Never a random corner. */
+const $=id=>document.getElementById(id);
+const NUMW=["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+let routeSvg=null,polyline=null,pinEl=null,flagEl=null,starEl=null,walkerEl=null;
+let cur=null;            /* current trip {start,dest,path,chunks,steps} */
+let trips=0;
+let fast=false;          /* speed toggle */
+let anim={skip:false};
+
+function markerSetup(){
+  if(routeSvg){routeSvg.remove();routeSvg=null;}
+  if(!walkerEl){
+    walkerEl=document.createElement("div");
+    walkerEl.id="walker";
+    walkerEl._ori="E";
+    walkerEl.innerHTML=personSVG("E");
+    walkerEl.style.zIndex=900;        /* always the top layer — head never hidden */
+    board.appendChild(walkerEl);
+  }
+}
+function layoutMarkers(){
+  if(!cur||!walkerEl)return;
+  const sw=Math.round(CELL*0.5),sh=Math.round(CELL*0.8);
+  walkerEl.style.width=sw+"px";walkerEl.style.height=sh+"px";
+  if(cur._wx!==undefined)setWalker(cur._wx,cur._wh||0,cur._ws||1);
+  const [sx,sy]=cellCenter(cur.start.x,cur.start.y);
+  pinEl.style.left=(sx-CELL*0.25)+"px";pinEl.style.top=(sy-CELL*1.05)+"px";
+  pinEl.style.width=(CELL*0.5)+"px";pinEl.style.height=(CELL*0.7)+"px";
+  /* keep the YOU ARE HERE flag inside the board so it never gets clipped */
+  const fh=CELL*0.34;
+  let fl=sx-CELL*0.85,ft=sy-CELL*1.32-fh;
+  const bw=CELL*COLS+PAD*2;
+  fl=Math.max(4,Math.min(fl,bw-flagEl.offsetWidth-4));
+  ft=Math.max(4,ft);
+  flagEl.style.left=fl+"px";flagEl.style.top=ft+"px";
+  const d=cur.dest;
+  const cx2=PAD+(d.gx+d.w/2)*CELL,ty=PAD+d.gy*CELL;
+  starEl.style.left=(cx2-CELL*0.26)+"px";
+  starEl.style.top=Math.max(PAD+CELL*0.06,ty-CELL*0.62)+"px";
+  starEl.style.width=(CELL*0.52)+"px";starEl.style.height=(CELL*0.52)+"px";
+  drawRoute(cur._shownLen||0);
+}
+function ensureMarkers(){
+  if(!pinEl){
+    pinEl=document.createElement("div");pinEl.className="pin";
+    pinEl.innerHTML=`<svg viewBox="0 0 100 140" width="100%" height="100%">
+      <path d="M50 8 C28 8 14 26 14 46 C14 72 50 132 50 132 C50 132 86 72 86 46 C86 26 72 8 50 8 Z"
+        fill="#e64545" stroke="${INK}" stroke-width="4"/>
+      <circle cx="50" cy="46" r="17" fill="#ffffff" stroke="${INK}" stroke-width="4"/></svg>`;
+    board.appendChild(pinEl);
+  }
+  if(!flagEl){flagEl=document.createElement("div");flagEl.className="flag";flagEl.textContent="YOU ARE HERE";board.appendChild(flagEl);}
+  if(!starEl){starEl=document.createElement("div");starEl.className="star";starEl.innerHTML=starSVG();board.appendChild(starEl);}
+}
+
+const DIRA={E:0,S:90,W:180,N:270};   /* person faces E by default */
+const DIRV={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]};
+const LEFT={E:"N",N:"W",W:"S",S:"E"},RIGHT={E:"S",S:"W",W:"N",N:"E"};
+function normA(a){a=((a%360)+360)%360;return a>180?a-360:a;}
+const isPlace=p=>!isRoadC(p)&&WORDS[p.k]&&WORDS[p.k].label;
+
+/* the labeled place occupying grid cell (x,y), if any */
+function buildingAt(x,y){
+  for(const p of city){
+    if(!isPlace(p))continue;
+    if(x>=p.gx&&x<p.gx+p.w&&y>=p.gy&&y<p.gy+p.h)return p;
+  }
+  return null;
+}
+/* labeled places adjacent to road cell (x,y), as {p,dir} (dir = side the
+   place sits on, from the walker standing on the road cell) */
+function adjPlaces(x,y){
+  const out=[];
+  for(const d of ["N","E","S","W"]){
+    const [dx,dy]=DIRV[d];
+    const p=buildingAt(x+dx,y+dy);
+    if(p)out.push({p,dir:d});
+  }
+  return out;
+}
+
+/* ==================== TRIP PLANNER (L-route) ====================
+   Every trip is a clean L: exactly ONE turn, and the turn landmark must be
+   a CORNER BUILDING (roads on at least two of its sides) — never a shop on
+   a straight stretch. Start O = road cell next to a place, up to 5 cells
+   before T. End E = road cell next to the destination, up to 5 cells after
+   T, with the destination on the walker's LEFT or RIGHT. The total walk is
+   at least 8 tiles (regenerated longer if needed). */
+function roadSidesCount(p){
+  let n=0;
+  /* count sides whose adjacent strip is road */
+  const strip=(x,y,w,h)=>{for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++){const c=city.find(t=>t.gx===x+dx&&t.gy===y+dy);if(!c||!isRoadC(c))return false;}return true;};
+  if(p.gy>0&&strip(p.gx,p.gy-1,p.w,1))n++;
+  if(p.gy+p.h<ROWS&&strip(p.gx,p.gy+p.h,p.w,1))n++;
+  if(p.gx>0&&strip(p.gx-1,p.gy,1,p.h))n++;
+  if(p.gx+p.w<COLS&&strip(p.gx+p.w,p.gy,1,p.h))n++;
+  return n;
+}
+function isCornerBuilding(p){return roadSidesCount(p)>=2;}
+function planTrip(){
+  const roadTiles=city.filter(p=>isRoadC(p));
+  const cellMap=new Map(roadTiles.map(p=>[p.gx+","+p.gy,p]));
+  const roadAt=(x,y)=>cellMap.has(x+","+y);
+  const cands=[];
+  for(const t of roadTiles){
+    const x=t.gx,y=t.gy;
+    const hDir=roadAt(x-1,y)?"W":roadAt(x+1,y)?"E":null;
+    const vDir=roadAt(x,y-1)?"N":roadAt(x,y+1)?"S":null;
+    if(!hDir||!vDir)continue;           /* must be a true corner */
+    for(const [d1,d2] of [[hDir,vDir],[vDir,hDir]]){
+      const [d1x,d1y]=DIRV[d1],[d2x,d2y]=DIRV[d2];
+      const run1=[],run2=[];
+      for(let i=1;i<=5;i++){const nx=x+d1x*i,ny=y+d1y*i;if(roadAt(nx,ny))run1.push({x:nx,y:ny});else break;}
+      for(let i=1;i<=5;i++){const nx=x+d2x*i,ny=y+d2y*i;if(roadAt(nx,ny))run2.push({x:nx,y:ny});else break;}
+      if(!run1.length||!run2.length)continue;
+      /* turn landmark: a CORNER BUILDING next to the corner, preferring the
+         side we turn towards ("turn left at the hospital" — the hospital
+         sits at the bend with roads on 2+ sides) */
+      const a1={E:"W",W:"E",N:"S",S:"N"}[d1];   /* leg 1 is walked o→T = opposite of d1 */
+      const turn=normA(DIRA[d2]-DIRA[a1])<0?"left":"right";
+      const preferSide=turn==="left"?LEFT[a1]:RIGHT[a1];
+      /* turn landmark: a building on the TURN SIDE along the street he is
+         walking on, just before the bend ("turn right at the shop" — the shop
+         is the last building on his right BEFORE the corner, never one
+         sitting around the corner on the next street) */
+      const tail=[run1[0],run1[1]].filter(Boolean);
+      const nearT=[];
+      for(const c of tail)for(const a of adjPlaces(c.x,c.y)){
+        if(a.dir!==preferSide||nearT.some(q=>q.p===a.p))continue;
+        nearT.push(a);
+      }
+      const atCorner=adjPlaces(x,y).filter(a=>isCornerBuilding(a.p));
+      for(const o of run1){
+        if(!adjPlaces(o.x,o.y).length)continue;         /* start by a place */
+        for(const e of run2){
+          const sideDir=turn==="left"?LEFT[d2]:RIGHT[d2];
+          const dests=adjPlaces(e.x,e.y).filter(a=>a.dir===sideDir);
+          /* road ends here and a place sits straight ahead → he crosses the street */
+          if(!roadAt(e.x+d2x,e.y+d2y)){
+            const ahead=adjPlaces(e.x,e.y).filter(a=>a.dir===d2);
+            if(ahead.length)dests.push({p:ahead[0].p,dir:d2,across:true});
+          }
+          if(!dests.length)continue;
+          /* landmark never IS the destination ("turn left at the office…
+             the office is on your left" would be nonsense) */
+          const blocked=new Set(dests.map(d=>d.p));
+          const tPlace=nearT.find(a=>isCornerBuilding(a.p)&&!blocked.has(a.p))
+                     ||nearT.find(a=>!blocked.has(a.p))
+                     ||atCorner.find(a=>!blocked.has(a.p))
+                     ||null;
+          if(!tPlace)continue;
+          const dest=dests[rnd(dests.length)];
+          const path=[...run1.slice(0,run1.indexOf(o)+1).reverse().map(c=>({x:c.x,y:c.y})),{x,y},
+                      ...run2.slice(0,run2.indexOf(e)+1).map(c=>({x:c.x,y:c.y}))];
+          cands.push({T:{x,y},O:o,E:e,d1,d2,a1,turn,tPlace,dests,dsel:dest,across:!!dest.across,path});
+        }
+      }
+    }
+  }
+  /* the walk must be a real trip: at least 8 tiles, never less */
+  for(const minWalk of [8,7,6]){
+    const pool=cands.filter(c=>c.path.length-1>=minWalk);
+    if(pool.length){
+      pool.sort((a,b)=>(a.path.length-b.path.length)||(Math.random()-0.5));
+      return pool[Math.min(rnd(4),pool.length-1)];
+    }
+  }
+  return null;
+}
+
+/* ==================== DIRECTIONS TEXT ==================== */
+function pick(a){return a[rnd(a.length)];}
+function buildSteps(t){
+  const steps=[];
+  const n1=t.path.findIndex(p=>p.x===t.T.x&&p.y===t.T.y);   /* cells before the turn */
+  const n2=t.path.length-1-n1;
+  let t1=pick(["Go along this street.","Go straight.","Go straight on.","Walk along the street."]);
+  if(n1>=3&&Math.random()<0.6)t1=`Go straight for ${NUMW[Math.min(n1,12)-1]} blocks.`;
+  steps.push({type:"move",chunk:{dir:t.a1,cells:t.path.slice(0,n1+1)},txt:t1,
+    hi:["Go along this street","Go straight","Go straight on","Walk along the street"]});
+  const landmark="the "+WORDS[t.tPlace.p.k].label;
+  steps.push({type:"turn",turn:t.turn,from:t.a1,to:t.d2,
+    txt:`Turn ${t.turn} at ${landmark}.`,hi:[`Turn ${t.turn}`]});
+  const dl=WORDS[t.dsel.p.k].label;
+  let t3=pick(["Go along this street.","Go straight.","Go straight on."]);
+  if(n2>=3&&Math.random()<0.5)t3=`Go straight for ${NUMW[Math.min(n2,12)-1]} more blocks.`;
+  let txt3,hi3;
+  if(t.dsel.across){
+    txt3=`${t3} Cross the street. The ${dl} is right there!`;
+    hi3=["Cross the street"];
+  }else{
+    const side=LEFT[t.d2]===t.dsel.dir?"left":"right";
+    txt3=`${t3} The ${dl} is on your ${side}.`;
+    hi3=["Go along this street","Go straight","Go straight on"];
+  }
+  steps.push({type:"move",chunk:{dir:t.d2,cells:t.path.slice(n1)},txt:txt3,hi:hi3});
+  return steps;
+}
+function hi(t,parts){let out=t;parts.forEach(p=>{out=out.split(p).join(`<span class="th">${p}</span>`)});return out;}
+function arrowSVG(kind){
+  const A={straight:'<path d="M25 44 L25 12 M13 24 L25 10 L37 24"/>',
+           left:'<path d="M38 25 L10 25 M22 13 L8 25 L22 37"/>',
+           right:'<path d="M12 25 L40 25 M28 13 L42 25 L28 37"/>'};
+  return `<svg viewBox="0 0 50 50"><g stroke="#3f8fe8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">${A[kind]}</svg>`;
+}
+
+/* ==================== WALKER ANIMATION ==================== */
+/* rAF with a timer safety net: if frames stop (hidden tab, headless),
+   the 120ms fallback keeps the walker moving. */
+function nextTick(fn){
+  let done=false;
+  const t=setTimeout(()=>{if(!done){done=true;fn(performance.now());}},120);
+  requestAnimationFrame(ts=>{if(!done){done=true;clearTimeout(t);fn(ts);}});
+}
+let heading=0;
+function setWalker(x,hDeg,scale){
+  cur._wx=x[0];cur._wy=x[1];cur._wh=hDeg;cur._ws=scale;
+  const sw=CELL*0.5,sh=CELL*0.8;
+  const ori=oriOf(hDeg);
+  if(walkerEl._ori!==ori){walkerEl._ori=ori;walkerEl.innerHTML=personSVG(ori);}
+  walkerEl.style.transform=`translate(${x[0]-sw/2}px,${x[1]-sh}px) scale(1,${scale})`;
+}
+function walkChunk(c,cb){
+  const pts=c.cells.map(p=>cellCenter(p.x,p.y));
+  const msPer=fast?110:240;
+  const dur=Math.max(320,(pts.length-1)*msPer);
+  const start=performance.now();
+  const newH=DIRA[c.dir];
+  anim.skip=false;
+  function frame(now){
+    let p=Math.min(1,(now-start)/dur);
+    if(anim.skip)p=1;
+    /* eased progress */
+    const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    /* position along polyline */
+    let total=0;const lens=[];
+    for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);lens.push(l);total+=l;}
+    let d=e*total,pos=pts[0],segT=0;
+    for(let i=0;i<lens.length;i++){
+      if(d<=lens[i]){segT=lens[i]?d/lens[i]:0;
+        pos=[pts[i][0]+(pts[i+1][0]-pts[i][0])*segT,pts[i][1]+(pts[i+1][1]-pts[i][1])*segT];break;}
+      d-=lens[i];pos=pts[i+1];
+    }
+    /* wobble: sway perpendicular + bobbing scale (stays upright!) */
+    const wob=Math.sin(e*Math.PI*2*(pts.length-1))*(fast?3:5);
+    const rad=(newH-90)*Math.PI/180;
+    const wx=pos[0]+Math.cos(rad)*wob,wy=pos[1]+Math.sin(rad)*wob;
+    const bob=1+Math.sin(e*Math.PI*4*(pts.length-1))*0.045;
+    setWalker([wx,wy],newH,bob);
+    if(p<1)nextTick(frame);
+    else{heading=newH;cb();}
+  }
+  nextTick(frame);
+}
+/* turning = a quick spin-flash: the walker hops and swaps to the new
+   facing state (left / right / front / back) — never lies sideways */
+function turnInPlace(step,cb){
+  const newH=DIRA[step.to];
+  const dur=fast?220:400,start=performance.now();
+  anim.skip=false;
+  const cx2=cur._wx,cy2=cur._wy;   /* freeze feet position for the whole turn */
+  function frame(now){
+    let p=Math.min(1,(now-start)/dur);
+    if(anim.skip)p=1;
+    const hop=Math.sin(p*Math.PI)*(fast?3:6);
+    /* squash-stretch spin: narrow at the midpoint, swap facing there */
+    const f=p<0.5?1-p*1.6:0.2+(p-0.5)*1.6;
+    cur._wx=cx2;cur._wy=cy2-hop;
+    walkerEl.style.transform=`translate(${cx2-CELL*0.25}px,${cy2-hop-CELL*0.8}px) scale(${Math.max(0.2,f)},1)`;
+    if(p>=0.5&&walkerEl._ori!==oriOf(newH)){
+      const ori=oriOf(newH);walkerEl._ori=ori;walkerEl.innerHTML=personSVG(ori);
+    }
+    if(p<1)nextTick(frame);
+    else{heading=newH;setWalker([cx2,cy2],heading,1);cb();}
+  }
+  nextTick(frame);
+}
+
+/* ==================== ROUTE LINE ==================== */
+function routePts(){
+  return cur.path.map(p=>cellCenter(p.x,p.y));
+}
+function drawRoute(shownLen){
+  /* route line removed at user request — it confused more than it helped */
+  return;
+  if(!routeSvg)return;
+  const pts=routePts();
+  if(!polyline){
+    polyline=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+    polyline.setAttribute("fill","none");
+    polyline.setAttribute("stroke","#ff5d8f");
+    polyline.setAttribute("stroke-width",Math.max(5,CELL*0.09));
+    polyline.setAttribute("stroke-linecap","round");
+    polyline.setAttribute("stroke-linejoin","round");
+    polyline.setAttribute("opacity","0.85");
+    routeSvg.appendChild(polyline);
+  }
+  /* total length */
+  let total=0;
+  for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  cur._total=total;
+  const remain=Math.max(0,total-shownLen);
+  polyline.setAttribute("points",pts.map(p=>p.join(",")).join(" "));
+  polyline.setAttribute("stroke-dasharray",`${total}`);
+  polyline.setAttribute("stroke-dashoffset",`${remain}`);
+}
+
+/* ==================== ROUND FLOW ==================== */
+let auto=null;
+function stopAuto(){if(auto){clearTimeout(auto.t);auto=null;}}
+function newTrip(){
+  stopAuto();
+  let t=null;
+  for(let i=0;i<16&&!t;i++){
+    placeCity(genCity());
+    fitBoard();
+    markerSetup();ensureMarkers();
+    t=planTrip();
+  }
+  if(!t){toast("🏗️ Building a simpler city…");placeCity(genCity());fitBoard();markerSetup();ensureMarkers();t=planTrip();}
+  cur=t;
+  cur.start={x:t.O.x,y:t.O.y};
+  cur.dest=t.dsel.p;
+  cur._shownLen=0;
+  heading=DIRA[t.a1];        /* he stands at o, facing toward the corner */
+  const [sx,sy]=cellCenter(cur.start.x,cur.start.y);
+  setWalker([sx,sy],heading,1);
+  cur.steps=buildSteps(cur);
+  drawRoute(0);
+  layoutMarkers();
+  const d=WORDS[cur.dest.k];
+  $("chipicon").innerHTML=icon(cur.dest.k,100*cur.dest.w,100*cur.dest.h,"b");
+  $("destlabel").innerHTML=`<span class="th">${d.label}</span>?`;
+  $("steps").innerHTML="";
+  $("stephint").style.display="block";
+  $("showbtn").style.display="block";
+  $("nextbtn").style.display="none";
+  revealed=false;
+}
+let revealed=false;
+
+function showStepCard(st,arrive){
+  const el=document.createElement("div");
+  el.className="step"+(arrive?" arrive":"");
+  if(arrive){
+    el.innerHTML=`<div class="arrow"><svg viewBox="0 0 50 50"><g stroke="#2e9e5b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M10 26 L20 36 L40 14"/></g></svg></div>
+      <div>You're here! 😄 The <span class="th">${WORDS[cur.dest.k].label}</span> is right there!</div>`;
+  }else{
+    el.innerHTML=`<div class="arrow">${arrowSVG(st.type==="turn"?st.turn:"straight")}</div><div>${hi(st.txt,st.hi)}</div>`;
+  }
+  $("steps").appendChild(el);
+  requestAnimationFrame(()=>el.style.display="flex");
+  $("steps").scrollTop=$("steps").scrollHeight;
+  sPop();
+}
+function shownLenAfter(stepIdx){
+  let len=0;
+  for(let i=0;i<=stepIdx;i++){
+    const st=cur.steps[i];
+    if(!st||st.type!=="move")continue;
+    const c=st.chunk;
+    for(let j=1;j<c.cells.length;j++){
+      const a=cellCenter(c.cells[j-1].x,c.cells[j-1].y),b=cellCenter(c.cells[j].x,c.cells[j].y);
+      len+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    }
+  }
+  return len;
+}
+function runStep(i){
+  if(i>=cur.steps.length){finishTrip();return;}
+  const st=cur.steps[i];
+  if(st.type==="move"){
+    showStepCard(st,false);
+    walkChunk(st.chunk,()=>{
+      cur._shownLen=shownLenAfter(i);
+      drawRoute(cur._shownLen);
+      auto={t:setTimeout(()=>runStep(i+1),fast?350:900)};
+    });
+  }else{
+    showStepCard(st,false);
+    turnInPlace(st,()=>{
+      auto={t:setTimeout(()=>runStep(i+1),fast?200:500)};
+    });
+  }
+}
+function finishTrip(){
+  showStepCard(null,true);
+  cur._shownLen=cur._total||1e9;
+  drawRoute(cur._total);
+  const cx2=PAD+(cur.dest.gx+cur.dest.w/2)*CELL,ty=PAD+cur.dest.gy*CELL;
+  burst(70,cx2,ty,true);
+  sGood();
+  trips++;$("qnum").textContent=trips;
+  $("stephint").style.display="none";
+  $("showbtn").style.display="none";
+  $("nextbtn").style.display="block";
+  stopAuto();
+}
+$("showbtn").addEventListener("click",()=>{
+  if(revealed)return;
+  revealed=true;sGood();burst(30);
+  $("stephint").style.display="none";
+  $("showbtn").style.display="none";
+  runStep(0);
+});
+/* tapping the panel during autoplay = skip ahead */
+$("panel").addEventListener("pointerdown",()=>{
+  if(auto)anim.skip=true;
+});
+$("nextbtn").addEventListener("click",()=>{sTap();newTrip();});
+$("speedbtn").addEventListener("click",e=>{
+  fast=!fast;
+  e.target.textContent=fast?"🐇 Fast":"🐢 Slow";
+  e.target.classList.toggle("on",!fast);
+  sTap();
+});
+let namesOn=true;
+$("namesbtn").addEventListener("click",e=>{
+  namesOn=!namesOn;
+  document.body.classList.toggle("showlabels",namesOn);
+  e.target.textContent=namesOn?"🏷️ Names: ON":"🏷️ Names: OFF";
+  e.target.classList.toggle("on",namesOn);
+  sTap();
+});
+
+/* ==================== START ==================== */
+document.body.classList.add("showlabels");
+$("startbtn").addEventListener("click",()=>{
+  $("overlay").style.display="none";
+  ac();sTap();
+  newTrip();
+});
+addEventListener("resize",()=>{if(city.length)fitBoard();});
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

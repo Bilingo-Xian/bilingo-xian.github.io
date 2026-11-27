@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Night! (GE4 U5C20)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  color:#dfe9ff;padding:10px 12px 30px;overflow-x:hidden;
+  background:linear-gradient(180deg,#101a3d 0%,#1d2f63 55%,#3a5290 100%);
+}
+
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+/* ---------- TOP BAR ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:900px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(1.1em,3.4vw,1.8em);color:#fff;text-shadow:2px 2px 10px rgba(0,0,0,.5)}
+.togs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc{background:rgba(255,255,255,.14);padding:4px 14px;border-radius:20px;font-size:.85em;font-weight:900;color:#fff;white-space:nowrap}
+.clockchip{background:rgba(255,255,255,.14);padding:4px 14px;border-radius:20px;font-size:.95em;font-weight:900;color:#fff;white-space:nowrap}
+.tg{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 12px;font-size:.92em;font-weight:900;cursor:pointer;user-select:none;color:rgba(255,255,255,.75);transition:all .2s;white-space:nowrap}
+.tg.on{color:#1b5e20;border-color:#2ed573;background:rgba(46,213,115,.35);box-shadow:0 0 14px rgba(46,213,115,.5)}
+.tg:hover{transform:scale(1.05)}
+
+/* ---------- STAGE = SKY (night default; daypart classes for review) ---------- */
+.stage{width:100%;max-width:900px;position:relative;overflow:hidden;
+  border:3px solid rgba(255,255,255,.3);border-radius:24px;
+  min-height:clamp(360px,54vh,480px);
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,#101a3d 0%,#1d2f63 55%,#3a5290 100%);
+  display:flex;flex-direction:column;align-items:center;
+  transition:background 1.2s ease;}
+body{transition:background 1.2s ease}
+.stage.morning{background:linear-gradient(180deg,#7fa8dd 0%,#b9d4f0 55%,#ffe2b8 100%)}
+.stage.afternoon{background:linear-gradient(180deg,#1e63c8 0%,#2f7fd6 45%,#6fb3ee 100%)}
+.stage.evening{background:linear-gradient(180deg,#5b4b8a 0%,#c65b7c 55%,#ffb26b 100%)}
+body.morning{background:linear-gradient(180deg,#7fa8dd 0%,#b9d4f0 55%,#ffe2b8 100%)}
+body.afternoon{background:linear-gradient(180deg,#1e63c8 0%,#2f7fd6 45%,#6fb3ee 100%)}
+body.evening{background:linear-gradient(180deg,#5b4b8a 0%,#c65b7c 55%,#ffb26b 100%)}
+.stage.morning .moon,.stage.afternoon .moon,.stage.evening .moon,
+.stage.morning .star,.stage.afternoon .star,.stage.evening .star,
+.stage.morning .shooting,.stage.afternoon .shooting,.stage.evening .shooting{opacity:0!important;animation:none!important}
+.sun{position:absolute;width:110px;height:110px;border-radius:50%;opacity:0;transition:all 1.2s ease;pointer-events:none;
+  background:radial-gradient(circle,#fff7c2 0%,#ffd94d 45%,rgba(255,217,77,0) 72%)}
+.stage.morning .sun{bottom:12%;left:auto;right:5%;opacity:.75;transform:scale(.85)}
+.stage.afternoon .sun{top:14px;left:26px;right:auto;opacity:.95;animation:corona 5s ease-in-out infinite}
+@keyframes corona{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.stage.evening .sun{bottom:10%;left:6%;opacity:.95;transform:scale(1.35);
+  background:radial-gradient(circle,#ffe9b0 0%,#ff9d45 48%,rgba(255,157,69,0) 74%)}
+.cloud{position:absolute;opacity:0;pointer-events:none;font-size:2.2em;transition:opacity 1.2s ease;white-space:nowrap}
+.stage.morning .cloud,.stage.afternoon .cloud,.stage.evening .cloud{animation:drift linear infinite}
+.stage.morning .cloud{opacity:.9}
+.stage.afternoon .cloud{opacity:0}
+.stage.evening .cloud{opacity:.8}
+.lazycloud{position:absolute;top:16%;left:0;pointer-events:none;font-size:2.4em;opacity:0;transition:opacity 1.2s ease;white-space:nowrap}
+.stage.afternoon .lazycloud{opacity:.75;animation:lazedrift 95s linear infinite}
+@keyframes lazedrift{from{transform:translateX(105vw)}to{transform:translateX(-16vw)}}
+@keyframes drift{from{transform:translateX(-16vw)}to{transform:translateX(108vw)}}
+.fog{position:absolute;left:0;bottom:-6px;width:220%;height:30%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse 45% 60% at 20% 80%,rgba(255,255,255,.85),transparent 70%),
+             radial-gradient(ellipse 55% 70% at 60% 90%,rgba(255,255,255,.75),transparent 70%),
+             radial-gradient(ellipse 40% 55% at 90% 85%,rgba(255,255,255,.8),transparent 70%)}
+.stage.morning .fog{opacity:.75;animation:fogcrawl 26s linear infinite}
+.stage.morning .fog2{opacity:.55;animation:fogcrawl 17s linear infinite reverse}
+.fog2{position:absolute;left:-40%;bottom:-4px;width:220%;height:22%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse 50% 65% at 30% 85%,rgba(255,255,255,.9),transparent 70%),
+             radial-gradient(ellipse 45% 60% at 75% 90%,rgba(255,255,255,.85),transparent 70%)}
+@keyframes fogcrawl{from{transform:translateX(0)}to{transform:translateX(-9%)}}
+.moon{position:absolute;top:18px;right:30px;width:84px;height:84px;border-radius:50%;transition:opacity 1.2s ease;
+  background:radial-gradient(circle at 35% 35%,#fffbe8 0%,#ffe9a0 55%,#f5d67b 100%);
+  box-shadow:0 0 44px 12px rgba(255,233,160,.35);pointer-events:none}
+.moon::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:rgba(220,190,110,.55);top:22px;left:20px}
+.moon::after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:rgba(220,190,110,.5);top:46px;left:48px}
+#stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;background:#fff;border-radius:50%;transition:opacity 1.2s ease;animation:twinkle var(--d,2.4s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.shooting{position:absolute;width:70px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.9),transparent);
+  border-radius:2px;transform:rotate(-35deg);animation:shoot 7s linear infinite;opacity:0}
+@keyframes shoot{0%,88%{opacity:0;transform:translate(0,0) rotate(-35deg)}92%{opacity:.9}100%{opacity:0;transform:translate(-160px,110px) rotate(-35deg)}}
+
+/* ---------- DREAM CLOUD (+ optional subject picture) ---------- */
+.cloudzone{position:relative;z-index:5;margin:16px 0 4px;min-height:clamp(190px,30vh,260px);width:100%;
+  display:flex;align-items:center;justify-content:center;gap:3vmin}
+.subjimg{display:none;height:clamp(120px,20vh,180px);width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));
+  animation:kidIn .5s cubic-bezier(.34,1.56,.64,1)}
+.cloudzone.hasSubj .subjimg{display:block}
+@keyframes kidIn{from{transform:translateY(40px) scale(.5);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.dreamcloud{position:relative;display:none;align-items:center;justify-content:center;
+  width:clamp(240px,44vmin,360px);height:clamp(170px,30vmin,240px);
+  background:#f4f8ff;border-radius:50% 50% 46% 54%/58% 60% 40% 42%;
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 -10px 0 rgba(180,200,240,.5);
+  animation:cloudIn .6s cubic-bezier(.34,1.56,.64,1)}
+.dreamcloud::before{content:'';position:absolute;width:38%;height:52%;left:-9%;top:26%;
+  background:#f4f8ff;border-radius:50%;box-shadow:inset 0 -8px 0 rgba(180,200,240,.45)}
+.dreamcloud::after{content:'';position:absolute;width:32%;height:44%;right:-8%;top:32%;
+  background:#f4f8ff;border-radius:50%;box-shadow:inset 0 -7px 0 rgba(180,200,240,.45)}
+.cloudzone.show .dreamcloud{display:flex}
+@keyframes cloudIn{0%{transform:translateY(50px) scale(.4);opacity:0}70%{transform:translateY(-8px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
+.dreamimg{height:74%;width:auto;position:relative;z-index:2;
+  filter:grayscale(.9) brightness(.28);transition:filter .8s ease;
+  animation:imgIn .5s .1s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes imgIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.cloudzone.lit .dreamimg{filter:none}
+.zzz{position:absolute;top:-6px;right:6%;z-index:3;font-weight:900;color:#aebfff;font-size:1.5em;display:none}
+.cloudzone.show .zzz{display:block}
+.zzz span{display:inline-block;animation:floatZ 2.2s ease-in infinite}
+.zzz span:nth-child(2){animation-delay:.5s;font-size:1.25em}
+.zzz span:nth-child(3){animation-delay:1s;font-size:1em}
+@keyframes floatZ{0%{transform:translateY(0) rotate(0);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) rotate(14deg);opacity:0}}
+
+/* ---------- BUBBLE ---------- */
+.bubble{position:relative;z-index:7;width:calc(100% - 24px);max-width:700px;margin:12px auto 4px;min-height:56px;
+  background:rgba(255,255,255,.95);border:3px solid #fff;border-radius:20px;padding:8px 16px;text-align:center;
+  display:none;flex-direction:column;justify-content:center;gap:4px;
+  font-size:clamp(.95em,2.4vw,1.4em);font-weight:900;line-height:1.4;color:#20305e;transition:.35s;
+  box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.bubble .row{animation:fadeUp .35s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bubble.bigquestion{border-color:#f9ca24;background:#fffbe8}
+.hl-q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.hl-a{background:rgba(46,213,115,.35);border-radius:8px;padding:0 7px}
+
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:56px;position:relative;z-index:7;margin:8px 0 10px}
+.btn{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(1em,2.6vw,1.2em);border:none;border-radius:50px;
+  padding:12px 36px;cursor:pointer;transition:all .2s;color:#3d2c00}
+.btn:hover{transform:scale(1.06)}
+.btn:active{transform:scale(.97)}
+.btn.b-q{background:linear-gradient(135deg,#f9ca24,#f0932b);box-shadow:0 8px 24px rgba(249,202,36,.5);animation:glow 2s ease-in-out infinite}
+.btn.b-a{background:linear-gradient(135deg,#7bed9f,#2ed573);box-shadow:0 8px 24px rgba(46,213,115,.5)}
+.btn.b-n{background:linear-gradient(135deg,#9db4ff,#5f7cff);box-shadow:0 8px 24px rgba(95,124,255,.5);animation:glow 2s ease-in-out infinite;color:#fff}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+
+/* ---------- START OVERLAY ---------- */
+.startov{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#101a3d 0%,#1d2f63 55%,#3a5290 100%);padding:16px;cursor:pointer}
+.startov .card{background:rgba(255,255,255,.96);border-radius:26px;max-width:620px;width:100%;padding:24px 28px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center;color:#20305e;max-height:92vh;overflow:auto}
+.startov h2{font-size:clamp(1.4em,4.5vw,2em);margin-bottom:2px}
+.startov .sub{font-weight:700;color:#5a6ea8;margin-bottom:12px}
+.startov ol{text-align:left;margin:10px 0 14px 22px;font-weight:700;line-height:1.55;font-size:clamp(.9em,2.5vw,1.02em)}
+.startov .tgt{background:rgba(95,124,255,.12);border:2px solid #9db4ff;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.startov .tgt .t{font-size:.8em;font-weight:900;letter-spacing:1px;color:#5a6ea8;text-transform:uppercase;margin-bottom:4px}
+.startov .tgt .s{font-weight:900;font-size:clamp(.95em,2.6vw,1.1em);line-height:1.5}
+.startov .tgt .q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.startov .tap{font-weight:900;color:#c0392b;animation:blinkT 1.4s ease-in-out infinite}
+@keyframes blinkT{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media(max-width:640px){
+  .dreamimg{height:60%}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="topbar">
+  <h1>🌙 Good Night!</h1>
+  <div class="togs">
+    <button class="tg" id="dayBtn" onclick="toggleDay()">🌅 review morning/afternoon/evening</button>
+    <button class="tg" id="subBtn" onclick="toggleSubj()">🧍 review he/she/they/we</button>
+    <button class="tg" id="vocBtn" onclick="toggleVocab()">📚 review vocabulary</button>
+    <span class="rc" id="rc">Round 1</span>
+    <span class="clockchip" id="clockChip">🌙 9:00</span>
+    <button class="tg on" id="sndBtn" onclick="toggleSound()">🔊</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="sun"></div>
+  <div class="cloud" style="top:8%;animation-duration:70s">☁️</div>
+  <div class="cloud" style="top:20%;animation-duration:95s;animation-delay:-40s;font-size:1.8em">☁️</div>
+  <div class="cloud" style="top:5%;animation-duration:110s;animation-delay:-75s;font-size:1.5em">☁️</div>
+  <div class="cloud" style="top:14%;animation-duration:85s;animation-delay:-20s;font-size:2em">☁️</div>
+  <div class="fog"></div><div class="fog2"></div>
+  <div class="moon"></div>
+  <div id="stars"></div>
+  <div class="shooting" style="top:18%;left:64%"></div>
+  <div class="cloudzone" id="cloudzone">
+    <img class="subjimg" id="subjimg" src="" alt="">
+    <div class="dreamcloud" id="dreamcloud">
+      <img class="dreamimg" id="dreamimg" src="" alt="">
+      <div class="zzz"><span>Z</span><span>z</span><span>z</span></div>
+    </div>
+  </div>
+  <div class="bubble" id="speech"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<div class="startov" id="startOv">
+  <div class="card">
+    <h2>🌙 Good Night!</h2>
+    <div class="sub">GE4 Unit 5 Class 20 — At Night</div>
+    <div class="tgt">
+      <div class="t">Target structures</div>
+      <div class="s"><span class="q">What do you do at night?</span><br>I <b>brush my teeth</b> at night. / At night, <b>she puts on her pajamas</b>.</div>
+    </div>
+    <ol>
+      <li>Invite two students — one asks, one answers (class joins in).</li>
+      <li>Press <b>“❓ Reveal Question”</b> — a dark shape appears in the dream cloud. The asker asks: <b>“What do you do at night?”</b></li>
+      <li>Everyone guesses the night action and answers aloud.</li>
+      <li>Press <b>“🗣️ Reveal Answer”</b> — the picture lights up! Say the full sentence together.</li>
+      <li>Swap roles — <b>“🌙 Next Round”</b> for a new dream. Optional toggles on top: <b>🌅 review morning/afternoon/evening</b> (the sky changes with the question!), <b>🧍 review he/she/they/we</b> (a kid or the family appears — watch for <i>does</i>!) and <b>📚 review vocabulary</b> (more actions in the dreams).</li>
+    </ol>
+    <div class="tap">👆 Tap anywhere to start</div>
+  </div>
+</div>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".built"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose",".wrongbrick"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .rbubble";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<script>
+/* ============ NIGHT ACTIONS (C20) ============
+   Each action carries every person form:
+   i = I-form, we = we-form, they = they-form, he/she = third person.
+   Object PNGs per conventions §6. */
+const ACTS=[
+  {id:'bed',      i:'go to bed',            we:'go to bed',              they:'go to bed',               he:'goes to bed',              she:'goes to bed',              img:'assets/bed.png'},
+  {id:'takeoff',  i:'take off my clothes',  we:'take off our clothes',    they:'take off their clothes',  he:'takes off his clothes',    she:'takes off her clothes',    img:'assets/takeoff.png'},
+  {id:'pajamas',  i:'put on my pajamas',    we:'put on our pajamas',      they:'put on their pajamas',    he:'puts on his pajamas',      she:'puts on her pajamas',      img:'assets/pajamas.png'},
+  {id:'goodnight',i:'say good night',       we:'say good night',         they:'say good night',          he:'says good night',          she:'says good night',          img:'assets/goodnight.png'},
+  {id:'teeth',    i:'brush my teeth',       we:'brush our teeth',        they:'brush their teeth',       he:'brushes his teeth',        she:'brushes her teeth',        img:'assets/toothbrush.png'},
+  {id:'face',     i:'wash my face',         we:'wash our faces',         they:'wash their faces',        he:'washes his face',          she:'washes her face',          img:'assets/sink.png'}
+];
+/* Daypart-review pool: C19 evening activities + C18 afternoon activities —
+   appear when the sky says morning/afternoon/evening. */
+const DAY_ACTS=[
+  {id:'cards',   i:'play cards',       he:'plays cards',       img:'assets/cards.png'},
+  {id:'walk',    i:'take a walk',      he:'takes a walk',      img:'assets/walk.png'},
+  {id:'shop',    i:'go shopping',      he:'goes shopping',     img:'assets/shop.png'},
+  {id:'song',    i:'sing songs',       he:'sings songs',       img:'assets/singsong.png'},
+  {id:'tea',     i:'drink tea',        he:'drinks tea',        img:'assets/tea.png'},
+  {id:'kite',    i:'fly a kite',       he:'flies a kite',      img:'assets/kite.png'},
+  {id:'nap',     i:'take a nap',       he:'takes a nap',       img:'assets/nap.png'},
+  {id:'bath',    i:'take a bath',      he:'takes a bath',      img:'assets/bath.png'},
+  {id:'scooter', i:'ride a scooter',   he:'rides a scooter',   img:'assets/scooter.png'},
+  {id:'bike',    i:'ride a bike',      he:'rides a bike',      img:'assets/bike.png'},
+  {id:'library', i:'go to the library',he:'goes to the library',img:'assets/library.png'}
+];
+/* Vocabulary-review pool: more C18/C19 actions — usable at ANY time
+   (even at night — some combinations are funny by design). */
+const VOCAB_ACTS=[
+  {id:'clean',    i:'clean the room',    he:'cleans the room',    img:'assets/clean.png',    voc:true},
+  {id:'chat',     i:'chat with friends', he:'chats with friends', img:'assets/chat.png',     voc:true},
+  {id:'cook',     i:'cook food',         he:'cooks food',         img:'assets/cook.png',     voc:true},
+  {id:'tv',       i:'watch TV',          he:'watches TV',         img:'assets/tv.png',       voc:true},
+  {id:'newspaper',i:'read a newspaper',  he:'reads a newspaper',  img:'assets/newspaper.png',voc:true},
+  {id:'school',   i:'go to school',      he:'goes to school',     img:'assets/school.png',   voc:true},
+  {id:'store',    i:'go to the shop',    he:'goes to the shop',   img:'assets/store.png'    ,voc:true},
+  {id:'noodles',  i:'eat noodles',       he:'eats noodles',       img:'assets/noodles.png',  voc:true},
+  {id:'burger',   i:'eat a hamburger',   he:'eats a hamburger',   img:'assets/burger.png',   voc:true},
+  {id:'pizza',    i:'eat a pizza',       he:'eats a pizza',       img:'assets/pizza.png',    voc:true}
+];
+VOCAB_ACTS.find(a=>a.id==='store').img='assets/shop.png';   // reuse the shop picture
+DAY_ACTS.concat(VOCAB_ACTS).forEach(a=>{a.we=a.they=a.i;a.she=a.he});   // plural forms = base
+const ALL_ACTS=ACTS.concat(DAY_ACTS).concat(VOCAB_ACTS);
+const byId=id=>ALL_ACTS.find(a=>a.id===id);
+
+/* ============ SUBJECTS ============
+   Default: "you" — no picture, just the dream cloud.
+   The 🧍 toggle adds he/she (kids), we (family), they (boy points at family). */
+const SUBJECTS=[{id:'you',word:'you',aux:'do',img:null}];
+const REVIEW_SUBJECTS=[
+  {id:'he',   word:'he',   aux:'does',img:'assets/kid_boy.png'},
+  {id:'she',  word:'she',  aux:'does',img:'assets/kid_girl.png'},
+  {id:'we',   word:'we',   aux:'do',   img:'assets/family.png'},
+  {id:'they', word:'they', aux:'do',   img:'assets/familythem.png'}
+];
+
+/* ============ WeightedPool (conventions §1B) ============ */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i]}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+let pool=null,dayActPool=null,subjectPool=null;
+let dayReview=false,subjReview=false,vocabReview=false,roundDay='night';
+const dayPool=new WeightedPool(['morning','afternoon','evening','night']);
+function activeSubjects(){return subjReview?SUBJECTS.concat(REVIEW_SUBJECTS):SUBJECTS}
+function bySub(id){return activeSubjects().find(s=>s.id===id)}
+/* night pool = C20 actions; day pools = day activities (+ vocabulary when on) */
+function activeDayActs(){return vocabReview?DAY_ACTS.concat(VOCAB_ACTS):DAY_ACTS}
+function rebuildPools(){
+  pool=new WeightedPool(ACTS.map(a=>a.id));
+  dayActPool=new WeightedPool(activeDayActs().map(a=>a.id));
+  subjectPool=new WeightedPool(activeSubjects().map(s=>s.id));
+}
+rebuildPools();
+function daypart(){return dayReview?roundDay:'night'}
+
+/* ============ STATE ============ */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cloudzone=$('cloudzone'),dreamcloud=$('dreamcloud'),dreamimg=$('dreamimg'),
+      subjimg=$('subjimg'),
+      speech=$('speech'),controls=$('controls'),rc=$('rc'),clockChip=$('clockChip'),
+      startOv=$('startOv'),stars=$('stars');
+let round=0,soundOn=true,AC=null;
+let current=null,subject=null;
+const qp=new URLSearchParams(location.search);
+
+/* ============ STARFIELD ============ */
+for(let i=0;i<46;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=1.5+Math.random()*2.6;
+  s.style.width=s.style.height=sz+'px';
+  s.style.left=(Math.random()*96+1)+'%';
+  s.style.top=(Math.random()*70+2)+'%';
+  s.style.setProperty('--d',(1.6+Math.random()*2.6)+'s');
+  s.style.animationDelay=(Math.random()*3)+'s';
+  stars.appendChild(s);
+}
+
+/* ============ SOUND (synth, conventions §5) ============ */
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function tone(f,type,dur,vol,del){
+  if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);
+}
+function playPop(f){tone(f||520,'sine',.12,.22)}
+function playDing(){tone(880,'triangle',.15,.2);tone(1320,'triangle',.18,.16,.08)}
+function playFanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,'triangle',.2,.2,i*.1))}
+function playHarp(){[783.99,1046.5].forEach((f,i)=>tone(f,'sine',.5,.14,i*.22))}
+function toggleSound(){soundOn=!soundOn;$('sndBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)initAudio()}
+
+/* ============ CONFETTI (fireflies!) ============ */
+const cv=$('confetti'),cx2=cv.getContext('2d');let parts=[],confOn=false;
+function sizeCanvas(){cv.width=innerWidth;cv.height=innerHeight}
+sizeCanvas();addEventListener('resize',sizeCanvas);
+function boom(x,y,n){
+  const cols=['#ffe9a0','#9db4ff','#7bed9f','#ffd94d','#f4f8ff'];
+  for(let i=0;i<n;i++){
+    parts.push({x,y,vx:(Math.random()-.5)*9,vy:-2-Math.random()*6,g:.16,
+      s:3+Math.random()*5,c:cols[~~(Math.random()*cols.length)],r:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:80+Math.random()*50});
+  }
+  if(!confOn){confOn=true;requestAnimationFrame(confTick)}
+}
+function confTick(){
+  cx2.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life--;
+    cx2.save();cx2.translate(p.x,p.y);cx2.rotate(p.r);cx2.globalAlpha=Math.min(1,p.life/50);
+    cx2.fillStyle=p.c;cx2.beginPath();cx2.arc(0,0,p.s/2,0,6.28);cx2.fill();cx2.restore();
+  }
+  if(parts.length)requestAnimationFrame(confTick);else confOn=false;
+}
+
+/* ============ SKY + CLOCK ============ */
+function applySky(){
+  stage.className='stage '+daypart();
+  document.body.className=daypart();
+}
+function setClock(){
+  let h,m;
+  if(daypart()==='morning'){h=6+~~(Math.random()*4);m=~~(Math.random()*60)}        // 6:00–9:59
+  else if(daypart()==='afternoon'){h=12+~~(Math.random()*6);m=~~(Math.random()*60)} // 12:00–17:59
+  else if(daypart()==='evening'){h=18+~~(Math.random()*4);m=~~(Math.random()*60)}   // 18:00–21:59
+  else{h=20+~~(Math.random()*4);m=~~(Math.random()*60)}                             // 20:00–23:59
+  clockChip.textContent='⏰ '+h+':'+String(m).padStart(2,'0');
+}
+
+/* ============ TOGGLES ============ */
+function toggleDay(){
+  initAudio();playPop(600);
+  dayReview=!dayReview;
+  $('dayBtn').classList.toggle('on',dayReview);
+  applySky();setClock();
+}
+function toggleSubj(){
+  initAudio();playPop(640);
+  subjReview=!subjReview;
+  $('subBtn').classList.toggle('on',subjReview);
+  subjectPool=new WeightedPool(activeSubjects().map(s=>s.id));
+  if(subjReview)REVIEW_SUBJECTS.forEach(s=>{if(s.img){const i=new Image();i.src=s.img}});
+}
+function toggleVocab(){
+  initAudio();playPop(560);
+  vocabReview=!vocabReview;
+  $('vocBtn').classList.toggle('on',vocabReview);
+  dayActPool=new WeightedPool(activeDayActs().map(a=>a.id));
+  if(vocabReview)VOCAB_ACTS.forEach(a=>{const i=new Image();i.src=a.img});
+}
+
+/* ============ FLOW (endless) ============ */
+function pickDaypart(){
+  if(qp.get('day')&&round===1)return qp.get('day');   // debug: force one round
+  return dayPool.pick();
+}
+function newRound(){
+  round++;
+  rc.textContent='Round '+round;
+  if(dayReview)roundDay=pickDaypart();else roundDay='night';
+  if(qp.get('sub')&&round===1)subject=bySub(qp.get('sub'));   // debug: force one round
+  else subject=bySub(subjectPool.pick());
+  const isNight=daypart()==='night';
+  if(qp.get('act')&&round===1)current=byId(qp.get('act'));
+  else current=byId((isNight?pool:dayActPool).pick());
+  setClock();
+  applySky();
+  cloudzone.className='cloudzone';         // cloud hidden
+  if(subject.img){cloudzone.classList.add('hasSubj');subjimg.src=subject.img;subjimg.alt=subject.word}
+  else cloudzone.classList.remove('hasSubj');
+  dreamcloud.querySelector('.zzz').style.display='';
+  speech.style.display='none';
+  speech.className='bubble';
+  controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+  setTimeout(()=>playPop(440),200);
+}
+function verbFor(a,s){
+  if(s.id==='you')return a.i;
+  if(s.id==='he')return a.he;
+  if(s.id==='she')return a.she||a.he;
+  if(s.id==='we')return a.we||a.i;
+  return a.they||a.i;
+}
+function revealQuestion(){
+  initAudio();playDing();
+  dreamimg.src=current.img;
+  dreamimg.alt=current.i;
+  cloudzone.classList.add('show');    // cloud pops in with dark silhouette
+  speech.style.display='flex';
+  speech.className='bubble bigquestion';
+  const dp=daypart();
+  const tail=dp==='night'?' at night':' in the '+dp;   // the question always names the time
+  speech.innerHTML='<div class="row"><span class="hl-q">What '+subject.aux+' '+subject.word+' do'+tail+'?</span></div>';
+  controls.innerHTML='<button class="btn b-a" onclick="revealAnswer()">🗣️ Reveal Answer</button>';
+}
+function revealAnswer(){
+  initAudio();playFanfare();playHarp();
+  cloudzone.classList.add('lit');          // the dream lights up
+  cloudzone.querySelector('.zzz').style.display='none';
+  speech.className='bubble solid';
+  const dp=daypart(),v=verbFor(current,subject);
+  if(subject.id==='you'&&dp==='night'){
+    speech.innerHTML='<div class="row">I <span class="hl-a">'+current.i+'</span> at night.</div>';
+  }else if(dp==='night'){
+    speech.innerHTML='<div class="row">At night, '+subject.word+' <span class="hl-a">'+v+'</span>.</div>';
+  }else{
+    speech.innerHTML='<div class="row">In the '+dp+', '+subject.word+' <span class="hl-a">'+v+'</span>.</div>';
+  }
+  boom(innerWidth*.5,innerHeight*.3,60);
+  controls.innerHTML='<button class="btn b-n" onclick="nextRound()">🌙 Next Round</button>';
+}
+function nextRound(){playPop(700);newRound()}
+
+/* ============ START ============ */
+function startGame(){
+  if(startOv)startOv.remove();
+  initAudio();
+  if(qp.get('day')){dayReview=true;$('dayBtn').classList.add('on')}
+  if(qp.get('sub')){subjReview=true;$('subBtn').classList.add('on')}
+  if(qp.get('voc')==='1'){vocabReview=true;$('vocBtn').classList.add('on')}
+  rebuildPools();
+  ACTS.concat(DAY_ACTS).forEach(a=>{const i=new Image();i.src=a.img});   // preload all
+  activeSubjects().forEach(s=>{if(s.img){const i=new Image();i.src=s.img}});
+  applySky();
+  newRound();
+  if(qp.get('phase')==='question')revealQuestion();
+  else if(qp.get('phase')==='answer'){revealQuestion();setTimeout(revealAnswer,900)}
+}
+startOv.addEventListener('click',startGame,{once:true});
+if(qp.get('go'))startGame();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunchbox Surprise (GE4 U4C13)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  color:#4a3200;padding:10px 12px 30px;overflow-x:hidden;
+  background:linear-gradient(180deg,#ffe9c2 0%,#fff6e3 55%,#ffedc9 100%);
+}
+
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+/* ---------- TOP BAR ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:900px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(1.1em,3.4vw,1.8em);color:#8a5a00;text-shadow:1px 2px 0 rgba(255,255,255,.8)}
+.togs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc{background:rgba(255,255,255,.7);padding:4px 14px;border-radius:20px;font-size:.85em;font-weight:900;color:#8a5a00;white-space:nowrap}
+.tg{background:rgba(255,255,255,.55);border:2px solid rgba(138,90,0,.3);border-radius:20px;padding:4px 12px;font-size:.92em;font-weight:900;cursor:pointer;user-select:none;color:rgba(138,90,0,.7);transition:all .2s;white-space:nowrap}
+.tg.on{color:#1b5e20;border-color:#2ed573;background:rgba(46,213,115,.3);box-shadow:0 0 14px rgba(46,213,115,.45)}
+.tg:hover{transform:scale(1.05)}
+
+/* ---------- STAGE ---------- */
+.stage{width:100%;max-width:900px;position:relative;overflow:hidden;
+  border:3px solid #fff;border-radius:24px;
+  min-height:clamp(360px,54vh,480px);
+  box-shadow:0 20px 60px rgba(160,110,20,.25);
+  background:linear-gradient(180deg,#fff3d6 0%,#ffedc9 78%,#c98d54 78.2%,#b87a44 100%);
+  display:flex;flex-direction:column;align-items:center;}
+
+/* ---------- LUNCHBOX ---------- */
+.meal{position:relative;z-index:5;margin:14px 0 2px;min-height:clamp(240px,36vh,300px);width:100%;
+  display:flex;align-items:flex-end;justify-content:center}
+.boximg{height:clamp(110px,17vh,150px);width:auto;filter:drop-shadow(0 10px 12px rgba(90,50,0,.35));position:relative;z-index:2}
+.boximg.shake{animation:boxShake .7s ease}
+@keyframes boxShake{0%,100%{transform:rotate(0) translateX(0)}10%{transform:rotate(-10deg) translateX(-5px)}25%{transform:rotate(11deg) translateX(6px)}40%{transform:rotate(-12deg) translateX(-7px)}55%{transform:rotate(10deg) translateX(6px)}70%{transform:rotate(-8deg) translateX(-4px)}85%{transform:rotate(5deg) translateX(3px)}}
+.foodimg{position:absolute;bottom:calc(clamp(110px,17vh,150px) - 10px);left:50%;height:clamp(95px,15vh,135px);width:auto;z-index:1;
+  transform:translateX(-50%) translateY(110%) scale(.2);opacity:0;transform-origin:bottom center}
+.meal.out .foodimg{animation:foodOut .7s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes foodOut{0%{transform:translateX(-50%) translateY(110%) scale(.2);opacity:0}60%{transform:translateX(-50%) translateY(-6%) scale(1.08);opacity:1}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+.meal.out .boximg{z-index:3}
+
+/* ---------- BUBBLE ---------- */
+.bubble{position:relative;z-index:7;width:calc(100% - 24px);max-width:700px;margin:12px auto 4px;min-height:56px;
+  background:rgba(255,255,255,.95);border:3px solid #fff;border-radius:20px;padding:8px 16px;text-align:center;
+  display:none;flex-direction:column;justify-content:center;gap:4px;
+  font-size:clamp(.95em,2.4vw,1.4em);font-weight:900;line-height:1.4;color:#6b4a00;transition:.35s;
+  box-shadow:0 8px 20px rgba(160,110,20,.2)}
+.bubble .row{animation:fadeUp .35s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bubble.bigquestion{border-color:#f9ca24;background:#fffbe8}
+.hl-q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.hl-a{background:rgba(46,213,115,.35);border-radius:8px;padding:0 7px}
+.hl-n{background:rgba(255,107,107,.35);border-radius:8px;padding:0 7px}
+
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:56px;position:relative;z-index:7;margin:8px 0 12px}
+.btn{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(1em,2.6vw,1.2em);border:none;border-radius:50px;
+  padding:12px 36px;cursor:pointer;transition:all .2s;color:#3d2c00}
+.btn:hover{transform:scale(1.06)}
+.btn:active{transform:scale(.97)}
+.btn.b-q{background:linear-gradient(135deg,#f9ca24,#f0932b);box-shadow:0 8px 24px rgba(249,202,36,.5);animation:glow 2s ease-in-out infinite}
+.btn.b-a{background:linear-gradient(135deg,#7bed9f,#2ed573);box-shadow:0 8px 24px rgba(46,213,115,.5)}
+.btn.b-n{background:linear-gradient(135deg,#ff9f6b,#ff7043);box-shadow:0 8px 24px rgba(255,112,67,.5);animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+
+/* ---------- START OVERLAY ---------- */
+.startov{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#ffe9c2 0%,#fff6e3 55%,#ffedc9 100%);padding:16px;cursor:pointer}
+.startov .card{background:rgba(255,255,255,.96);border-radius:26px;max-width:620px;width:100%;padding:24px 28px;
+  box-shadow:0 30px 80px rgba(160,110,20,.3);text-align:center;color:#6b4a00;max-height:92vh;overflow:auto}
+.startov h2{font-size:clamp(1.4em,4.5vw,2em);margin-bottom:2px}
+.startov .sub{font-weight:700;color:#b07a1e;margin-bottom:12px}
+.startov ol{text-align:left;margin:10px 0 14px 22px;font-weight:700;line-height:1.55;font-size:clamp(.9em,2.5vw,1.02em)}
+.startov .tgt{background:rgba(249,202,36,.16);border:2px solid #f9ca24;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.startov .tgt .t{font-size:.8em;font-weight:900;letter-spacing:1px;color:#b07a1e;text-transform:uppercase;margin-bottom:4px}
+.startov .tgt .s{font-weight:900;font-size:clamp(.95em,2.6vw,1.1em);line-height:1.5}
+.startov .tgt .q{background:rgba(249,202,36,.45);border-radius:8px;padding:0 7px}
+.startov .tap{font-weight:900;color:#c0392b;animation:blinkT 1.4s ease-in-out infinite}
+@keyframes blinkT{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media(max-width:640px){
+  .foodimg{height:110px}
+  .boximg{height:105px}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="topbar">
+  <h1>🍱 Lunchbox Surprise</h1>
+  <div class="togs">
+    <span class="rc" id="rc">Round 1</span>
+    <button class="tg" id="disBtn" onclick="toggleDislikes()">😝 add dislikes</button>
+    <button class="tg on" id="sndBtn" onclick="toggleSound()">🔊</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="meal" id="meal">
+    <img class="boximg" id="boximg" src="assets/lunchbox.png" alt="lunchbox">
+    <img class="foodimg" id="foodimg" src="" alt="">
+  </div>
+  <div class="bubble" id="speech"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<div class="startov" id="startOv">
+  <div class="card">
+    <h2>🍱 Lunchbox Surprise</h2>
+    <div class="sub">GE4 Unit 4 Class 13 — What do you like eating?</div>
+    <div class="tgt">
+      <div class="t">Target structures</div>
+      <div class="s"><span class="q">What do you like eating?</span><br>I like eating <b>rice</b>. / I don’t like eating <b>shoes</b>!</div>
+    </div>
+    <ol>
+      <li>Invite two students — one asks, one answers (class joins in).</li>
+      <li>Press <b>“❓ Reveal Question”</b> — the lunchbox shakes like crazy and something pops out! The asker asks: <b>“What do you like eating?”</b></li>
+      <li>Everyone answers for real — yum or yucky?</li>
+      <li>Press <b>“🗣️ Reveal Answer”</b> — say the full sentence together.</li>
+      <li>Swap roles — <b>“🍱 Next Round”</b> for a new lunchbox. Optional toggle on top: <b>😝 add dislikes</b> mixes silly non-foods (shoes, planes, zookeepers…) into the lunchbox — sometimes it’s <b>“I don’t like eating…!”</b></li>
+    </ol>
+    <div class="tap">👆 Tap anywhere to start</div>
+  </div>
+</div>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".built"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose",".wrongbrick"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .rbubble";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<script>
+/* ============ FOODS (C13) + DISLIKES (previous-unit vocab) ============
+   Default pool = known foods only, all "I like eating…".
+   The 😝 add-dislikes toggle mixes in 7 inedible items from earlier units —
+   those elicit "I don't like eating…!". Object PNGs per conventions §6. */
+const FOODS=[
+  {id:'rice',    phrase:'rice',       img:'assets/rice.png'},
+  {id:'noodles', phrase:'noodles',    img:'assets/noodles.png'},
+  {id:'egg',     phrase:'eggs',       img:'assets/egg.png'},
+  {id:'meat',    phrase:'meat',       img:'assets/meat.png'},
+  {id:'fish',    phrase:'fish',       img:'assets/fish.png'},
+  {id:'veg',     phrase:'vegetables', img:'assets/vegetables.png'},
+  {id:'fruit',   phrase:'fruit',      img:'assets/fruits.png'}
+];
+const DISLIKES=[
+  {id:'shoes',  phrase:'shoes',      img:'assets/shoe.png',      dislike:true},
+  {id:'pencil', phrase:'pencils',    img:'assets/pencil.png',    dislike:true},
+  {id:'boat',   phrase:'boats',      img:'assets/boat.png',      dislike:true},
+  {id:'plane',  phrase:'planes',     img:'assets/plane.png',     dislike:true},
+  {id:'eraser', phrase:'erasers',    img:'assets/eraser.png',    dislike:true},
+  {id:'keeper', phrase:'zookeepers', img:'assets/zookeeper.png', dislike:true},
+  {id:'yoyo',   phrase:'yo-yos',     img:'assets/yoyo.png',      dislike:true}
+];
+const ITEMS=FOODS.concat(DISLIKES);
+const byId=id=>ITEMS.find(a=>a.id===id);
+
+/* ============ WeightedPool (conventions §1B) ============ */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i]}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+let pool=null,dislikesOn=false;
+function activeItems(){return dislikesOn?ITEMS:FOODS}
+function rebuildPool(){pool=new WeightedPool(activeItems().map(a=>a.id))}
+rebuildPool();
+
+/* ============ STATE ============ */
+const $=id=>document.getElementById(id);
+const meal=$('meal'),boximg=$('boximg'),foodimg=$('foodimg'),
+      speech=$('speech'),controls=$('controls'),rc=$('rc'),startOv=$('startOv');
+let round=0,soundOn=true,AC=null;
+let current=null;
+const qp=new URLSearchParams(location.search);
+
+/* ============ SOUND (synth, conventions §5) ============ */
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function tone(f,type,dur,vol,del){
+  if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);
+}
+function playPop(f){tone(f||520,'sine',.12,.22)}
+function playDing(){tone(880,'triangle',.15,.2);tone(1320,'triangle',.18,.16,.08)}
+function playFanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,'triangle',.2,.2,i*.1))}
+function playYucky(){tone(220,'sawtooth',.25,.16,0,110);tone(160,'sawtooth',.3,.14,.22,80)}
+function toggleSound(){soundOn=!soundOn;$('sndBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)initAudio()}
+function toggleDislikes(){
+  initAudio();playPop(480);
+  dislikesOn=!dislikesOn;
+  $('disBtn').classList.toggle('on',dislikesOn);
+  rebuildPool();
+  if(dislikesOn)DISLIKES.forEach(a=>{const i=new Image();i.src=a.img});   // warm the new pictures
+}
+
+/* ============ CONFETTI ============ */
+const cv=$('confetti'),cx2=cv.getContext('2d');let parts=[],confOn=false;
+function sizeCanvas(){cv.width=innerWidth;cv.height=innerHeight}
+sizeCanvas();addEventListener('resize',sizeCanvas);
+function boom(x,y,n){
+  const cols=['#f9ca24','#2ed573','#ff6b6b','#54a0ff','#ff9f43','#eccc68'];
+  for(let i=0;i<n;i++){
+    parts.push({x,y,vx:(Math.random()-.5)*13,vy:-3-Math.random()*8,g:.28,
+      s:5+Math.random()*7,c:cols[~~(Math.random()*cols.length)],r:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:70+Math.random()*40});
+  }
+  if(!confOn){confOn=true;requestAnimationFrame(confTick)}
+}
+function confTick(){
+  cx2.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life--;
+    cx2.save();cx2.translate(p.x,p.y);cx2.rotate(p.r);cx2.globalAlpha=Math.min(1,p.life/40);
+    cx2.fillStyle=p.c;cx2.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx2.restore();
+  }
+  if(parts.length)requestAnimationFrame(confTick);else confOn=false;
+}
+
+/* ============ FLOW (endless) ============ */
+function newRound(){
+  round++;
+  rc.textContent='Round '+round;
+  if(qp.get('act')&&round===1)current=byId(qp.get('act'));
+  else current=byId(pool.pick());
+  foodimg.src=current.img;
+  foodimg.alt=current.phrase;
+  meal.className='meal';                 // food hidden inside the box
+  speech.style.display='none';
+  speech.className='bubble';
+  controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+  setTimeout(()=>playPop(560),200);
+}
+function revealQuestion(){
+  initAudio();playDing();
+  boximg.classList.remove('shake');void boximg.offsetWidth;boximg.classList.add('shake');
+  setTimeout(()=>{meal.classList.add('out')},450);   // the lunchbox pops open!
+  speech.style.display='flex';
+  speech.className='bubble bigquestion';
+  speech.innerHTML='<div class="row"><span class="hl-q">What do you like eating?</span></div>';
+  controls.innerHTML='<button class="btn b-a" onclick="revealAnswer()">🗣️ Reveal Answer</button>';
+}
+function revealAnswer(){
+  initAudio();
+  if(current.dislike){
+    playYucky();
+    speech.className='bubble solid wrong';   // BAD → buzz + red flash
+    speech.innerHTML='<div class="row">I <span class="hl-n">don’t like eating '+current.phrase+'</span>! Yucky! 🤢</div>';
+  }else{
+    playFanfare();
+    speech.className='bubble solid';
+    speech.innerHTML='<div class="row">I like eating <span class="hl-a">'+current.phrase+'</span>! 😋</div>';
+    boom(innerWidth*.5,innerHeight*.32,50);
+  }
+  controls.innerHTML='<button class="btn b-n" onclick="nextRound()">🍱 Next Round</button>';
+}
+function nextRound(){playPop(700);newRound()}
+
+/* ============ START ============ */
+function startGame(){
+  if(startOv)startOv.remove();
+  initAudio();
+  if(qp.get('dis')==='1'){dislikesOn=true;$('disBtn').classList.add('on');rebuildPool()}
+  activeItems().forEach(a=>{const i=new Image();i.src=a.img});   // preload active set
+  newRound();
+  if(qp.get('phase')==='question')setTimeout(revealQuestion,300);
+  else if(qp.get('phase')==='answer'){setTimeout(revealQuestion,300);setTimeout(revealAnswer,1400)}
+}
+startOv.addEventListener('click',startGame,{once:true});
+if(qp.get('go'))startGame();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

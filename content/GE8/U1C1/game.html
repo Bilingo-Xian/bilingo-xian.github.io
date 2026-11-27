@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE8 · U1C1 · What is there in a city? — Is there a …?</title>
+<style>
+  :root{
+    --ink:#2b2b3a; --card:#ffffff; --there:#ff5d8f; --grass:#cfe8b8; --good:#2e9e5b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(160deg,#cfe8ff 0%,#d8f0d0 60%,#ffe9c7 100%);
+    color:var(--ink);overflow:hidden;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:10px;padding:10px 12px;max-width:1500px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;background:var(--card);
+    border:3px solid var(--ink);border-radius:18px;padding:6px 14px;box-shadow:0 4px 0 rgba(43,43,58,.25);flex:none;}
+  #topbar .title{font-size:clamp(16px,2vw,23px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:10px;font-weight:700;color:#777;letter-spacing:1px;}
+  #qcount{margin-left:auto;font-size:clamp(12px,1.6vw,16px);font-weight:800;background:#fff3d6;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.6vw,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);border-radius:12px;
+    padding:5px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(43,43,58,.25);white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  #namesbtn.on{background:#e2f6e9;}
+  #soundbtn{font-size:17px;padding:4px 9px;}
+
+  /* ---------- question bar ---------- */
+  #qbar{background:var(--card);border:3px solid var(--ink);border-radius:20px;
+    padding:8px 16px;box-shadow:0 5px 0 rgba(43,43,58,.22);
+    display:flex;align-items:center;gap:14px;flex-wrap:nowrap;flex:none;}
+  #wordchip{display:flex;align-items:center;gap:12px;min-width:0;}
+  #chipicon{width:clamp(44px,6vh,62px);height:clamp(44px,6vh,62px);flex:none;}
+  #chiplabel{font-size:clamp(22px,3.6vh,38px);font-weight:900;white-space:nowrap;}
+  #chiparticle{font-size:clamp(15px,2.2vh,23px);font-weight:800;color:#999;white-space:nowrap;}
+  #qtextwrap{display:none;flex:1;min-width:0;}
+  #qtext{font-size:clamp(19px,3.2vh,33px);font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .th{color:var(--there);}
+  #qprompt{display:none;font-size:clamp(12px,1.7vh,15px);font-weight:800;color:#777;margin-top:1px;}
+  #answerbanner{display:none;width:100%;font-size:clamp(18px,2.8vh,30px);font-weight:900;
+    background:#eafaf0;border:3px solid #7fce9d;border-radius:14px;padding:5px 14px;}
+
+  /* ---------- map ---------- */
+  #mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;}
+  #board{position:relative;background:var(--grass);border:4px solid var(--ink);border-radius:20px;
+    box-shadow:0 6px 0 rgba(43,43,58,.22);overflow:hidden;
+    background-image:radial-gradient(rgba(43,43,58,.10) 1.5px, transparent 1.6px);background-size:22px 22px;}
+  .tile{position:absolute;user-select:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));
+    transition:left .55s cubic-bezier(.3,1.3,.4,1),top .55s cubic-bezier(.3,1.3,.4,1),opacity .45s,transform .45s;}
+  .tile svg{display:block;pointer-events:none;}
+  .tlabel{display:none;position:absolute;left:3px;right:3px;bottom:3px;background:rgba(255,255,255,.92);
+    border-radius:6px;font-weight:800;text-align:center;padding:1px 2px;pointer-events:none;
+    font-size:calc(var(--cell,72px)*0.135);line-height:1.15;border:1.5px solid rgba(43,43,58,.35);}
+  body.showlabels .tile .tlabel{display:block;}
+  .tile.enter{opacity:0;transform:scale(.5);}
+  .tile.found{outline:5px solid var(--good);outline-offset:2px;border-radius:10px;z-index:400;}
+  .tile.hintpulse{animation:hintpulse .5s ease 4;}
+  @keyframes hintpulse{50%{outline:5px solid #ffd23f;outline-offset:4px;}}
+  .shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+  /* ---------- NO + action ---------- */
+  #nobtnrow{display:flex;justify-content:center;gap:14px;flex-wrap:nowrap;flex:none;}
+  #nobtn{display:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#f06a5a,#d84a38);border:4px solid var(--ink);border-radius:18px;
+    padding:10px 30px;font-size:clamp(17px,2.5vh,25px);box-shadow:0 6px 0 rgba(43,43,58,.35);}
+  #nobtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  #nobtn small{display:block;font-size:clamp(11px,1.5vh,14px);font-weight:700;opacity:.85;}
+  #action{display:none;cursor:pointer;font-family:inherit;font-weight:900;letter-spacing:1px;color:#fff;
+    background:linear-gradient(180deg,#ff9d4d,#ff7a1a);border:4px solid var(--ink);border-radius:18px;
+    padding:10px 30px;font-size:clamp(16px,2.4vh,24px);box-shadow:0 6px 0 rgba(43,43,58,.35);white-space:nowrap;}
+  #action:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+
+  #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%) translateY(-14px);z-index:600;
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 18px;
+    font-weight:900;font-size:clamp(14px,2vh,20px);box-shadow:0 5px 0 rgba(43,43,58,.25);
+    opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.4,.4,1),opacity .4s;white-space:nowrap;}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+  /* ---------- start overlay (title) ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#cfe8ff 0%,#d8f0d0 60%,#ffe9c7 100%);padding:18px;overflow-y:auto;}
+  #overlay .sheet{max-width:780px;width:100%;background:var(--card);border:4px solid var(--ink);border-radius:26px;
+    padding:clamp(16px,3vh,32px);box-shadow:0 10px 0 rgba(43,43,58,.25);}
+  #overlay h1{font-size:clamp(26px,4.6vh,46px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:var(--there);}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#8a8a99;font-size:clamp(10px,1.6vh,14px);margin-top:6px;}
+  #overlay .story{margin-top:12px;font-size:clamp(14px,2vh,19px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:14px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(13px,1.9vh,17px);font-weight:800;line-height:1.55;}
+  #overlay .rulebox{margin-top:12px;background:#fff3d6;border:3px dashed #d99a2b;border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(14px,2.1vh,20px);font-weight:900;line-height:1.55;}
+  #overlay .tip{margin-top:10px;text-align:center;font-size:clamp(12px,1.7vh,15px);font-weight:700;color:#777;}
+  #overlay .btns{margin-top:16px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  #overlay .bigbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 26px;font-size:clamp(16px,2.4vh,23px);box-shadow:0 7px 0 rgba(43,43,58,.35);}
+  #overlay .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  #toreview{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #startbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);animation:bob 1.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  /* ---------- review screen ---------- */
+  #review{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;
+    background:linear-gradient(160deg,#cfe8ff 0%,#d8f0d0 60%,#ffe9c7 100%);padding:16px;overflow-y:auto;}
+  #review h2{font-size:clamp(22px,3.6vh,36px);font-weight:900;text-align:center;}
+  #review .rp{font-size:clamp(13px,2vh,17px);font-weight:800;color:#666;text-align:center;margin-top:2px;}
+  #reviewgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1150px;margin-top:14px;padding-bottom:56px;}
+  .rv{position:relative;cursor:pointer;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));
+    transition:transform .15s;}
+  .rv:active{transform:scale(.93);}
+  .rv svg{display:block;pointer-events:none;}
+  .rv .tlabel{display:none;font-size:14px;left:4px;right:4px;bottom:4px;padding:2px 4px;}
+  .rv.show .tlabel{display:block;}
+  #skipbtn{position:fixed;top:14px;right:16px;z-index:1100;cursor:pointer;font-family:inherit;font-weight:900;
+    color:#fff;background:linear-gradient(180deg,#ff9d4d,#ff7a1a);border:4px solid var(--ink);border-radius:16px;
+    padding:10px 20px;font-size:clamp(15px,2.2vh,21px);box-shadow:0 6px 0 rgba(43,43,58,.35);}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🏙️ What is there in a city?<span class="sub">GE8 · U1C1 · Getting Around · Is there / Are there…?</span></div>
+    <div id="qcount">Questions: <span id="qnum">0</span></div>
+    <button id="shufflebtn" class="tbtn" title="Build a new city">🔀 Shuffle</button>
+    <button id="namesbtn" class="tbtn" title="Show building names">🏷️ Names: OFF</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="qbar">
+    <div id="wordchip"><div id="chipicon"></div><div><span id="chiparticle"></span> <span id="chiplabel"></span></div></div>
+    <div id="qtextwrap">
+      <div id="qtext"></div>
+      <div id="qprompt">🔎 Find it on the map and tap the tile — or tap NO if it's not there!</div>
+    </div>
+    <div id="answerbanner"></div>
+  </div>
+
+  <div id="mapwrap">
+    <div id="board"></div>
+    <div id="toast">🏗️ The city changed — new places!</div>
+  </div>
+
+  <div id="nobtnrow">
+    <button id="nobtn">🙅 NO!<small id="nosub">there isn't one</small></button>
+    <button id="action">Make the question ➜</button>
+  </div>
+</div>
+
+<!-- START OVERLAY (title) -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🏙️ What is <span class="mag">there</span> in a city?</h1>
+    <div class="unit">GE8 · UNIT 1 CLASS 1 · GETTING AROUND THE CITY · THERE IS / THERE ARE</div>
+    <div class="story">Welcome to our city! 🏙️ There are buildings, roads, taxis, buses, a subway…<br>
+    A word appears — look at the picture, ask the question, and <b>find it on the map</b>… or say <b>NO!</b> when the city doesn't have it.</div>
+    <div class="howto">
+      <ol>
+        <li>🔤 The word appears — look at the picture and say it together!</li>
+        <li>👆 Reveal the question: “Is there a …?” / “Are there …?”</li>
+        <li>🔎 <b>Tap the tile</b> on the map — or tap <b>NO</b> if the city doesn't have it! (Names are hidden — match the pictures!)</li>
+        <li>🗣️ Everyone says the answer: “Yes, there is!” / “No, there isn't!”</li>
+        <li>🏗️ Every few questions the city rearranges itself — keep your eyes open!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “Is there a hospital in this city?” ➜ 😄 “Yes, there is.” / 🙅 “No, there isn't.”</div>
+      <div class="rline">❓ “Are there taxis in this city?” ➜ 😄 “Yes, there are.” / 🙅 “No, there aren't.”</div>
+    </div>
+    <div class="tip">💡 Teacher tip: the 🏷️ Names button (top right) reveals the building words when you need them.</div>
+    <div class="btns">
+      <button id="toreview" class="bigbtn">🏘️ Review the places first</button>
+      <button id="startbtn" class="bigbtn">▶ Start game</button>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW SCREEN -->
+<div id="review">
+  <button id="skipbtn">Skip ➜</button>
+  <h2>🏘️ What places are in our city?</h2>
+  <div class="rp">Tap a picture to check its name!</div>
+  <div id="reviewgrid"></div>
+</div>
+
+<script>
+/* ==================== WORD DATA ====================
+   Every word verified against GE Vocabulary 2.xlsm (known by GE8 U1C1). */
+const WORDS={
+  hospital:{label:"hospital",art:"a",w:2,h:2},
+  park:{label:"park",art:"a",w:2,h:2},
+  mall:{label:"mall",art:"a",w:2,h:2},
+  pool:{label:"swimming pool",art:"a",w:2,h:2},
+  school:{label:"school",art:"a",w:2,h:1},
+  theater:{label:"theater",art:"a",w:2,h:1},
+  gym:{label:"gym",art:"a",w:1,h:2},
+  office:{label:"office",art:"an",w:1,h:2},
+  bakery:{label:"bakery",art:"a",w:1,h:1},
+  bank:{label:"bank",art:"a",w:1,h:1},
+  library:{label:"library",art:"a",w:1,h:1},
+  post:{label:"post office",art:"a",w:1,h:1},
+  police:{label:"police station",art:"a",w:1,h:1},
+  fire:{label:"fire station",art:"a",w:1,h:1},
+  shop:{label:"shop",art:"a",w:1,h:1},
+  zoo:{label:"zoo",art:"a",w:2,h:2},
+  road:{label:null,art:null,w:1,h:1,road:1},
+  cross:{label:null,art:null,w:1,h:1,road:1},
+  taxi:{label:"taxi",art:"a",plural:"taxis",w:1,h:1,road:1},
+  bus:{label:"bus",art:"a",plural:"buses",w:1,h:1,road:1},
+  busstop:{label:"bus stop",art:"a",plural:"bus stops",w:1,h:1,road:1},
+  subway:{label:"subway",art:"a",plural:null,w:1,h:1,separate:1}
+};
+const BUILDING_KEYS=["hospital","park","mall","pool","school","theater","gym","office","bakery","bank","library","post","police","fire","shop","zoo"];
+const ROAD_KEYS=["road","cross","taxi","bus","busstop"];
+
+/* ==================== TILE ICONS (inline SVG) ==================== */
+const INK="#2b2b3a";
+function wrap(W,H,inner){return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${inner}</svg>`;}
+function roadBase(ori){
+  let dashes="";
+  if(ori==="h"){for(let i=0;i<3;i++)dashes+=`<rect x="${12+i*30}" y="46" width="18" height="8" fill="#ffd23f"/>`;}
+  else{for(let i=0;i<3;i++)dashes+=`<rect x="46" y="${12+i*30}" width="8" height="18" fill="#ffd23f"/>`;}
+  return `<rect x="2" y="2" width="96" height="96" rx="6" fill="#585862" stroke="#3a3a44" stroke-width="3"/>`+dashes;
+}
+function icon(k,W,H,ori){
+  const bg=(c)=>`<rect x="3" y="3" width="${W-6}" height="${H-6}" rx="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`;
+  switch(k){
+    case "hospital": return wrap(W,H,
+      bg("#eef4f8")+
+      `<rect x="20" y="60" width="160" height="126" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <rect x="88" y="14" width="24" height="56" fill="#e0533d"/><rect x="72" y="30" width="56" height="24" fill="#e0533d"/>
+       <rect x="34" y="76" width="20" height="20" fill="#bfe3f0"/><rect x="66" y="76" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="114" y="76" width="20" height="20" fill="#bfe3f0"/><rect x="146" y="76" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="34" y="108" width="20" height="20" fill="#bfe3f0"/><rect x="66" y="108" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="114" y="108" width="20" height="20" fill="#bfe3f0"/><rect x="146" y="108" width="20" height="20" fill="#bfe3f0"/>
+       <rect x="86" y="140" width="28" height="46" fill="#7aa7e8" stroke="${INK}" stroke-width="3"/>`);
+    case "park": return wrap(W,H,
+      bg("#bfe6b8")+
+      `<path d="M60 112 Q54 84 84 76 Q118 66 146 84 Q168 100 156 124 Q140 148 104 146 Q72 144 60 112 Z" fill="#8fd0f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="38" y="42" width="7" height="16" fill="#a4713a"/><circle cx="41" cy="34" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="97" y="34" width="7" height="16" fill="#a4713a"/><circle cx="100" cy="26" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="155" y="42" width="7" height="16" fill="#a4713a"/><circle cx="158" cy="34" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="31" y="122" width="7" height="16" fill="#a4713a"/><circle cx="34" cy="114" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="163" y="122" width="7" height="16" fill="#a4713a"/><circle cx="166" cy="114" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="67" y="166" width="7" height="16" fill="#a4713a"/><circle cx="70" cy="158" r="13" fill="#5db85d" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="127" y="166" width="7" height="16" fill="#a4713a"/><circle cx="130" cy="158" r="13" fill="#6fc76f" stroke="${INK}" stroke-width="2.5"/>`);
+    case "mall": return wrap(W,H,
+      bg("#fdeeda")+
+      `<rect x="14" y="56" width="172" height="130" rx="6" fill="#ffd9a8" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${16+i*21.5}" y="42" width="21.5" height="20" fill="${i%2?"#ffffff":"#ff8f3f"}" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <rect x="80" y="112" width="40" height="46" fill="#fff" stroke="${INK}" stroke-width="4"/>
+       <path d="M86 116 Q100 96 114 116" fill="none" stroke="${INK}" stroke-width="4"/>
+       <rect x="34" y="76" width="26" height="20" fill="#bfe3f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="140" y="76" width="26" height="20" fill="#bfe3f0" stroke="${INK}" stroke-width="3"/>
+       <rect x="26" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="41" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="144" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="159" y="112" width="15" height="74" fill="#fff" stroke="${INK}" stroke-width="3.5"/>`);
+    case "pool": return wrap(W,H,
+      bg("#eaf6ff")+
+      `<rect x="16" y="16" width="168" height="168" rx="10" fill="#6fc7ef" stroke="${INK}" stroke-width="4"/>
+       <path d="M30 80 Q55 66 80 80 T130 80 T180 80" stroke="#ffffff" stroke-width="6" fill="none"/>
+       <path d="M30 130 Q55 116 80 130 T130 130 T180 130" stroke="#ffffff" stroke-width="6" fill="none"/>
+       <path d="M142 16 V58 M160 16 V58 M142 28 H160 M142 42 H160" stroke="#ffffff" stroke-width="6" fill="none"/>`);
+    case "school": return wrap(W,H,
+      bg("#fff6d8")+
+      `<rect x="14" y="8" width="172" height="84" fill="#e0533d" stroke="${INK}" stroke-width="4"/>
+       <line x1="14" y1="50" x2="186" y2="50" stroke="${INK}" stroke-width="3.5"/>
+       <rect x="28" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="56" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <circle cx="100" cy="27" r="12" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M100 27 V19 M100 27 L106 30" stroke="${INK}" stroke-width="2.5" fill="none"/>
+       <rect x="128" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="156" y="18" width="17" height="14" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="90" y="58" width="20" height="34" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="105" cy="76" r="2" fill="${INK}"/>
+       <rect x="30" y="60" width="20" height="16" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="150" y="60" width="20" height="16" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>`);
+    case "theater": return wrap(W,H,
+      bg("#efe6ff")+
+      `<rect x="10" y="34" width="180" height="52" fill="#cbb7f0" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${24+i*23}" cy="34" r="12" fill="#e0533d" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <circle cx="66" cy="64" r="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="134" cy="64" r="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <circle cx="60" cy="60" r="2.5" fill="${INK}"/><circle cx="72" cy="60" r="2.5" fill="${INK}"/>
+       <path d="M58 70 Q66 77 74 70" stroke="${INK}" stroke-width="3" fill="none"/>
+       <circle cx="128" cy="60" r="2.5" fill="${INK}"/><circle cx="140" cy="60" r="2.5" fill="${INK}"/>
+       <path d="M126 74 Q134 67 142 74" stroke="${INK}" stroke-width="3" fill="none"/>`);
+    case "gym": return wrap(W,H,
+      bg("#dff5ee")+
+      `<rect x="12" y="36" width="76" height="128" fill="#9fe0d0" stroke="${INK}" stroke-width="4"/>
+       <rect x="16" y="80" width="16" height="40" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="68" y="80" width="16" height="40" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="30" y="92" width="40" height="16" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "office": return wrap(W,H,
+      bg("#e8f0fa")+
+      `<rect x="10" y="16" width="80" height="168" fill="#aecbe8" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4].map(i=>`<rect x="20" y="${28+i*30}" width="22" height="18" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+        <rect x="56" y="${28+i*30}" width="22" height="18" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`).join("")}`);
+    case "bakery": return wrap(W,H,
+      bg("#fff2df")+
+      `<rect x="12" y="48" width="76" height="40" fill="#ffe6bf" stroke="${INK}" stroke-width="4"/>
+       ${[0,1,2,3,4].map(i=>`<rect x="${13+i*15.4}" y="34" width="15.4" height="16" fill="${i%2?"#ffffff":"#ff8f3f"}" stroke="${INK}" stroke-width="2"/>`).join("")}
+       <ellipse cx="50" cy="70" rx="26" ry="14" fill="#e8a25a" stroke="${INK}" stroke-width="3.5"/>
+       <path d="M36 62 l8 6 M46 58 l8 6 M56 62 l8 6" stroke="#fff" stroke-width="3" fill="none"/>`);
+    case "bank": return wrap(W,H,
+      bg("#dff0e2")+
+      `<polygon points="8,34 50,12 92,34" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <rect x="14" y="84" width="72" height="12" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="20" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="44" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <rect x="68" y="32" width="12" height="52" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "library": return wrap(W,H,
+      bg("#f2e4d0")+
+      `<rect x="12" y="42" width="76" height="46" fill="#e0b98f" stroke="${INK}" stroke-width="4"/>
+       <polygon points="28,36 48,28 48,52 28,58" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <polygon points="72,36 52,28 52,52 72,58" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>
+       <line x1="50" y1="28" x2="50" y2="52" stroke="${INK}" stroke-width="2.5"/>
+       <rect x="41" y="62" width="18" height="26" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M45 64 Q50 56 55 64" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
+    case "post": return wrap(W,H,
+      bg("#e3edfb")+
+      `<rect x="12" y="40" width="76" height="46" fill="#a8c8f0" stroke="${INK}" stroke-width="4"/>
+       <rect x="26" y="50" width="48" height="30" fill="#ffffff" stroke="${INK}" stroke-width="3.5"/>
+       <polygon points="26,50 50,68 74,50" fill="none" stroke="${INK}" stroke-width="3"/>`);
+    case "police": return wrap(W,H,
+      bg("#e3edfb")+
+      `<rect x="12" y="34" width="76" height="52" fill="#7fa8e0" stroke="${INK}" stroke-width="4"/>
+       <polygon points="50,40 56.5,55 73,55 60,65 65,80 50,71 35,80 40,65 27,55 43,55" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`);
+    case "fire": return wrap(W,H,
+      bg("#fde7e5")+
+      `<rect x="12" y="36" width="76" height="50" fill="#f0908a" stroke="${INK}" stroke-width="4"/>
+       <path d="M50 42 C62 56 64 66 55 76 C53 69 47 69 45 75 C36 66 39 53 50 42 Z" fill="#ffd23f" stroke="${INK}" stroke-width="3"/>`);
+    case "shop": return wrap(W,H,
+      bg("#ffeef4")+
+      `<rect x="12" y="46" width="76" height="40" fill="#ffd3e0" stroke="${INK}" stroke-width="4"/>
+       <path d="M31 34 Q50 12 69 34" fill="none" stroke="${INK}" stroke-width="3"/>
+       <path d="M32 34 H68 L62 50 H38 Z" fill="#ffb03f" stroke="${INK}" stroke-width="3"/>
+       <line x1="41" y1="34" x2="44" y2="50" stroke="${INK}" stroke-width="2"/>
+       <line x1="50" y1="34" x2="50" y2="50" stroke="${INK}" stroke-width="2"/>
+       <line x1="59" y1="34" x2="56" y2="50" stroke="${INK}" stroke-width="2"/>
+       <rect x="36" y="60" width="28" height="26" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+       <path d="M41 62 Q50 50 59 62" fill="none" stroke="${INK}" stroke-width="3"/>`);
+    case "zoo": return wrap(W,H,
+      bg("#e6f4e0")+
+      `<circle cx="66" cy="58" r="15" fill="#3a3a44"/><circle cx="134" cy="58" r="15" fill="#3a3a44"/>
+       <circle cx="100" cy="98" r="44" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+       <ellipse cx="82" cy="92" rx="10" ry="13" fill="#3a3a44" transform="rotate(-18 82 92)"/>
+       <ellipse cx="118" cy="92" rx="10" ry="13" fill="#3a3a44" transform="rotate(18 118 92)"/>
+       <circle cx="83" cy="90" r="3.4" fill="#ffffff"/><circle cx="117" cy="90" r="3.4" fill="#ffffff"/>
+       <ellipse cx="100" cy="110" rx="7" ry="5" fill="#3a3a44"/>
+       <path d="M92 121 Q100 127 108 121" stroke="${INK}" stroke-width="3" fill="none"/>
+       <rect x="14" y="146" width="172" height="8" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
+       <rect x="14" y="170" width="172" height="8" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
+       ${[22,58,94,130,166].map(x=>`<rect x="${x}" y="138" width="9" height="50" fill="#a4713a" stroke="${INK}" stroke-width="2.5"/>`).join("")}`);
+    case "subway": return wrap(W,H,
+      bg("#ffffff")+
+      `<rect x="8" y="8" width="84" height="84" rx="14" fill="#e60012" stroke="${INK}" stroke-width="3.5"/>
+       <g transform="translate(-8,0)">
+       <path d="M28 78 V50 Q28 38 40 38 H44 Q53 38 55.5 46 L58 56 L60.5 46 Q63 38 72 38 H76 Q88 38 88 50 V78 H75 V55 Q75 50 70 50 H68 L60 74 L52 50 H50 Q45 50 45 55 V78 Z" fill="#ffffff"/></g>`);
+    /* ---- roads: h/v markings + crossing ---- */
+    case "road": return wrap(W,H,roadBase(ori));
+    case "cross": return wrap(W,H,
+      `<rect x="2" y="2" width="96" height="96" rx="6" fill="#585862" stroke="#3a3a44" stroke-width="3"/>
+       <rect x="43" y="28" width="14" height="44" rx="6" fill="#2f2f38" stroke="${INK}" stroke-width="2.5"/>
+       <circle cx="50" cy="37" r="3.6" fill="#e0533d"/>
+       <circle cx="50" cy="50" r="3.6" fill="#ffd23f"/>
+       <circle cx="50" cy="63" r="3.6" fill="#69c76f"/>`);
+    case "taxi": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="16" y="56" width="68" height="24" rx="8" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="30" y="40" width="40" height="18" rx="6" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="35" y="44" width="13" height="10" fill="#bfe3f0"/><rect x="52" y="44" width="13" height="10" fill="#bfe3f0"/>
+         <circle cx="32" cy="82" r="7" fill="#3a3a44"/><circle cx="70" cy="82" r="7" fill="#3a3a44"/>`
+       :roadBase(ori)));
+    case "bus": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="12" y="42" width="76" height="34" rx="6" fill="#e0533d" stroke="${INK}" stroke-width="3.5"/>
+         <rect x="18" y="48" width="15" height="12" fill="#dff2ff"/><rect x="37" y="48" width="15" height="12" fill="#dff2ff"/><rect x="56" y="48" width="15" height="12" fill="#dff2ff"/>
+         <circle cx="28" cy="78" r="7" fill="#3a3a44"/><circle cx="72" cy="78" r="7" fill="#3a3a44"/>`
+       :roadBase(ori)));
+    case "busstop": return wrap(W,H,roadBase(ori)+
+      (ori==="h"
+       ?`<rect x="78" y="26" width="5" height="46" fill="#3a3a44"/>
+         <rect x="64" y="12" width="33" height="20" rx="4" fill="#5aa9e6" stroke="${INK}" stroke-width="3"/>
+         <rect x="69" y="17" width="23" height="10" fill="#dff2ff"/>`
+       :roadBase(ori)));
+  }
+  return wrap(W,H,bg("#dddddd"));
+}
+
+/* ==================== CITY GENERATOR (rule-based) ====================
+   1. Roads FIRST: one full horizontal row + one full vertical column
+      (they cross, both reach the walls), plus 1-2 satellite lanes
+      branching off the main roads to the walls.
+   2. Junctions become crossings (no markings, small traffic light).
+   3. Vehicles only on horizontal stretches. Exactly one subway,
+      standing next to a road. Max 15 buildings, each road-adjacent.
+   4. Everything else stays green background — grass is the ground. */
+const COLS=9, ROWS=6, PAD=6;
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const isRoadC=c=>!!c&&(c.k==="road"||c.k==="cross"||c.k==="taxi"||c.k==="bus"||c.k==="busstop");
+
+function genCity(){
+  for(let attempt=0;attempt<80;attempt++){
+    const g=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+    const hy=1+rnd(ROWS-2);       // main horizontal road (not on the very edge)
+    const vx=1+rnd(COLS-2);       // main vertical road
+    for(let x=0;x<COLS;x++)g[hy][x]={k:"road",ori:"h"};
+    for(let y=0;y<ROWS;y++)if(y!==hy)g[y][vx]={k:"road",ori:"v"};
+    /* satellite lanes: 1-2, branching from the main roads to the walls */
+    const usedV=[vx],usedH=[hy];
+    let bad=false;
+    const nspur=1+rnd(2);
+    for(let s=0;s<nspur;s++){
+      if(Math.random()<0.5){ /* vertical lane from the horizontal main road to top/bottom wall */
+        const cands=[];
+        for(let x=0;x<COLS;x++)if(!usedV.includes(x)&&!usedV.includes(x-1)&&!usedV.includes(x+1))cands.push(x);
+        if(!cands.length){bad=true;break;}
+        const x=cands[rnd(cands.length)];usedV.push(x);
+        if(Math.random()<0.5)for(let y=0;y<hy;y++)g[y][x]={k:"road",ori:"v"};
+        else for(let y=hy+1;y<ROWS;y++)g[y][x]={k:"road",ori:"v"};
+      }else{ /* horizontal lane from the vertical main road to left/right wall */
+        const cands=[];
+        for(let y=0;y<ROWS;y++)if(!usedH.includes(y)&&!usedH.includes(y-1)&&!usedH.includes(y+1))cands.push(y);
+        if(!cands.length){bad=true;break;}
+        const y=cands[rnd(cands.length)];usedH.push(y);
+        if(Math.random()<0.5)for(let x=0;x<vx;x++)g[y][x]={k:"road",ori:"h"};
+        else for(let x=vx+1;x<COLS;x++)g[y][x]={k:"road",ori:"h"};
+      }
+    }
+    if(bad)continue;
+    /* junctions: any road cell with both horizontal & vertical road neighbours = crossing */
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      const c=g[y][x];
+      if(!c||c.k!=="road")continue;
+      const roadAt=(x2,y2)=>x2>=0&&x2<COLS&&y2>=0&&y2<ROWS&&isRoadC(g[y2][x2]);
+      const hN=roadAt(x-1,y)||roadAt(x+1,y);
+      const vN=roadAt(x,y-1)||roadAt(x,y+1);
+      if(hN&&vN)g[y][x]={k:"cross"};
+    }
+    /* vehicles: only on plain horizontal stretches */
+    const hCells=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      const c=g[y][x];
+      if(c&&c.k==="road"&&c.ori==="h")hCells.push({x,y});
+    }
+    shuffle(hCells);
+    const vcount=2+rnd(2);
+    for(let i=0;i<vcount&&i<hCells.length;i++){const c=hCells[i];g[c.y][c.x]={k:["taxi","bus","busstop"][rnd(3)],ori:"h"};}
+    /* exactly one subway (reserved BEFORE buildings so the spot can't run out) */
+    const sc=[];
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(g[y][x])continue;
+      let adj=false;
+      if(y>0&&isRoadC(g[y-1][x]))adj=true;
+      if(y<ROWS-1&&isRoadC(g[y+1][x]))adj=true;
+      if(x>0&&isRoadC(g[y][x-1]))adj=true;
+      if(x<COLS-1&&isRoadC(g[y][x+1]))adj=true;
+      if(adj)sc.push({x,y});
+    }
+    if(!sc.length)continue;
+    const sp=sc[rnd(sc.length)];g[sp.y][sp.x]={k:"subway"};
+    /* buildings (max 15), each with >=1 road neighbour */
+    const pool=shuffle(BUILDING_KEYS.slice());
+    let placed=0;
+    for(const bk of pool){
+      if(placed>=15)break;
+      const b=WORDS[bk],cand=[];
+      for(let y=0;y<=ROWS-b.h;y++)for(let x=0;x<=COLS-b.w;x++){
+        let free=true;
+        for(let dy=0;dy<b.h&&free;dy++)for(let dx=0;dx<b.w&&free;dx++)if(g[y+dy][x+dx])free=false;
+        if(!free)continue;
+        let roadN=0;
+        for(let dx=0;dx<b.w;dx++){
+          if(y>0&&isRoadC(g[y-1][x+dx]))roadN++;
+          if(y+b.h<ROWS&&isRoadC(g[y+b.h][x+dx]))roadN++;
+        }
+        for(let dy=0;dy<b.h;dy++){
+          if(x>0&&isRoadC(g[y+dy][x-1]))roadN++;
+          if(x+b.w<COLS&&isRoadC(g[y+dy][x+b.w]))roadN++;
+        }
+        if(roadN>=1)cand.push({x,y,roadN});
+      }
+      if(!cand.length)continue;
+      cand.sort((a,b2)=>b2.roadN-a.roadN);
+      const pick=cand[rnd(Math.min(3,cand.length))];
+      for(let dy=0;dy<b.h;dy++)for(let dx=0;dx<b.w;dx++)g[pick.y+dy][pick.x+dx]={k:bk};
+      placed++;
+    }
+    if(placed>=10)return cityFromGrid(g);
+  }
+  /* fallback (shouldn't happen) */
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  const hy=2,vx=4;
+  for(let x=0;x<COLS;x++)g[hy][x]={k:"road",ori:"h"};
+  for(let y=0;y<ROWS;y++)if(y!==hy)g[y][vx]={k:"road",ori:"v"};
+  g[hy][vx]={k:"cross"};
+  g[0][0]={k:"hospital"};g[0][7]={k:"park"};g[4][0]={k:"bakery"};g[4][2]={k:"bank"};g[4][7]={k:"shop"};g[1][0]={k:"subway"};
+  return cityFromGrid(g);
+}
+function cityFromGrid(g){
+  const inst=[];
+  const seen={};
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=g[y][x];
+    if(!c)continue;
+    if(!ROAD_KEYS.includes(c.k)&&c.k!=="subway"){
+      if(seen[c.k])continue; // building already recorded (multi-cell)
+      seen[c.k]=1;
+      const d=WORDS[c.k];
+      inst.push({k:c.k,x,y,w:d.w,h:d.h,ori:"b"});
+    }else{
+      inst.push({k:c.k,x,y,w:1,h:1,ori:c.ori||"b"});
+    }
+  }
+  return inst;
+}
+
+/* ==================== GAME STATE ==================== */
+let CELL=96, city=[], qCount=0, nextSwap=4, answering=false, misses=0, soundOn=true, lastAns=[];
+
+/* ==================== SOUND ==================== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);
+}
+function sTap(){tone(950,.05,"sine",.05);}
+function sGood(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.07));}
+function sBad(){tone(170,.3,"sawtooth",.15,0,85);}
+function sPop(){tone(400,.12,"triangle",.16);tone(700,.14,"triangle",.16,.08);}
+document.getElementById("soundbtn").addEventListener("click",e=>{soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+function redflash(){const d=document.createElement("div");
+  d.style.cssText="position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.20);animation:ydf .45s ease-out forwards";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),500);}
+const ydf=document.createElement("style");ydf.textContent="@keyframes ydf{from{opacity:1}to{opacity:0}}";document.head.appendChild(ydf);
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== MAP ==================== */
+const board=document.getElementById("board");
+const mapwrap=document.getElementById("mapwrap");
+function fitBoard(){
+  const mw=mapwrap.clientWidth,mh=mapwrap.clientHeight;
+  CELL=Math.max(48,Math.min(140,Math.floor(Math.min((mw-20)/COLS,(mh-20)/ROWS))));
+  board.style.width=(CELL*COLS+PAD*2)+"px";
+  board.style.height=(CELL*ROWS+PAD*2)+"px";
+  board.style.setProperty("--cell",CELL+"px");
+  city.forEach(p=>{p.el.style.width=(CELL*p.w-PAD*2)+"px";p.el.style.height=(CELL*p.h-PAD*2)+"px";
+    setPos(p,p.gx*CELL+PAD,p.gy*CELL+PAD);});
+}
+function setPos(p,l,t){p.l=l;p.t=t;p.el.style.left=l+"px";p.el.style.top=t+"px";}
+
+function makeEl(inst){
+  const d=WORDS[inst.k]||{w:1,h:1};
+  const el=document.createElement("div");
+  el.className="tile enter";
+  el.style.width=(CELL*inst.w-PAD*2)+"px";
+  el.style.height=(CELL*inst.h-PAD*2)+"px";
+  el.innerHTML=icon(inst.k,100*inst.w,100*inst.h,inst.ori)+(d.label&&!d.road?`<div class="tlabel">${d.label}</div>`:"");
+  const p={k:inst.k,ori:inst.ori,gx:inst.x,gy:inst.y,w:inst.w,h:inst.h,el};
+  setPos(p,inst.x*CELL+PAD,inst.y*CELL+PAD);
+  if(!d.road)el.addEventListener("pointerdown",()=>tapTile(p));
+  board.appendChild(el);
+  return p;
+}
+
+function placeCity(instList,instant){
+  city.forEach(p=>p.el.remove());
+  city=instList.map(makeEl);
+  if(instant){city.forEach(p=>p.el.classList.remove("enter"));}
+  else{city.forEach(p=>requestAnimationFrame(()=>requestAnimationFrame(()=>p.el.classList.remove("enter"))));}
+}
+
+function transitionCity(newInst){
+  /* greedy match by key, nearest position; rest fly in/out */
+  const usedOld=new Set(),usedNew=new Set(),pairs=[];
+  newInst.forEach((n,ni)=>{
+    let best=-1,bd=1e9;
+    city.forEach((p,pi)=>{if(usedOld.has(pi)||p.k!==n.k)return;
+      const dd=Math.hypot(p.gx-n.x,p.gy-n.y);if(dd<bd){bd=dd;best=pi;}});
+    if(best>=0){usedOld.add(best);usedNew.add(ni);pairs.push([city[best],n]);}
+  });
+  city.forEach((p,pi)=>{if(!usedOld.has(pi)){
+    p.el.style.opacity="0";
+    p.el.style.transform=`translate(${(p.gx<COLS/2?-1:1)*260}px,${(p.gy<ROWS/2?-1:1)*180}px) scale(.5)`;
+    setTimeout(()=>p.el.remove(),650);
+  }});
+  /* drop fly-out tiles from the model NOW (their elements go later) */
+  city=city.filter((p,pi)=>usedOld.has(pi));
+  pairs.forEach(([p,n])=>{
+    p.gx=n.x;p.gy=n.y;
+    if(ROAD_KEYS.includes(p.k)&&p.ori!==n.ori){p.ori=n.ori;p.el.innerHTML=icon(p.k,100*p.w,100*p.h,n.ori);}
+    else p.ori=n.ori;
+    setPos(p,n.x*CELL+PAD,n.y*CELL+PAD);
+  });
+  newInst.forEach((n,ni)=>{if(!usedNew.has(ni)){
+    const p=makeEl(n);
+    p.el.style.left=((n.x<COLS/2?-1:1)*(CELL*3.5)+n.x*CELL+PAD)+"px";
+    p.el.style.top=((n.y<ROWS/2?-1:1)*(CELL*2.5)+n.y*CELL+PAD)+"px";
+    city.push(p);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      p.el.classList.remove("enter");
+      p.el.style.left=n.x*CELL+PAD+"px";p.el.style.top=n.y*CELL+PAD+"px";
+    }));
+  }});
+  toast("🏗️ The city changed — new places!");
+  sPop();
+  afterShuffleDeck();
+}
+function toast(msg){
+  const t=document.getElementById("toast");t.textContent=msg;
+  t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+/* ==================== QUESTIONS (endless) ==================== */
+const $=id=>document.getElementById(id);
+/* Question deck: every place is asked once per cycle — no near-repeats.
+   Deck rebuilds after a city shuffle (presents change) or when empty. */
+let qDeck=[],lastQ=null;
+function buildDeck(){
+  const keys=new Set(city.map(p=>p.k));
+  const opts=[];
+  BUILDING_KEYS.forEach(k=>opts.push({k,plural:false,present:keys.has(k)}));
+  opts.push({k:"subway",plural:false,present:keys.has("subway")});
+  opts.push({k:"taxi",plural:true,present:keys.has("taxi")});
+  opts.push({k:"bus",plural:true,present:keys.has("bus")});
+  shuffle(opts);
+  /* don't open the deck with the place just asked */
+  if(lastQ&&opts.length>1&&opts[0].k===lastQ.k){
+    const i=1+rnd(opts.length-1);
+    [opts[0],opts[i]]=[opts[i],opts[0]];
+  }
+  /* avoid a third same answer in a row when possible */
+  if(lastAns.length>=2&&lastAns[0]===lastAns[1]){
+    const i=opts.findIndex(o=>o.present!==lastAns[0]);
+    if(i>0)[opts[0],opts[i]]=[opts[i],opts[0]];
+  }
+  return opts;
+}
+/* After the city changes: make sure missing places are asked while this city
+   is on screen — at least one NO per city display. No repeats inside a cycle. */
+function afterShuffleDeck(){
+  if(!qDeck.length)return;
+  const keys=new Set(city.map(p=>p.k));
+  const absent=qDeck.filter(q=>!keys.has(q.k));
+  const present=qDeck.filter(q=>keys.has(q.k));
+  if(!absent.length&&present.length){
+    /* every missing place was already drawn — inject one fresh NO card */
+    const opts=[];
+    BUILDING_KEYS.forEach(k=>opts.push({k,plural:false}));
+    opts.push({k:"subway",plural:false},{k:"taxi",plural:true},{k:"bus",plural:true});
+    const cands=opts.filter(o=>!keys.has(o.k));
+    if(cands.length){
+      const c=cands[rnd(cands.length)];
+      present.splice(rnd(present.length),1);
+      absent.push({k:c.k,plural:c.plural,present:false});
+    }
+  }
+  shuffle(absent);shuffle(present);
+  /* draw order: one NO first, then ~1 absent per 2 present (deck pops from the end) */
+  const order=[];
+  if(absent.length)order.push(absent.pop());
+  while(absent.length||present.length){
+    if(present.length)order.push(present.pop());
+    if(present.length&&absent.length&&Math.random()<0.5)order.push(present.pop());
+    if(absent.length)order.push(absent.pop());
+  }
+  qDeck=order.slice().reverse();
+}
+function pickQuestion(){
+  if(!qDeck.length)qDeck=buildDeck();
+  const q=qDeck.pop();
+  const keys=new Set(city.map(p=>p.k));
+  q.present=keys.has(q.k); /* live: the city may have shuffled since the deck was built */
+  const d=WORDS[q.k];
+  q.label=d.label;q.art=d.art;q.plword=d.plural;
+  lastQ=q;
+  return q;
+}
+let curq=null;
+
+function startRound(){
+  curq=pickQuestion();
+  answering=false;misses=0;
+  const q=curq,d=WORDS[q.k];
+  $("chipicon").innerHTML=icon(q.k,100*(d.w||1),100*(d.h||1),d.road?"h":"b");
+  $("chiplabel").textContent=q.plural?q.plword:d.label;
+  $("chiparticle").textContent=q.plural?"Are there …":(d.art?d.art+" …":"");
+  $("wordchip").style.display="flex";$("qtextwrap").style.display="none";$("answerbanner").style.display="none";
+  $("nobtn").style.display="none";$("action").style.display="inline-block";
+  $("action").textContent="Make the question ➜";
+  $("action").onclick=()=>{sTap();showQuestion();};
+}
+function showQuestion(){
+  const q=curq;answering=true;
+  $("wordchip").style.display="none";
+  $("qtextwrap").style.display="block";$("qprompt").style.display="block";
+  $("qtext").innerHTML=q.plural
+    ?`Are there <span class="th">${q.plword}</span> in this city?`
+    :`Is there <span class="th">${q.art} ${q.label}</span> in this city?`;
+  $("nosub").textContent=q.plural?"there aren't any":"there isn't one";
+  $("nobtn").style.display="inline-block";
+  $("action").style.display="none";
+}
+function tapTile(p){
+  if(!answering)return;
+  const q=curq;
+  if(q.present){ if(p.k===q.k)correct(p.el); else wrong(p.el); }
+  else wrong(p.el);
+}
+$("nobtn").addEventListener("click",()=>{
+  if(!answering)return;
+  if(!curq.present)correct(null);else wrong($("nobtn"));
+});
+function correct(el){
+  answering=false;sGood();burst(80);
+  if(el)el.classList.add("found");
+  const q=curq;
+  const ans=q.present?(q.plural?"Yes, there are! 😄":"Yes, there is! 😄")
+                     :(q.plural?"No, there aren't! 🙅":"No, there isn't! 🙅");
+  $("answerbanner").innerHTML=ans.replace("there is",'<span class="th">there is</span>')
+                                 .replace("there isn't",'<span class="th">there isn\'t</span>')
+                                 .replace("there are",'<span class="th">there are</span>')
+                                 .replace("there aren't",'<span class="th">there aren\'t</span>');
+  $("answerbanner").style.display="block";
+  $("qprompt").style.display="none";$("nobtn").style.display="none";
+  $("action").style.display="inline-block";
+  $("action").textContent="Next ➜";
+  $("action").onclick=()=>{sTap();
+    city.forEach(p=>p.el.classList.remove("found"));
+    qCount++;lastAns.push(q.present);if(lastAns.length>2)lastAns.shift();
+    $("qnum").textContent=qCount;
+    if(qCount>=nextSwap){nextSwap=qCount+4+rnd(2);transitionCity(genCity());}
+    startRound();};
+}
+function wrong(el){
+  sBad();redflash();misses++;
+  el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+  if(misses>=2){
+    const q=curq;
+    if(q.present){city.forEach(p=>{if(p.k===q.k){p.el.classList.remove("hintpulse");void p.el.offsetWidth;p.el.classList.add("hintpulse");}});}
+    else{const nb=$("nobtn");nb.classList.remove("hintpulse");void nb.offsetWidth;nb.classList.add("hintpulse");}
+  }
+}
+
+/* ==================== NAMES TOGGLE / SHUFFLE ==================== */
+$("namesbtn").addEventListener("click",e=>{
+  sTap();
+  const on=document.body.classList.toggle("showlabels");
+  e.target.textContent=on?"🏷️ Names: ON":"🏷️ Names: OFF";
+  e.target.classList.toggle("on",on);
+});
+$("shufflebtn").addEventListener("click",()=>{
+  if(!city.length)return;
+  sTap();transitionCity(genCity());
+});
+
+/* ==================== REVIEW SCREEN ==================== */
+(function buildReview(){
+  const rvg=$("reviewgrid");
+  [...BUILDING_KEYS,"subway","taxi","bus","busstop"].forEach(k=>{
+    const d=WORDS[k];
+    const el=document.createElement("div");
+    el.className="rv";
+    el.style.width=(d.w*104)+"px";
+    el.style.height=(d.h*104)+"px";
+    el.innerHTML=icon(k,100*d.w,100*d.h,d.road?"h":"b")+`<div class="tlabel">${d.plural?d.plural:d.label}</div>`;
+    el.addEventListener("pointerdown",()=>{sTap();el.classList.toggle("show");});
+    rvg.appendChild(el);
+  });
+})();
+$("toreview").addEventListener("click",()=>{sTap();$("overlay").style.display="none";$("review").style.display="flex";});
+$("skipbtn").addEventListener("click",()=>{sTap();beginGame();});
+$("startbtn").addEventListener("click",()=>{sTap();beginGame();});
+
+function beginGame(){
+  $("overlay").style.display="none";
+  $("review").style.display="none";
+  ac();sTap();
+  placeCity(genCity(),true);
+  fitBoard();
+  startRound();
+}
+
+/* ==================== START ==================== */
+addEventListener("resize",()=>{if(city.length)fitBoard();});
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

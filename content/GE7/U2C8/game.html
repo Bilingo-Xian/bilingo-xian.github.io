@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE7 · U2C8 · Can I Bring…? — Packing Slot Machine</title>
+<style>
+  :root{
+    --ink:#2b2b3a; --gold:#ffd23f; --cream:#fff8e7; --good:#2e9e5b; --bad:#e63946;
+    --cab1:#e0533d; --cab2:#a8362a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:radial-gradient(120% 120% at 50% 0%,#3d2b6e 0%,#241745 55%,#160e2e 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:8px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;flex:none;
+    background:rgba(255,255,255,.96);border:3px solid var(--ink);border-radius:16px;padding:5px 14px;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);}
+  #topbar .title{font-size:clamp(15px,2.2vh,22px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#888;letter-spacing:1px;}
+  #scount{margin-left:auto;font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff3d6;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(13px,1.8vh,17px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(43,43,58,.3);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- stage (cabinet + lever) ---------- */
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;}
+
+  /* ---------- cabinet ---------- */
+  #cabinet{position:relative;display:flex;flex-direction:column;gap:1.4vh;
+    background:linear-gradient(180deg,var(--cab1) 0%,var(--cab2) 100%);
+    border:5px solid var(--ink);border-radius:34px;padding:2.2vh 2.6vw 2.6vh;
+    box-shadow:0 10px 0 rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.35);
+    width:max-content;max-width:100%;}
+  #cabinet::before{content:"";position:absolute;inset:8px;border:3px dashed rgba(255,210,63,.55);
+    border-radius:26px;pointer-events:none;}
+
+  /* header */
+  #mheader{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;position:relative;}
+  #mname{font-size:clamp(15px,2.6vh,26px);font-weight:900;color:var(--gold);letter-spacing:1px;
+    text-shadow:2px 2px 0 rgba(0,0,0,.45);text-align:center;white-space:nowrap;}
+  .bulbs{position:absolute;top:50%;transform:translateY(-50%);display:flex;gap:7px;}
+  .bulbs.left{left:.2vw;} .bulbs.right{right:.2vw;}
+  .bulb{width:clamp(8px,1.3vh,13px);height:clamp(8px,1.3vh,13px);border-radius:50%;border:2px solid var(--ink);
+    animation:blink 1.1s steps(2) infinite;}
+  .bulb:nth-child(4n+1){background:#ffd23f;} .bulb:nth-child(4n+2){background:#ff5d8f;animation-delay:.3s;}
+  .bulb:nth-child(4n+3){background:#3fa7ff;animation-delay:.6s;} .bulb:nth-child(4n){background:#69c76f;animation-delay:.9s;}
+  @keyframes blink{50%{opacity:.25;}}
+  body.spinning .bulb{animation-duration:.4s;}
+
+  /* windows */
+  #wins{display:flex;gap:2.2vw;justify-content:center;flex:none;}
+  .slot{position:relative;flex:none;width:clamp(150px,20vw,300px);display:flex;flex-direction:column;gap:.9vh;}
+  .win{position:relative;height:clamp(190px,44vh,380px);flex:none;background:var(--cream);border:5px solid var(--ink);
+    border-radius:22px;overflow:hidden;box-shadow:inset 0 6px 14px rgba(43,43,58,.28),0 4px 0 rgba(0,0,0,.3);}
+  .win::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(43,43,58,.14) 0%,transparent 18%,transparent 82%,rgba(43,43,58,.14) 100%);}
+  .win.thud{animation:thud .3s ease;}
+  @keyframes thud{40%{transform:scale(.965);}100%{transform:scale(1);}}
+  .strip{position:absolute;left:0;right:0;top:0;will-change:transform;}
+  .cell{display:flex;align-items:center;justify-content:center;}
+  .grp{display:flex;gap:.12em;align-items:center;justify-content:center;line-height:1;white-space:nowrap;flex-shrink:0;}
+  .one{line-height:1;}
+  .cell img{height:1em;display:block;}
+  .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(30px,9vh,70px);font-weight:900;color:#c9bfa8;}
+
+  /* word chip + count badge */
+  .word{flex:none;min-height:4.6vh;display:flex;align-items:center;justify-content:center;}
+  .word span{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;
+    font-size:clamp(13px,2.2vh,21px);font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.25);
+    animation:popin .3s cubic-bezier(.2,1.5,.4,1);white-space:nowrap;}
+  .cnt{position:absolute;top:6px;right:8px;z-index:6;background:var(--gold);border:3px solid var(--ink);
+    border-radius:999px;padding:0 10px;font-weight:900;font-size:clamp(12px,2vh,19px);
+    box-shadow:0 3px 0 rgba(0,0,0,.3);animation:popin .3s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes popin{from{transform:scale(.4);opacity:0;}}
+
+  /* yes/no stamp over the slot */
+  .stamp{position:absolute;inset:-4px;z-index:8;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;font-size:clamp(60px,17vh,150px);font-weight:900;
+    -webkit-text-stroke:6px #fff;text-stroke:6px #fff;
+    text-shadow:0 6px 0 rgba(0,0,0,.28);
+    animation:stampIn .38s cubic-bezier(.2,1.7,.4,1);}
+  .stamp.yes{color:var(--good);} .stamp.no{color:var(--bad);}
+  @keyframes stampIn{0%{transform:scale(2.6) rotate(-18deg);opacity:0;}100%{transform:scale(1) rotate(-12deg);opacity:1;}}
+
+  /* ---------- controls (under windows, inside cabinet) ---------- */
+  #controls{display:grid;grid-template-columns:repeat(3,clamp(150px,20vw,300px));justify-content:center;gap:2.2vw;flex:none;opacity:0;transition:opacity .4s;}
+  #controls.on{opacity:1;}
+  .ctl{position:relative;display:flex;flex-direction:column;align-items:center;gap:1vh;min-height:1px;}
+  .btnrow{display:flex;gap:.8vw;justify-content:center;width:100%;}
+  .vbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:16px;padding:6px 0;font-size:clamp(13px,2.1vh,20px);flex:1;max-width:110px;
+    box-shadow:0 5px 0 rgba(0,0,0,.35);}
+  .vbtn small{display:block;font-size:.68em;font-weight:800;opacity:.9;}
+  .vbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35);}
+  .qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  .yesb{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  .nob{background:linear-gradient(180deg,#f06a5a,#d84a38);}
+  .vbtn.used{opacity:.45;transform:none;}
+  .vbtn.picked{outline:4px solid var(--gold);transform:scale(1.06);}
+  .vbtn:disabled{cursor:default;}
+
+  /* question bubble */
+  .qbubble{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) scale(.6);opacity:0;
+    background:#fff;border:4px solid var(--ink);border-radius:18px;padding:7px 14px;
+    font-size:clamp(12px,2vh,19px);font-weight:800;white-space:nowrap;z-index:9;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.5,.4,1),opacity .2s;pointer-events:none;}
+  .qbubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    border:10px solid transparent;border-top-color:var(--ink);}
+  .qbubble b{color:#3f8fe8;}
+  .qbubble.show{transform:translateX(-50%) scale(1);opacity:1;}
+
+  /* ---------- lever ---------- */
+  #leverwrap{flex:none;display:flex;flex-direction:column;align-items:center;margin-left:-6px;z-index:20;position:relative;}
+  #lever{height:min(58vh,470px);display:block;cursor:pointer;overflow:visible;touch-action:none;}
+  #leverArm{filter:none;}
+  #lever.ready #leverArm{animation:leverGlow 1s ease-in-out infinite;}
+  @keyframes leverGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,210,63,.9));}
+    50%{filter:drop-shadow(0 0 26px rgba(255,210,63,1)) drop-shadow(0 0 46px rgba(255,160,63,.8));}}
+  #lever.denied{animation:lwiggle .4s ease;}
+  @keyframes lwiggle{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}50%{transform:translateX(8px);}75%{transform:translateX(-5px);}}
+  #leverhint{font-size:clamp(11px,1.8vh,16px);font-weight:900;color:var(--gold);
+    text-shadow:1px 1px 0 rgba(0,0,0,.5);white-space:nowrap;animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+
+  /* sparkles around a ready lever */
+  .spark{position:absolute;font-size:clamp(18px,3vh,30px);pointer-events:none;z-index:21;
+    animation:sparkle 1s ease-in-out infinite;}
+  @keyframes sparkle{0%,100%{transform:scale(.6) rotate(-10deg);opacity:.35;}50%{transform:scale(1.25) rotate(10deg);opacity:1;}}
+
+  /* ---------- next student ---------- */
+  #nextbtn{position:absolute;right:1vw;top:50%;transform:translateY(-50%) scale(.5);z-index:30;
+    display:none;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;
+    color:#fff;background:linear-gradient(180deg,#ff9d4d,#ff7a1a);border:5px solid var(--ink);border-radius:22px;
+    padding:14px 22px;box-shadow:0 8px 0 rgba(0,0,0,.4);max-width:220px;text-align:center;}
+  #nextbtn .big{font-size:clamp(17px,2.6vh,26px);font-weight:900;letter-spacing:1px;line-height:1.1;}
+  #nextbtn .small{font-size:clamp(11px,1.7vh,15px);font-weight:800;opacity:.92;}
+  #nextbtn.show{display:flex;animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes popin2{from{transform:translateY(-50%) scale(.4);opacity:0;}to{transform:translateY(-50%) scale(1);opacity:1;}}
+  #nextbtn:active{transform:translateY(-50%) translateY(4px) scale(1);}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 120% at 50% 0%,#3d2b6e 0%,#241745 55%,#160e2e 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:820px;width:100%;background:var(--cream);border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(0,0,0,.45);}
+  #overlay h1{font-size:clamp(24px,4.4vh,44px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#c2447a;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#9a8a99;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed #d99a2b;border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#777;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(0,0,0,.35);
+    animation:bob2 1.4s ease-in-out infinite;}
+  @keyframes bob2{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🎰 Can I Bring…?<span class="sub">GE7 · U2C8 · PACKING FOR A TRIP · CAN I TAKE MY …, PLEASE?</span></div>
+    <div id="scount">🙋 Students: <span id="snum">0</span></div>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage">
+    <div id="cabinet">
+      <div id="mheader">
+        <div class="bulbs left"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
+        <div id="mname">🧳 THE PACK-O-TRON 3000 ✈️</div>
+        <div class="bulbs right"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
+      </div>
+
+      <div id="wins">
+        <div class="slot" data-i="0">
+          <div class="win"><div class="ph">?</div></div>
+          <div class="word"></div>
+        </div>
+        <div class="slot" data-i="1">
+          <div class="win"><div class="ph">?</div></div>
+          <div class="word"></div>
+        </div>
+        <div class="slot" data-i="2">
+          <div class="win"><div class="ph">?</div></div>
+          <div class="word"></div>
+        </div>
+      </div>
+
+      <div id="controls">
+        <div class="ctl">
+          <div class="qbubble"></div>
+          <div class="btnrow">
+            <button class="vbtn qbtn" data-i="0">💬<small>say it</small></button>
+            <button class="vbtn yesb" data-i="0">👍<small>Yes</small></button>
+            <button class="vbtn nob" data-i="0">👎<small>No</small></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="qbubble"></div>
+          <div class="btnrow">
+            <button class="vbtn qbtn" data-i="1">💬<small>say it</small></button>
+            <button class="vbtn yesb" data-i="1">👍<small>Yes</small></button>
+            <button class="vbtn nob" data-i="1">👎<small>No</small></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="qbubble"></div>
+          <div class="btnrow">
+            <button class="vbtn qbtn" data-i="2">💬<small>say it</small></button>
+            <button class="vbtn yesb" data-i="2">👍<small>Yes</small></button>
+            <button class="vbtn nob" data-i="2">👎<small>No</small></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="leverwrap">
+      <svg id="lever" viewBox="0 0 120 380" aria-label="slot machine lever">
+        <rect x="34" y="332" width="52" height="34" rx="10" fill="#555" stroke="#2b2b3a" stroke-width="5"/>
+        <g id="leverArm">
+          <rect x="52" y="70" width="16" height="272" rx="8" fill="#d7d7e0" stroke="#2b2b3a" stroke-width="5"/>
+          <rect x="56" y="80" width="5" height="250" rx="2.5" fill="#ffffff" opacity=".7"/>
+          <circle id="knob" cx="60" cy="48" r="33" fill="#e63946" stroke="#2b2b3a" stroke-width="6"/>
+          <ellipse cx="48" cy="34" rx="11" ry="7" fill="#ffffff" opacity=".55" transform="rotate(-25 48 34)"/>
+        </g>
+        <circle cx="60" cy="348" r="7" fill="#ffd23f" stroke="#2b2b3a" stroke-width="4"/>
+      </svg>
+      <div id="leverhint">👇 pull the lever!</div>
+    </div>
+
+    <button id="nextbtn"><span class="big">🙋 NEXT STUDENT!</span><span class="small">now press the lever! 🎰</span></button>
+  </div>
+</div>
+
+<!-- START OVERLAY (title) -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🎰 Can I <span class="mag">Bring</span>…?</h1>
+    <div class="unit">GE7 · UNIT 2 CLASS 8 · PACKING FOR A TRIP · CAN I TAKE MY …, PLEASE?</div>
+    <div class="story">The <b>PACK-O-TRON 3000</b> is packing a suitcase for a trip! 🧳✈️<br>
+      It spins <b>three things</b> — the class decides: pack it 👍 or leave it 👎?</div>
+    <div class="howto">
+      <ol>
+        <li>🙋 Pick a student — they are the <b>TRAVELER</b>! Everyone else: packing bosses.</li>
+        <li>🎰 The traveler <b>pulls the big red lever</b> — three things spin, one by one!</li>
+        <li>🗣️ Say the question: “Can I take my …, please?” (tap 💬 under a thing if you need the words)</li>
+        <li>👍👎 The class <b>votes</b> for each thing — thumbs up or thumbs down, like the cards!</li>
+        <li>🗣️ Answer together: “Yes, you can.” / “No, you can’t.” — then <b>NEXT STUDENT</b>!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “Can I take my <b>camera</b>, please?” ➜ 👍 “Yes, you can.” / 👎 “No, you can’t.”</div>
+      <div class="rline">❓ “Can I take my <b>books</b>, please?” ➜ 👍 “Yes, you can.” / 👎 “No, you can’t.”</div>
+    </div>
+    <div class="tip">💡 Silly spins (4 frogs? a sofa? 🐸) — the NO votes are the funniest part!</div>
+    <div class="btns"><button id="startbtn">▶ Start packing!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== ITEM POOL ====================
+   Trip items. Singular + plural forms ("plural" = 3–4 of the same thing in the
+   slot, like the packing cards' "40 sofas"). silly = fun NO-vote material.
+   Visuals: whole-body/old-font emoji only (see Game conventions #6);
+   toothbrush 🪥 is Unicode 13 (2020) → generated PNG in assets/. */
+const ITEMS={
+  /* ---- serious: packable ---- */
+  book:{s:"book",p:"books",art:"a",e:"📖"},
+  umbrella:{s:"umbrella",p:"umbrellas",art:"an",e:"☂️"},
+  camera:{s:"camera",p:"cameras",art:"a",e:"📷"},
+  tshirt:{s:"t-shirt",p:"t-shirts",art:"a",e:"👕"},
+  coat:{s:"coat",p:"coats",art:"a",e:"🧥"},
+  hat:{s:"hat",p:"hats",art:"a",e:"🎩"},
+  map:{s:"map",p:"maps",art:"a",e:"🗺️"},
+  suitcase:{s:"suitcase",p:"suitcases",art:"a",e:"🧳"},
+  phone:{s:"phone",p:"phones",art:"a",e:"📱"},
+  teddy:{s:"teddy bear",p:"teddy bears",art:"a",e:"🧸"},
+  cookie:{s:"cookie",p:"cookies",art:"a",e:"🍪"},
+  banana:{s:"banana",p:"bananas",art:"a",e:"🍌"},
+  toothbrush:{s:"toothbrush",p:"toothbrushes",art:"a",img:"assets/toothbrush.png"},
+  shampoo:{s:"shampoo",p:"shampoos",art:"a",e:"🧴"},
+  socks:{s:"sock",p:"socks",art:"a",e:"🧦",pluralOnly:true},
+  sunglasses:{s:"sunglasses",p:"sunglasses",art:"",e:"🕶️",naturalPlural:true},
+  /* ---- silly: leave it at home! ---- */
+  sofa:{s:"sofa",p:"sofas",art:"a",e:"🛋️",silly:true},
+  bed:{s:"bed",p:"beds",art:"a",e:"🛏️",silly:true},
+  bicycle:{s:"bicycle",p:"bicycles",art:"a",e:"🚲",silly:true},
+  ship:{s:"ship",p:"ships",art:"a",e:"🚢",silly:true},
+  guitar:{s:"guitar",p:"guitars",art:"a",e:"🎸",silly:true},
+  balloon:{s:"balloon",p:"balloons",art:"a",e:"🎈",silly:true},
+  watermelon:{s:"watermelon",p:"watermelons",art:"a",e:"🍉",silly:true},
+  pizza:{s:"pizza",p:"pizzas",art:"a",e:"🍕",silly:true},
+  frog:{s:"frog",p:"frogs",art:"a",e:"🐸",silly:true},
+  cat:{s:"cat",p:"cats",art:"a",e:"🐱",silly:true},
+  chicken:{s:"chicken",p:"chickens",art:"a",e:"🐔",silly:true},
+  ant:{s:"ant",p:"ants",art:"an",e:"🐜",silly:true}
+};
+const KEYS=Object.keys(ITEMS);
+/* look-alike emoji are not alternatives (Game conventions #2) */
+const CONFUSABLE={};
+function notConfusable(a,b){return !(CONFUSABLE[a]&&CONFUSABLE[a].includes(b));}
+
+/* ==================== WeightedPool (Game conventions #1B) ====================
+   Endless mode: no back-to-back repeats, nothing starves. */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(KEYS);
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sTick(){tone(1300+Math.random()*500,.035,"square",.03);}
+function sPull(){tone(260,.14,"sine",.14,0,90);tone(140,.1,"square",.1,.05);}
+function sReelStop(){tone(180,.09,"square",.2);tone(920,.14,"triangle",.13,.06);}
+function sYes(){tone(660,.1,"triangle",.16);tone(880,.16,"triangle",.16,.1);}
+function sNo(){tone(320,.12,"sawtooth",.11);tone(210,.18,"sawtooth",.11,.1);}
+function sFanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== GAME STATE ==================== */
+const $=id=>document.getElementById(id);
+const slots=[...document.querySelectorAll(".slot")];
+const wins=[...document.querySelectorAll(".win")];
+const leverSvg=$("lever"),leverArm=$("leverArm"),nextBtn=$("nextbtn"),controls=$("controls");
+let state="idle",results=[null,null,null],voted=[false,false,false];
+let spinning=0,students=0,started=false,tickTimer=null;
+let fillerKeys=[],fillerIdx=0;
+
+function visualOf(id){
+  const it=ITEMS[id];
+  return it.e?it.e:`<img src="${it.img}" alt="${it.s}">`;
+}
+function pickResult(exclude){
+  /* pick the item AND its number form for this slot */
+  let id=pool.pick(),guard=0;
+  while((exclude.includes(id)||!notConfusable(exclude.length?exclude[exclude.length-1]:"",id))&&guard++<12)
+    id=pool.pick();
+  const it=ITEMS[id];
+  let plural;
+  if(it.pluralOnly||it.naturalPlural)plural=true;
+  else if(it.silly)plural=Math.random()<0.7;      /* silly plurals = funniest (4 frogs!) */
+  else plural=Math.random()<0.5;
+  let count=1;
+  if(plural&&!it.naturalPlural)count=3+(Math.random()<0.5?0:1);
+  const word=plural?it.p:it.s;
+  const label=plural?it.p:((it.art?it.art+" ":"")+it.s);
+  const visual=it.e?it.e:`<img src="${it.img}" alt="${it.s}">`;
+  return {id,it,plural,count,word,label,visual};
+}
+function cellHTML(res,H,W){
+  const inner=res.visual;
+  if(res.count>1){
+    /* row of 3–4 must fit the window WIDTH, not just height */
+    const fs=Math.max(20,Math.min(Math.round(H*0.32),Math.round(W/(res.count*1.18))));
+    return `<div class="grp" style="font-size:${fs}px">${Array(res.count).fill(inner).join("")}</div>`;
+  }
+  const fs=Math.max(24,Math.min(Math.round(H*0.56),Math.round(W*0.85)));
+  return `<div class="one" style="font-size:${fs}px">${inner}</div>`;
+}
+function fillerHTML(H,W){
+  if(!fillerKeys.length||fillerIdx>=fillerKeys.length){fillerKeys=[...KEYS].sort(()=>Math.random()-.5);fillerIdx=0;}
+  const id=fillerKeys[fillerIdx++];
+  const fs=Math.max(24,Math.min(Math.round(H*0.56),Math.round(W*0.85)));
+  return `<div class="one" style="font-size:${fs}px">${visualOf(id)}</div>`;
+}
+
+/* ---- slot rendering ---- */
+function renderPlaceholder(i){
+  wins[i].innerHTML=`<div class="ph">?</div>`;
+  slots[i].querySelector(".word").innerHTML="";
+  const old=slots[i].querySelector(".cnt");if(old)old.remove();
+  const oldS=slots[i].querySelector(".stamp");if(oldS)oldS.remove();
+}
+function renderStatic(i){
+  const res=results[i];if(!res)return;
+  const H=wins[i].clientHeight||220,W=wins[i].clientWidth||240;
+  wins[i].innerHTML=`<div class="cell" style="height:${H}px">${cellHTML(res,H,W)}</div>`;
+  if(res.count>1){const b=document.createElement("div");b.className="cnt";b.textContent="×"+res.count;slots[i].appendChild(b);}
+}
+function revealSlotInfo(i){
+  const res=results[i];
+  const w=slots[i].querySelector(".word");
+  w.innerHTML=`<span>${res.label}</span>`;
+  if(res.count>1){const b=document.createElement("div");b.className="cnt";b.textContent="×"+res.count;slots[i].appendChild(b);}
+}
+
+/* ---- spinning ---- */
+const STOP_DELAYS=[0,480,960],STOP_DURS=[1350,1600,1850];
+function startSpin(){
+  if(state!=="idle"||!started)return;
+  state="spinning";spinning=0;
+  document.body.classList.add("spinning");
+  controls.classList.remove("on");
+  nextBtn.classList.remove("show");
+  leverSvg.classList.remove("ready");clearSparks();
+  $("leverhint").style.visibility="hidden";
+  voted=[false,false,false];
+  /* pick three unique results */
+  const picked=[],resultsNew=[];
+  for(let i=0;i<3;i++){const r=pickResult(picked);picked.push(r.id);resultsNew.push(r);}
+  results=resultsNew;
+  for(let i=0;i<3;i++)renderPlaceholder(i);
+  tickTimer=setInterval(sTick,75);
+  for(let i=0;i<3;i++)spinReel(i);
+}
+function spinReel(i){
+  const res=results[i],win=wins[i];
+  const H=win.clientHeight||220,W=win.clientWidth||240,N=16;
+  const strip=document.createElement("div");strip.className="strip";
+  let html="";
+  for(let k=0;k<N;k++)html+=`<div class="cell" style="height:${H}px">${fillerHTML(H,W)}</div>`;
+  html+=`<div class="cell" style="height:${H}px">${cellHTML(res,H,W)}</div>`;
+  strip.innerHTML=html;
+  win.innerHTML="";win.appendChild(strip);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    strip.style.transition=`transform ${STOP_DURS[i]}ms cubic-bezier(.13,.72,.24,1)`;
+    strip.style.transform=`translateY(${-(N)*H}px)`;
+  }));
+  setTimeout(()=>{
+    sReelStop();
+    win.classList.remove("thud");void win.offsetWidth;win.classList.add("thud");
+    revealSlotInfo(i);
+    spinning++;
+    if(spinning===3)finishSpin();
+  },STOP_DELAYS[i]+STOP_DURS[i]+60);
+}
+function finishSpin(){
+  clearInterval(tickTimer);tickTimer=null;
+  document.body.classList.remove("spinning");
+  /* reset per-slot controls */
+  document.querySelectorAll(".vbtn").forEach(b=>{b.disabled=false;b.classList.remove("used","picked");});
+  document.querySelectorAll(".qbubble").forEach(b=>{b.classList.remove("show");b.innerHTML="";});
+  controls.classList.add("on");
+  state="voting";
+}
+
+/* ---- voting ---- */
+const bubbles=[...document.querySelectorAll(".qbubble")];
+function showBubble(i){
+  const res=results[i],bub=bubbles[i];
+  bub.innerHTML=`Can I take my <b>${res.word}</b>, please?`;
+  bub.classList.add("show");
+}
+document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{
+  const i=+b.dataset.i;if(state!=="voting"||voted[i])return;
+  showBubble(i);
+  b.classList.add("used");
+}));
+document.querySelectorAll(".yesb").forEach(b=>b.addEventListener("click",()=>vote(+b.dataset.i,true,b)));
+document.querySelectorAll(".nob").forEach(b=>b.addEventListener("click",()=>vote(+b.dataset.i,false,b)));
+
+function vote(i,yes,btn){
+  if(state!=="voting"||voted[i])return;
+  voted[i]=true;
+  yes?sYes():sNo();
+  const st=document.createElement("div");
+  st.className="stamp "+(yes?"yes":"no");
+  st.textContent=yes?"✓":"✗";
+  slots[i].appendChild(st);
+  /* button states: picked one glows, siblings dim */
+  const row=btn.parentElement;
+  [...row.children].forEach(x=>{x.disabled=true;if(x!==btn)x.classList.add("used");});
+  btn.classList.add("picked");
+  if(!bubbles[i].classList.contains("show"))showBubble(i); /* keep question visible during vote */
+  if(voted.every(v=>v))roundDone();
+}
+function roundDone(){
+  state="done";
+  students++;$("snum").textContent=students;
+  sFanfare();burst(90);
+  leverSvg.classList.add("ready");
+  addSparks();
+  nextBtn.classList.add("show");
+}
+nextBtn.addEventListener("click",()=>{
+  if(state!=="done")return;
+  resetRound();
+});
+function resetRound(){
+  state="idle";
+  results=[null,null,null];voted=[false,false,false];
+  for(let i=0;i<3;i++)renderPlaceholder(i);
+  controls.classList.remove("on");
+  nextBtn.classList.remove("show");
+  leverSvg.classList.remove("ready");clearSparks();
+  $("leverhint").style.visibility="visible";
+}
+
+/* ---- sparkles around a ready lever ---- */
+let sparkEls=[];
+function addSparks(){
+  clearSparks();
+  const wrap=$("leverwrap");
+  [[-30,-10],[70,20],[-24,120],[66,170],[40,-30]].forEach(([x,y],k)=>{
+    const s=document.createElement("div");s.className="spark";s.textContent="✨";
+    s.style.left=x+"px";s.style.top=y+"px";s.style.animationDelay=(k*0.18)+"s";
+    wrap.appendChild(s);sparkEls.push(s);
+  });
+}
+function clearSparks(){sparkEls.forEach(s=>s.remove());sparkEls=[];}
+
+/* ==================== LEVER (tap OR drag both work) ==================== */
+let leverHeld=false,startY=0,leverAngle=0,leverRaf=null;
+function setLever(a){leverAngle=a;leverArm.setAttribute("transform",`rotate(${a} 60 350)`);}
+function animLever(to,dur,elastic){
+  if(leverRaf)cancelAnimationFrame(leverRaf);
+  const from=leverAngle,t0=performance.now();
+  function step(t){
+    const p=Math.min(1,(t-t0)/dur);
+    let e;
+    if(elastic)e=1-Math.pow(1-p,3)*(1+2.2*p*Math.sin(p*6)); /* springy overshoot */
+    else e=1-Math.pow(1-p,3);
+    setLever(from+(to-from)*e);
+    if(p<1)leverRaf=requestAnimationFrame(step);else leverRaf=null;
+  }
+  leverRaf=requestAnimationFrame(step);
+}
+function leverWiggle(){
+  leverSvg.classList.remove("denied");void leverSvg.getBoundingClientRect();leverSvg.classList.add("denied");
+  sDenied();
+}
+function onLeverDown(e){
+  if(!started)return;
+  if(state==="voting"||state==="spinning"){leverWiggle();return;}
+  leverHeld=true;startY=e.clientY;
+  try{leverSvg.setPointerCapture(e.pointerId);}catch(err){}
+  animLever(22,140,false);
+  sPull();
+  e.preventDefault();
+}
+function onLeverMove(e){
+  if(!leverHeld)return;
+  const a=Math.max(0,Math.min(66,22+(e.clientY-startY)*0.45));
+  if(leverRaf){cancelAnimationFrame(leverRaf);leverRaf=null;}
+  setLever(a);
+}
+function onLeverUp(){
+  if(!leverHeld)return;
+  leverHeld=false;
+  animLever(0,700,true); /* spring back up */
+  if(state==="idle")startSpin();
+  else if(state==="done"){resetRound();} /* shiny lever pulled = next student resets */
+}
+leverSvg.addEventListener("pointerdown",onLeverDown);
+leverSvg.addEventListener("pointermove",onLeverMove);
+leverSvg.addEventListener("pointerup",onLeverUp);
+leverSvg.addEventListener("pointercancel",onLeverUp);
+leverSvg.addEventListener("contextmenu",e=>e.preventDefault());
+/* keyboard / remote fallback: Enter or Space pulls the lever */
+addEventListener("keydown",e=>{
+  if(!started||e.repeat)return;
+  if(e.key===" "||e.key==="Enter"){
+    if(state==="idle"){sPull();animLever(66,180,false);setTimeout(()=>{animLever(0,700,true);startSpin();},200);}
+    else if(state==="done")resetRound();
+  }
+});
+
+/* ---- resize: re-render static content ---- */
+addEventListener("resize",()=>{
+  if(state==="idle")for(let i=0;i<3;i++)renderPlaceholder(i);
+  else if(state!=="spinning")for(let i=0;i<3;i++)renderStatic(i);
+});
+
+/* ---- overlay / start ---- */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  for(let i=0;i<3;i++)renderPlaceholder(i);
+}
+$("startbtn").addEventListener("click",()=>{if(!soundOn)soundOn=true;beginGame();});
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep packing!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame(); /* tap anywhere to start */
+});
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>
