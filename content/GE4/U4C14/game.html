@@ -153,7 +153,7 @@ h1{font-size:clamp(1.1em,3.4vw,1.8em);text-shadow:2px 2px 8px rgba(0,0,0,.3)}
 <script>
 /* ============ AUDIO (synth effects only — no voice) ============ */
 let AC,soundOn=true;
-function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function initAudio(){if(!soundOn)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}}
 function tone(f,type,dur,vol=.25,del=0){
   if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=f;

@@ -126,6 +126,14 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#1f4d2e;text-shadow
 .startov .go{margin-top:4px;font-size:clamp(.95em,2.6vw,1.1em);animation:blinkGo 1.4s infinite}
 @keyframes blinkGo{0%,100%{opacity:1}50%{opacity:.45}}
 
+/* on-screen counter: kids read the number instead of counting (math-class helper) */
+.counter{position:absolute;top:10px;left:10px;z-index:20;display:none;
+  background:rgba(255,255,255,.95);color:#7a3b12;font-weight:900;
+  font-size:clamp(1.6em,5vw,2.6em);min-width:1.7em;text-align:center;
+  padding:6px 18px;border-radius:50px;box-shadow:0 8px 22px rgba(60,30,5,.3);
+  transition:transform .15s}
+.counter.bump{transform:scale(1.28)}
+
 @media (max-width:560px){
   .enclosure{height:300px}
   .animal.solo{font-size:84px;height:96px}
@@ -157,6 +165,7 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#1f4d2e;text-shadow
   <h1>🌿 A Day at the Zoo</h1>
   <div class="togs">
     <div class="rc" id="rc">Round 1</div>
+    <div class="tg" id="tgC" title="Counter on/off — show the number on screen">🔢</div>
     <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
   </div>
 </div>
@@ -170,6 +179,7 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#1f4d2e;text-shadow
     <div class="fence f2"></div>
   </div>
   <div class="wordchip" id="wordChip" style="display:none"></div>
+  <div class="counter" id="counter">0</div>
 </div>
 
 <div class="bubble">
@@ -247,7 +257,7 @@ let currentAnimal=null,currentNumber=0,placedPositions=[],frontBg=0;
 const qp=new URLSearchParams(location.search);
 
 /* ============ SOUND (synth, lives in this file — conventions §5) ============ */
-function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function initAudio(){if(!soundOn)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}}
 function tone(f,type,dur,vol,del){
   if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
   const o=AC.createOscillator(),g=AC.createGain();
@@ -260,6 +270,20 @@ function playMultiply(){initAudio();for(let i=0;i<6;i++)tone(300+i*100,'triangle
 function playFanfare(){initAudio();[523,659,784,1047].forEach((f,i)=>tone(f,'triangle',.25,.08,i*.12))}
 const playDing=()=>{initAudio();tone(880,'sine',.3,.1)};
 document.getElementById('tgS').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);this.textContent=soundOn?'🔊':'🔇'};
+
+/* ============ COUNTER (toggleable — kids read the number, not count) ============ */
+let counterOn=false,count=0;
+function setCount(n){
+  count=n;const c=$('counter');if(!c)return;
+  c.textContent=n;
+  c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+}
+document.getElementById('tgC').onclick=function(){
+  counterOn=!counterOn;this.classList.toggle('on',counterOn);
+  const c=$('counter');if(!c)return;
+  c.style.display=counterOn?'block':'none';
+  if(counterOn)setCount(enclosure.querySelectorAll('.animal:not(.solo)').length);
+};
 
 /* ============ JUICE ============ */
 const cvs=document.createElement('canvas');cvs.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:400';
@@ -347,7 +371,10 @@ function spawnAnimal(size,solo){
   return an;
 }
 
-/* ============ FLOW ============ */
+/* ============ FLOW ============
+   Phase machine + watchdogs: every transition is guarded so a double-tap on
+   the TV (or one thrown exception in a timer) can never wedge the game. */
+let phase='ask';
 function newRound(){
   round++;
   rc.textContent='Round '+round;
@@ -356,6 +383,7 @@ function newRound(){
   currentAnimal=byId(pool.pick());         // no back-to-back repeats
   currentNumber=getNumber();
   setBg(currentAnimal.c1,currentAnimal.c2);
+  if(counterOn)setCount(0);
 
   const solo=spawnAnimal(0,true);
   enclosure.appendChild(solo);
@@ -368,18 +396,30 @@ function newRound(){
   speech.innerHTML='🗣️ Look! The word is <b>'+currentAnimal.name+'</b> — ask the question...';
   speech.className='speech-placeholder';
   controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+  phase='ask';
 }
 function revealQuestion(){
+  if(phase!=='ask')return;           // ignore double-taps
+  phase='loading';
   playDing();
   speech.className='speech-text';
   speech.innerHTML='<span class="hl-q">How many '+currentAnimal.name+'</span> can you see?';
   controls.innerHTML='<button class="btn b-a" id="btnAnswer" disabled onclick="revealAnswer()">🔢 Reveal Answer</button>';
   wordChip.style.display='none';
   setTimeout(multiplyAnimals,650);
+  /* watchdog: even if the loading interval below ever dies, unlock the answer
+     button after the longest possible loading time */
+  setTimeout(()=>{
+    if(phase!=='loading')return;
+    const b=$('btnAnswer');if(b)b.disabled=false;
+    phase='answer-ready';
+  },currentNumber*130+2600);
 }
 function multiplyAnimals(){
+  if(phase!=='loading')return;       // stray/duplicate call — ignore
   enclosure.querySelectorAll('.animal').forEach(el=>el.remove());
   placedPositions=[];
+  if(counterOn)setCount(0);
   playMultiply();addSparkles();
   const cw=enclosure.clientWidth,ch=enclosure.clientHeight;
   const size=Math.min(64,Math.min(cw,ch)/(Math.sqrt(currentNumber)*1.35));
@@ -387,10 +427,12 @@ function multiplyAnimals(){
   const iv=setInterval(()=>{
     if(placed>=currentNumber){
       clearInterval(iv);
+      if(phase==='loading')phase='answer-ready';
       setTimeout(()=>{const b=$('btnAnswer');if(b)b.disabled=false;playFanfare();
         boom(cw/2,ch/2,50)},320);
       return;
     }
+    try{
     const pos=getRandomPosition(size,cw,ch,14);
     const an=spawnAnimal(Math.round(size),false);
     an.style.left=pos.x+'px';an.style.top=pos.y+'px';
@@ -398,6 +440,8 @@ function multiplyAnimals(){
     setTimeout(()=>applyWobble(an),520);
     playPop(330+placed*26);
     placed++;
+    if(counterOn)setCount(placed);   // counter climbs with each animal
+    }catch(e){placed++}              // never let one bad tick stall the interval
   },currentNumber>10?75:115);
 }
 function applyWobble(el){
@@ -406,6 +450,8 @@ function applyWobble(el){
   el.style.animation='popAnimal .5s cubic-bezier(.68,-.55,.265,1.55) forwards,'+w+' '+dur+'s '+del+'s ease-in-out infinite';
 }
 function revealAnswer(){
+  if(phase!=='answer-ready')return;  // ignore double-taps / early taps
+  phase='next';
   playFanfare();screenFlash();
   numBurst(currentNumber);
   boom(innerWidth*.3,innerHeight*.35,90);setTimeout(()=>boom(innerWidth*.72,innerHeight*.3,90),170);
@@ -415,7 +461,10 @@ function revealAnswer(){
   enclosure.querySelectorAll('.animal').forEach((el,i)=>setTimeout(()=>el.classList.add('cheer'),i*40));
   controls.innerHTML='<button class="btn b-n" onclick="nextRound()">➡️ Next Animal</button>';
 }
-function nextRound(){playPop(620);newRound()}
+function nextRound(){
+  if(phase!=='next')return;          // dead-button clicks are harmless
+  playPop(620);newRound();
+}
 function numberToWord(n){
   const w=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
   return w[n]||n;

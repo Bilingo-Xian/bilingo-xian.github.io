@@ -184,6 +184,15 @@ body.time-night .hl-a{color:#7bed9f;background:rgba(46,213,115,.14)}
 .startov .go{margin-top:4px;font-size:clamp(.95em,2.6vw,1.1em);animation:blinkGo 1.4s infinite}
 @keyframes blinkGo{0%,100%{opacity:1}50%{opacity:.45}}
 
+/* on-screen counter: kids read the number instead of counting (math-class helper) */
+.counter{position:absolute;top:10px;left:10px;z-index:20;display:none;
+  background:rgba(255,255,255,.95);color:#7a3b12;font-weight:900;
+  font-size:clamp(1.6em,5vw,2.6em);min-width:1.7em;text-align:center;
+  padding:6px 18px;border-radius:50px;box-shadow:0 8px 22px rgba(60,30,5,.3);
+  transition:transform .15s}
+.counter.bump{transform:scale(1.28)}
+body.time-night .counter{background:rgba(38,49,92,.95);color:#ffe9b0}
+
 @media (max-width:560px){
   .scene{height:300px}
   .animal.solo{font-size:80px;height:90px}
@@ -217,6 +226,7 @@ body.time-night .hl-a{color:#7bed9f;background:rgba(46,213,115,.14)}
   <h1>🚚 Zoo Delivery!</h1>
   <div class="togs">
     <div class="rc" id="rc">Round 1</div>
+    <div class="tg" id="tgC" title="Counter on/off — show the number on screen">🔢</div>
     <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
   </div>
 </div>
@@ -238,6 +248,7 @@ body.time-night .hl-a{color:#7bed9f;background:rgba(46,213,115,.14)}
     </div>
   </div>
   <div class="wordchip" id="wordChip" style="display:none"></div>
+  <div class="counter" id="counter">0</div>
 </div>
 
 <div class="bubble">
@@ -352,6 +363,21 @@ function playSkid(){initAudio();tone(900,'sawtooth',.5,.09,0,120);tone(600,'sawt
 function playBrakeSqueak(){initAudio();tone(1500,'square',.18,.06,0,1100)}
 document.getElementById('tgS').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);this.textContent=soundOn?'🔊':'🔇'};
 
+/* ============ COUNTER (toggleable — kids read the number, not count) ============
+   Goes UP as animals hop into the truck, DOWN as they're delivered to the zoo. */
+let counterOn=false,count=0;
+function setCount(n){
+  count=n;const c=$('counter');if(!c)return;
+  c.textContent=n;
+  c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+}
+document.getElementById('tgC').onclick=function(){
+  counterOn=!counterOn;this.classList.toggle('on',counterOn);
+  const c=$('counter');if(!c)return;
+  c.style.display=counterOn?'block':'none';
+  if(counterOn)setCount(bedzone.querySelectorAll('.animal').length);
+};
+
 /* ============ JUICE ============ */
 const cvs=document.createElement('canvas');cvs.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:400';
 document.body.appendChild(cvs);const cx=cvs.getContext('2d');let pts=[],afr=null;
@@ -441,6 +467,7 @@ function newRound(){
   rc.textContent='Round '+round;
   scene.querySelectorAll('.animal,.sparkle,.dust').forEach(el=>el.remove());
   bedzone.innerHTML='';
+  if(counterOn)setCount(0);
   zoo.classList.remove('in');
   truck.classList.remove('brake');
   currentAnimal=byId(pool.pick());
@@ -482,6 +509,7 @@ function loadTruck(){
   if(phase!=='loading')return;       // stray/duplicate call — ignore
   scene.querySelectorAll('.animal.solo').forEach(el=>el.remove());
   bedzone.innerHTML='';              // never stack duplicates
+  if(counterOn)setCount(0);
   addSparkles();
   // grid inside the truck bed: 5 per row (conventions: easy counting)
   const bw=bedzone.clientWidth,bh=bedzone.clientHeight;
@@ -521,6 +549,7 @@ function loadTruck(){
     setTimeout(()=>{truckBounce();dustPuff(truck.offsetLeft+truck.clientWidth*.55,truck.offsetTop+truck.clientHeight*.97,34,-30)},480);
     playPop(320+placed*26);
     placed++;
+    if(counterOn)setCount(placed);   // counter climbs with each hop-in
     }catch(e){placed++}              // never let one bad tick stall the interval
   },currentNumber>15?85:125);
 }
@@ -565,6 +594,7 @@ function unloadAnimals(){
     an.classList.add('hopout');
     playPop(300+i*22);
     i++;
+    if(counterOn)setCount(animals.length-i);  // counter drops as each one is delivered
     }catch(e){i++}                   // never let one bad tick stall the interval
   },130);
 }

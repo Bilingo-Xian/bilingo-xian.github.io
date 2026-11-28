@@ -296,7 +296,7 @@ function verbForm(a,s){return s.aux==='does'?a.third:a.chip}
 function preload(list){list.forEach(a=>{const i=new Image();i.src=a.img})}
 
 /* ============ SOUND (synth, conventions §5) ============ */
-function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function initAudio(){if(!soundOn)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}}
 function tone(f,type,dur,vol,del){
   if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
   const o=AC.createOscillator(),g=AC.createGain();
