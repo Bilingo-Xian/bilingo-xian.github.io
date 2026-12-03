@@ -97,6 +97,23 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 .proto-switch a .n { opacity:.6; font-weight:600; }
 
 
+/* goal box, at-a-glance, flat grids, game button */
+.goalbox { border:2px dashed var(--acc); border-radius:12px; padding:7px 14px; margin:.55em 0;
+  background:color-mix(in srgb, var(--bg,#fff) 45%, #fff); font-size:.95rem; line-height:1.4; }
+.goalbox b { font-family:'Fredoka',sans-serif; color:var(--acc); margin-right:.35em; }
+.glance { display:grid; grid-template-columns:1fr 1fr; gap:18px; border:2px solid var(--line);
+  border-radius:16px; padding:12px 18px; margin:14px 0; background:#fff; }
+@media (max-width:800px){ .glance{ grid-template-columns:1fr; } }
+.loop[data-axis="v"] .li-card, .loop[data-axis="v"] .sq-card { flex:none; }
+.li-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:.5em 0; }
+.sq-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:.5em 0; }
+.sq-grid .sq-card { flex:none; }
+.sq-grid .sq-whole { grid-column:1 / -1; }
+.game-btn { display:inline-block; background:#7c3aed; color:#fff; font-weight:800; font-size:.95rem;
+  text-decoration:none; padding:.4em 1.2em; border-radius:999px; margin:.3em 0 .1em;
+  box-shadow:0 2px 0 rgba(0,0,0,.18); }
+.game-btn:hover { filter:brightness(1.12); }
+
 .lab-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px,1fr)); gap:18px; margin-top:16px; }
 .lab-tile { display:block; text-decoration:none; color:var(--ink); background:#fff; border:2px solid var(--line);
   border-radius:18px; padding:16px 18px 14px; box-shadow:0 4px 0 rgba(0,0,0,.07); transition:transform .15s; }
@@ -180,26 +197,42 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 
 <script>
 (function(){
+  function upd(loop){
+    var view = loop.querySelector('.loop-view'); if (!view) return;
+    var horiz = loop.dataset.axis !== 'v';
+    var pos = horiz ? view.scrollLeft : view.scrollTop;
+    var max = horiz ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight;
+    var b = loop.querySelector('.loop-btn.b'), f = loop.querySelector('.loop-btn.f');
+    if (!b || !f) return;
+    if (max <= 4) { b.style.visibility = 'hidden'; f.style.visibility = 'hidden'; }
+    else {
+      b.style.visibility = pos <= 2 ? 'hidden' : 'visible';
+      f.style.visibility = pos >= max - 2 ? 'hidden' : 'visible';
+    }
+  }
+  var loops = Array.prototype.slice.call(document.querySelectorAll('.loop'));
+  function updAll(){ loops.forEach(upd); }
   document.addEventListener('click', function(e){
-    var b = e.target.closest('.loop-btn'); if (!b) return;
-    var loop = b.closest('.loop'); var view = loop.querySelector('.loop-view');
-    if (!view) return;
+    var btn = e.target.closest('.loop-btn'); if (!btn) return;
+    var loop = btn.closest('.loop'); var view = loop.querySelector('.loop-view');
     var horiz = loop.dataset.axis !== 'v';
     var step = horiz ? Math.max(view.clientWidth*0.75, 220)
                      : Math.max(view.clientHeight*0.7, 140);
-    var d = (b.dataset.dir === '1' ? 1 : -1) * step;
+    var d = (btn.dataset.dir === '1' ? 1 : -1) * step;
     if (horiz) view.scrollBy({left:d, behavior:'smooth'}); else view.scrollBy({top:d, behavior:'smooth'});
   });
-  // on horizontal strips, a vertical mouse wheel scrolls sideways
-  document.querySelectorAll('.loop[data-axis="h"]').forEach(function(loop){
-    var view = loop.querySelector('.loop-view');
-    view.addEventListener('wheel', function(e){
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        view.scrollLeft += e.deltaY;
-      }
-    }, {passive:false});
+  loops.forEach(function(loop){
+    var view = loop.querySelector('.loop-view'); if (!view) return;
+    view.addEventListener('scroll', function(){ upd(loop); }, {passive:true});
+    if (loop.dataset.axis !== 'v') {
+      view.addEventListener('wheel', function(e){
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); view.scrollLeft += e.deltaY; }
+      }, {passive:false});
+    }
   });
+  requestAnimationFrame(updAll);
+  window.addEventListener('resize', updAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updAll);
 })();
 </script>
 <script src="assets/site.js"></script>
