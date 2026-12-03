@@ -50,9 +50,10 @@
 .gramline b { color:var(--acc); }
 
 /* sub-boxes (review / extra activities / homework) */
-.subbox { border:2px dashed var(--acc,#999); border-radius:14px; padding:10px 14px; margin-top:10px; background:color-mix(in srgb, var(--bg,#f8fafc) 45%, #fff); }
+.subbox { border:2px solid var(--acc,#999); border-radius:14px; padding:10px 14px; margin-top:10px; background:color-mix(in srgb, var(--bg,#f8fafc) 45%, #fff); }
 .subbox > .sb-tag { font-family:'Fredoka',sans-serif; font-weight:700; font-size:.82rem; color:var(--acc);
   letter-spacing:.04em; text-transform:uppercase; }
+.subbox.dash { border-style:dashed; }
 .act { margin:.45em 0; line-height:1.45; }
 .act .act-name { font-weight:800; }
 .kind-chip { display:inline-block; font-size:.72rem; font-weight:800; padding:.1em .7em; border-radius:999px;
@@ -81,8 +82,9 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 .li-card .li-cat { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
   background:var(--acc); color:#fff; border-radius:999px; padding:.1em .8em; margin-bottom:.4em; }
 .li-card p { margin:.2em 0 0; font-size:.93rem; line-height:1.45; }
+.li-card.same { border-style:dashed; }
 
-.sq-card { flex:0 0 300px; background:var(--bg); border:2px solid var(--acc); border-radius:14px; padding:10px 14px; }
+.sq-card { flex:0 0 300px; background:var(--bg); border:2px dashed var(--acc); border-radius:14px; padding:10px 14px; }
 .sq-card h4 { margin:.1em 0 .3em; font-family:'Fredoka',sans-serif; color:var(--acc); font-size:1rem; }
 .sq-card ul { margin:0; padding-left:1.05em; }
 .sq-card li { margin:.3em 0; font-size:.92rem; line-height:1.4; }
@@ -169,7 +171,7 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   <ul><li>The whole lesson plan reads left → right, like the Master File itself.</li><li>Inside each stage, long lists (lead-ins, story questions, activities) scroll up/down in endless loops.</li><li>Vocabulary, structures and grammar are always fully visible.</li></ul>
   <span class="lab-open">Open this prototype →</span></a><a class="lab-tile u3" href="ge7new/U3C10.html"
   style="--unit-acc:#2563eb;border-top:14px solid #2563eb">
-  <span class="lab-n">Idea 3 · Accordion — What vs How</span>
+  <span class="lab-n">Idea 3 · Accordion</span>
   <h2>GE7U3C10 — Dragon Boat Festival and Mid-Autumn Festival</h2>
   <p class="lab-unit">Unit 3 · Special Occasions</p>
   <ul><li>Left rail shows WHAT to teach, in order, at a glance — one line per stage.</li><li>Click any stage to open the detailed HOW on the right.</li><li>“Expand everything” toggle flips it into the full lesson plan.</li></ul>
