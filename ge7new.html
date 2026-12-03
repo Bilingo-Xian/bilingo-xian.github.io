@@ -60,10 +60,12 @@
 .kind-html { background:#7c3aed; } .kind-printable { background:#0891b2; } .kind-offline { background:#059669; }
 a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowrap; }
 
-/* endless loop scrollers:  .loop > .loop-view > .loop-inner (items rendered twice) */
+/* endless loop scrollers:  .loop > .loop-view > .loop-inner
+   Plain scroll areas with arrow buttons — no duplication, no wrap-around. */
 .loop { position:relative; }
-.loop-view { overflow:hidden; display:flex; }
-.loop[data-axis="v"] .loop-view { max-height:var(--view,260px); }
+.loop-view { overflow:auto; display:flex; scrollbar-width:none; }
+.loop-view::-webkit-scrollbar { display:none; }
+.loop[data-axis="v"] .loop-view { max-height:var(--view,340px); flex-direction:column; }
 .loop-inner { display:flex; gap:14px; padding:4px 2px; }
 .loop[data-axis="v"] .loop-inner { flex-direction:column; gap:10px; }
 .loop-btn { position:absolute; z-index:2; border:none; cursor:pointer; border-radius:999px;
@@ -135,8 +137,7 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
     same content, different shape. The big shift: from <i>what to teach</i> to <b>how to teach it</b>,
     with the Master File's <b>Lesson Flow (new)</b> baked into every stage. Pick a winner at the meeting. 🏆
   </p>
-  <p style="font-size:.88rem;color:#777">(These are demos on real lessons — vocab, structures, story questions,
-    grammar, activities, homework all come straight from the master file. No more a/b/c levels — flat lists.)</p>
+  <p style="font-size:.88rem;color:#777">(Real lessons, real content — everything comes straight from the master file. No more a/b/c levels.)</p>
   <div class="lab-grid"><a class="lab-tile u1" href="ge7new/U1C1.html"
   style="--unit-acc:#f97316;border-top:14px solid #f97316">
   <span class="lab-n">Idea 1 · Vertical Plan</span>
@@ -179,47 +180,25 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 
 <script>
 (function(){
-  function wrap(loop){
-    var view = loop.querySelector('.loop-view');
-    var inner = loop.querySelector('.loop-inner');
-    if (!view || !inner) return;
-    var horiz = loop.dataset.axis !== 'v';
-    function half(){ return horiz ? inner.scrollWidth/2 : inner.scrollHeight/2; }
-    // start in the middle of the duplicated content so both directions loop,
-    // snapped to a whole item so the first paint never shows a cut card
-    requestAnimationFrame(function(){
-      var h = half(); if (!h || !inner.children.length) return;
-      if (horiz) {
-        var step = inner.children[0].offsetWidth + 14;
-        view.scrollLeft = Math.round((h/2)/step)*step;
-      } else {
-        var step = inner.children[0].offsetHeight + 10;
-        view.scrollTop = Math.round((h/2)/step)*step;
-      }
-    });
-    view.addEventListener('scroll', function(){
-      var h = half(); if (!h) return;
-      if (horiz) {
-        if (view.scrollLeft >= h) view.scrollLeft -= h;
-        else if (view.scrollLeft <= 0) view.scrollLeft += h;
-      } else {
-        if (view.scrollTop >= h) view.scrollTop -= h;
-        else if (view.scrollTop <= 0) view.scrollTop += h;
-      }
-    }, {passive:true});
-  }
-  document.querySelectorAll('.loop').forEach(wrap);
   document.addEventListener('click', function(e){
     var b = e.target.closest('.loop-btn'); if (!b) return;
     var loop = b.closest('.loop'); var view = loop.querySelector('.loop-view');
-    var inner = loop.querySelector('.loop-inner');
-    if (!inner || !inner.children.length) return;
+    if (!view) return;
     var horiz = loop.dataset.axis !== 'v';
-    var step;
-    if (horiz) step = Math.max(inner.children[0].offsetWidth + 14, 180);
-    else step = Math.max(Math.min(inner.children[0].offsetHeight + 10, view.clientHeight*0.8), 100);
+    var step = horiz ? Math.max(view.clientWidth*0.75, 220)
+                     : Math.max(view.clientHeight*0.7, 140);
     var d = (b.dataset.dir === '1' ? 1 : -1) * step;
     if (horiz) view.scrollBy({left:d, behavior:'smooth'}); else view.scrollBy({top:d, behavior:'smooth'});
+  });
+  // on horizontal strips, a vertical mouse wheel scrolls sideways
+  document.querySelectorAll('.loop[data-axis="h"]').forEach(function(loop){
+    var view = loop.querySelector('.loop-view');
+    view.addEventListener('wheel', function(e){
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        view.scrollLeft += e.deltaY;
+      }
+    }, {passive:false});
   });
 })();
 </script>
