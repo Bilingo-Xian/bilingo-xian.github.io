@@ -703,6 +703,36 @@
 </head>
 <body>
 
+<!-- START OVERLAY: how to play -->
+<div id="startOverlay" style="position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px 30px;background:linear-gradient(180deg,#1a237e 0%,#3949ab 30%,#5c6bc0 55%,#ff8a65 85%,#ffcc02 100%);">
+<style>
+.djb-kicker{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#ffe082;padding:.35em 1.1em;border-radius:999px;font-weight:800;font-size:.75rem;letter-spacing:.14em;margin-bottom:12px}
+.djb-title{font-size:2.6rem;color:#fff;margin-bottom:6px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.djb-sub{color:rgba(255,255,255,.85);margin-bottom:18px;font-size:1rem}
+.djb-how{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto 16px;text-align:left}
+.djb-step{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px 13px;font-size:.9rem;line-height:1.45;color:#fff}
+.djb-step .n{flex:0 0 24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#1a237e;background:#ffe082;font-size:.8rem}
+.djb-ex{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 18px;margin:0 auto 18px;max-width:520px;color:#fff;font-size:1.1rem;line-height:1.65}
+.djb-go{font-size:1.2rem;font-weight:800;color:#1a237e;background:linear-gradient(135deg,#ffe082,#ffcc02);border:none;padding:14px 40px;border-radius:999px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .15s}
+.djb-go:hover{transform:scale(1.05)}
+@media(max-width:560px){.djb-how{grid-template-columns:1fr}.djb-title{font-size:2rem}}
+</style>
+<div style="max-width:600px;width:100%;text-align:center;">
+  <div class="djb-kicker">GE7 · UNIT 2 · HOPES AND DREAMS</div>
+  <div class="djb-title baloo">☁️ Dream Job Builder ⭐</div>
+  <div class="djb-sub">Build your dream sentence — skill + dream job — and say it out loud!</div>
+  <div class="djb-how">
+    <div class="djb-step"><span class="n">1</span><span><b>Student A</b> picks a skill: <i>“What are you good at?”</i></span></div>
+    <div class="djb-step"><span class="n">2</span><span>Then picks a matching dream job: <i>“I want to be a firefighter!”</i></span></div>
+    <div class="djb-step"><span class="n">3</span><span>Read the whole dream card aloud — tap the bubbles to practise.</span></div>
+    <div class="djb-step"><span class="n">4</span><span>Pass to <b>Student B</b> — build as many dream jobs as you can!</span></div>
+  </div>
+  <div class="djb-ex">🙋‍♂️ <b>I am good at science.</b><br>⭐ <b>I want to be a scientist!</b></div>
+  <button class="djb-go" onclick="document.getElementById('startOverlay').remove()">Start building! 🚀</button>
+</div>
+</div>
+<!-- /START OVERLAY -->
+
     <div class="bg-cloud" style="top:8%; animation-delay:0s; font-size:3.5rem;">☁️</div>
     <div class="bg-cloud" style="top:28%; animation-delay:8s; font-size:2.5rem;">☁️</div>
     <div class="bg-cloud" style="top:50%; animation-delay:3s; font-size:3rem;">☁️</div>
