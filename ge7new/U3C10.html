@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GE7U3C10 Dragon Boat Festival and Mid-Autumn Festival — Idea 3 Accordion — What vs How</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+/* ===== GE7 (new) prototype styles ===== */
+:root {
+  --ink:#1f2430; --paper:#fffdf8; --line:#e8e2d5;
+  --warm-bg:#ffedd5; --warm-acc:#f97316;
+}
+.plan-wrap { max-width:1200px; margin:0 auto; padding:18px 20px 60px; font-family:'Nunito',sans-serif; color:var(--ink); }
+.plan-wrap h1 { font-family:'Fredoka',sans-serif; font-size:1.7rem; margin:.2em 0 .1em; }
+.plan-wrap h1 .code { color:var(--unit-acc,#888); }
+.unit-chip { display:inline-block; font-family:'Fredoka',sans-serif; font-size:.8rem; padding:.15em .8em; border-radius:999px;
+  color:#fff; background:var(--unit-acc,#888); vertical-align:middle; margin-left:.5em; }
+.proto-badge { display:inline-block; font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  padding:.2em .9em; border-radius:999px; background:#1f2430; color:#fff; }
+
+/* main idea */
+.mi-box { background:#fef08a; border:3px solid #eab308; border-radius:18px; padding:16px 20px; margin:14px 0;
+  box-shadow:0 4px 0 rgba(0,0,0,.08); }
+.mi-box .mi-tag { font-family:'Fredoka',sans-serif; font-weight:700; color:#854d0e; letter-spacing:.05em; font-size:.85rem; }
+.mi-box p { margin:.35em 0 0; font-size:1.08rem; line-height:1.5; }
+
+/* stage boxes */
+.stage { background:#fff; border:2px solid var(--line); border-left:14px solid var(--acc,#999);
+  border-radius:16px; margin:14px 0; padding:14px 18px 16px; box-shadow:0 3px 0 rgba(0,0,0,.06); }
+.stage > header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.stage > header .st-time { font-size:.78rem; font-weight:800; background:var(--acc); color:#fff;
+  padding:.15em .8em; border-radius:999px; white-space:nowrap; }
+.stage > header h2 { font-family:'Fredoka',sans-serif; font-size:1.25rem; margin:0; color:var(--acc); }
+.stage .st-goal { font-size:.95rem; font-style:italic; color:#555; margin:.3em 0 .1em; }
+.stage ul.how { margin:.5em 0 0; padding-left:1.15em; }
+.stage ul.how li { margin:.3em 0; line-height:1.45; }
+.st-grid { display:grid; grid-template-columns:1fr 300px; gap:18px; align-items:start; }
+@media (max-width:900px) { .st-grid { grid-template-columns:1fr; } }
+
+/* word / structure chips */
+.chiprow { display:flex; flex-wrap:wrap; gap:7px; margin:.4em 0; }
+.wchip { background:var(--bg,#f1f5f9); border:2px solid var(--acc); color:var(--ink);
+  border-radius:999px; padding:.2em .9em; font-weight:700; font-size:.95rem; }
+.sline { background:var(--bg,#f1f5f9); border-left:8px solid var(--acc); border-radius:10px;
+  padding:.45em .9em; margin:.35em 0; font-weight:700; line-height:1.4; }
+.gramline { font-size:.92rem; margin:.3em 0; line-height:1.45; }
+.gramline b { color:var(--acc); }
+
+/* sub-boxes (review / extra activities / homework) */
+.subbox { border:2px dashed var(--acc,#999); border-radius:14px; padding:10px 14px; margin-top:10px; background:color-mix(in srgb, var(--bg,#f8fafc) 45%, #fff); }
+.subbox > .sb-tag { font-family:'Fredoka',sans-serif; font-weight:700; font-size:.82rem; color:var(--acc);
+  letter-spacing:.04em; text-transform:uppercase; }
+.act { margin:.45em 0; line-height:1.45; }
+.act .act-name { font-weight:800; }
+.kind-chip { display:inline-block; font-size:.72rem; font-weight:800; padding:.1em .7em; border-radius:999px;
+  margin-left:.4em; vertical-align:middle; color:#fff; }
+.kind-html { background:#7c3aed; } .kind-printable { background:#0891b2; } .kind-offline { background:#059669; }
+a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowrap; }
+
+/* endless loop scrollers:  .loop > .loop-view > .loop-inner (items rendered twice) */
+.loop { position:relative; }
+.loop-view { overflow:hidden; display:flex; }
+.loop[data-axis="v"] .loop-view { max-height:var(--view,260px); }
+.loop-inner { display:flex; gap:14px; padding:4px 2px; }
+.loop[data-axis="v"] .loop-inner { flex-direction:column; gap:10px; }
+.loop-btn { position:absolute; z-index:2; border:none; cursor:pointer; border-radius:999px;
+  width:38px; height:38px; font-size:1.05rem; font-weight:800; background:var(--acc); color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.25); opacity:.92; }
+.loop-btn:hover { opacity:1; }
+.loop[data-axis="h"] .loop-btn.b { left:6px; top:50%; transform:translateY(-50%); }
+.loop[data-axis="h"] .loop-btn.f { right:6px; top:50%; transform:translateY(-50%); }
+.loop[data-axis="v"] .loop-btn { left:50%; transform:translateX(-50%); }
+.loop[data-axis="v"] .loop-btn.b { top:6px; } .loop[data-axis="v"] .loop-btn.f { bottom:6px; }
+
+.li-card { flex:0 0 340px; background:var(--bg); border:2px solid var(--acc); border-radius:14px; padding:10px 14px; }
+.li-card .li-cat { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  background:var(--acc); color:#fff; border-radius:999px; padding:.1em .8em; margin-bottom:.4em; }
+.li-card p { margin:.2em 0 0; font-size:.93rem; line-height:1.45; }
+
+.sq-card { flex:0 0 300px; background:var(--bg); border:2px solid var(--acc); border-radius:14px; padding:10px 14px; }
+.sq-card h4 { margin:.1em 0 .3em; font-family:'Fredoka',sans-serif; color:var(--acc); font-size:1rem; }
+.sq-card ul { margin:0; padding-left:1.05em; }
+.sq-card li { margin:.3em 0; font-size:.92rem; line-height:1.4; }
+.tag-chip { display:inline-block; font-size:.68rem; font-weight:800; color:#fff; border-radius:999px;
+  padding:.05em .6em; margin-right:.35em; vertical-align:middle; }
+
+/* prototype switcher */
+.proto-switch { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+.proto-switch a { font-size:.82rem; font-weight:800; text-decoration:none; color:#1f2430;
+  background:#fff; border:2px solid var(--line); border-radius:999px; padding:.25em .9em; }
+.proto-switch a.on { background:#1f2430; color:#fff; border-color:#1f2430; }
+.proto-switch a .n { opacity:.6; font-weight:600; }
+
+
+.acc-layout { display:grid; grid-template-columns:290px 1fr; gap:20px; align-items:start; margin-top:12px; }
+@media (max-width:860px){ .acc-layout{ grid-template-columns:1fr; } }
+.exp-toggle { display:inline-block; background:#fff; border:2px solid var(--line); border-radius:999px;
+  padding:.4em 1.1em; font-size:.9rem; cursor:pointer; margin-top:4px; user-select:none; }
+.exp-toggle input { transform:scale(1.25); margin-right:.3em; accent-color:var(--unit-acc,#888); }
+.rail { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;
+  position:sticky; top:12px; }
+.rail li { display:flex; gap:10px; align-items:center; background:#fff; border:2px solid var(--line);
+  border-left:12px solid var(--acc); border-radius:14px; padding:8px 12px; cursor:pointer; transition:transform .12s, box-shadow .12s; }
+.rail li:hover { transform:translateX(3px); }
+.rail li.on { box-shadow:0 0 0 3px var(--acc); }
+.rail li i { font-style:normal; font-family:'Fredoka',sans-serif; font-weight:700; color:var(--acc); font-size:1.1rem; min-width:1.1em; }
+.rail li b { display:block; font-size:.92rem; line-height:1.2; }
+.rail li span { font-size:.76rem; color:#777; line-height:1.25; display:block; }
+.dpanels .dpanel { display:none; background:#fff; border:2px solid var(--line); border-left:14px solid var(--acc);
+  border-radius:16px; padding:14px 18px 16px; box-shadow:0 3px 0 rgba(0,0,0,.06); }
+.dpanels .dpanel.on { display:block; }
+.dpanels .dpanel h3 { font-family:'Fredoka',sans-serif; margin:.1em 0 .4em; color:var(--acc); font-size:1.2rem; }
+.dpanel .st-time { font-size:.75rem; color:#fff; padding:.15em .8em; border-radius:999px; vertical-align:middle; }
+/* expanded mode = the full lesson plan */
+.aplan.expanded .rail { position:static; }
+.aplan.expanded .rail li { cursor:default; }
+.aplan.expanded .rail li.on { box-shadow:none; }
+.aplan.expanded .dpanels .dpanel { display:block; margin-bottom:14px; }
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="../index.html"><img class="logo" src="../assets/logo.png" alt="Bilingo logo"></a>
+  <a class="wordmark" href="../index.html">Bilingo Bonus Box<small>teaching materials hub</small></a>
+  <nav class="header-nav">
+    <a class="nav-pill" href="../index.html">🏠 Books</a>
+    <a class="nav-pill" href="../GE3.html">GE 3</a>
+    <a class="nav-pill" href="../GE4.html">GE 4</a>
+    <a class="nav-pill" href="../GE7.html">GE 7</a>
+    <a class="nav-pill active" href="../ge7new.html">GE 7 🆕</a>
+    <a class="nav-pill" href="../GE8.html">GE 8</a>
+    <a class="nav-pill" href="../ncc.html">NCC</a>
+    <span class="theme-switch" title="Theme">
+      <button data-theme="day" title="Day theme">☀️</button>
+      <button data-theme="night" title="Night theme">🌙</button>
+      <button data-theme="bilingo" title="Bilingo rainbow theme">🌈</button>
+    </span>
+  </nav>
+</header>
+<main class="plan-wrap aplan" style="--unit-acc:#2563eb"><span class="proto-badge">Prototype 3 — Accordion — What vs How</span><h1><span class="code">GE7U3C10</span> — Dragon Boat Festival and Mid-Autumn Festival<span class="unit-chip u3" style="--unit-acc:#2563eb;background:#2563eb">Unit 3 · Special Occasions</span></h1><nav class="proto-switch"><span style="font-size:.8rem;font-weight:800;align-self:center;margin-right:2px">LAYOUTS:</span><a class="" href="U1C1.html"><span class="n">1·</span> Vertical Plan</a><a class="" href="U2C7.html"><span class="n">2·</span> Horizontal Plan</a><span class="on" style="font-size:.82rem;font-weight:800;background:#1f2430;color:#fff;border-radius:999px;padding:.25em .9em"><span class="n">3·</span> Accordion — What vs How</span><a class="" href="U4C14.html"><span class="n">4·</span> Classroom Slide Mode</a></nav><div class="mi-box"><span class="mi-tag">🎯 MAIN IDEA</span><p>Demonstrate a festival exchange: each student independently answers “What will you do [tomorrow]?” with “I will [watch a Dragon Boat race].” about festival plans.</p></div><label class="exp-toggle"><input type="checkbox" id="expandAll"> <b>Expand everything</b> — flip between the quick overview and the full lesson plan</label><div class="acc-layout"><ol class="rail" id="rail"><li data-i="0" style="--acc:#f97316"><i>1</i><div><b>Greetings &amp; Warm-up</b><span>Review last lesson + warm-up song · 5–8 min</span></div></li><li data-i="1" style="--acc:#3b82f6"><i>2</i><div><b>Lead-in</b><span>Introduce today's topic · 5 min</span></div></li><li data-i="2" style="--acc:#16a34a"><i>3</i><div><b>Vocabulary</b><span>Teach the 10 new words · 15–20 min (with structures)</span></div></li><li data-i="3" style="--acc:#0891b2"><i>4</i><div><b>Structures &amp; Grammar</b><span>Drill the target exchange + grammar · part of the 15–20</span></div></li><li data-i="4" style="--acc:#8b5cf6"><i>5</i><div><b>Controlled Oral Practice</b><span>Controlled practice (extra activities) · 5–10 min</span></div></li><li data-i="5" style="--acc:#f43f5e"><i>6</i><div><b>Consolidation through Story</b><span>Story + picture questions · 10–15 min</span></div></li><li data-i="6" style="--acc:#d97706"><i>7</i><div><b>Communicative Practice &amp; Application</b><span>Class book + pair work · 0–10 min (else leave to the Chinese teacher)</span></div></li><li data-i="7" style="--acc:#2563eb"><i>8</i><div><b>Wrap-up &amp; Homework</b><span>Exit ticket + homework · 2 min</span></div></li></ol><div class="dpanels" id="dpanels"><article class="dpanel" data-i="0" style="--acc:#f97316;--bg:#ffedd5"><h3><span class="st-time" style="background:#f97316">5–8 min</span> 1 · Greetings &amp; Warm-up</h3><ul class="how"><li>Greet the class and invite a few individual answers — good energy first.</li><li>Opening dictation: read 5–6 words (plus one short structure) from last lesson; students write them down.</li><li>Flash last lesson's pictures — one fast oral round of the words and a structure.</li><li>Stand up: sing and dance a short warm-up song (video if you have it).</li><li>Attention routine to settle everyone: “Attention! Touch your head! Touch your nose! Sit down!”</li></ul><div class="subbox" style="--acc:#f97316;--bg:#ffedd5"><div class="sb-tag">🔁 Warm-up review — no flipping back!</div><div class="sb-tag">🔁 Review from GE7U3C9 — Spring Festival (last lesson)</div><div class="chiprow"><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">celebrate</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">Chinese New Year</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">festival</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">holiday</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">lantern</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">prepare</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">tomorrow</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">get haircut</span><span class="wchip" style="--acc:#2563eb;--bg:#f8fafc">red envelope</span></div><div class="sline" style="--acc:#2563eb;--bg:#f8fafc">Will you have a rest tomorrow?</div><div class="sline" style="--acc:#2563eb;--bg:#f8fafc">Yes, I will. / No, I won't.</div></div></article><article class="dpanel" data-i="1" style="--acc:#3b82f6;--bg:#dbeafe"><h3><span class="st-time" style="background:#3b82f6">5 min</span> 2 · Lead-in</h3><p class="st-goal">Goal: introduce the topic and create a need for today's words. Alternatives — pick one or two.</p><div class="loop" data-axis="h"><button class="loop-btn b" data-dir="-1" aria-label="previous">◀</button><div class="loop-view"><div class="loop-inner"><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Title Slide Talk</span><p>Show the title slide and ask some detail questions.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Review Bridge</span><p>Festival Lineup: review the Chinese New Year activities from U3C9, then sneak in zongzi and moon cakes — whose festivals are these? Accept any-language guesses, then name the festivals.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Interactive Game</span><p>Festival Corners*: label two corners Dragon Boat Festival and Mid-Autumn Festival; call an activity (row a boat, eat moon cakes); students run to the right corner and say “I will …”.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Title Slide Talk</span><p>Show the title slide and ask some detail questions.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Review Bridge</span><p>Festival Lineup: review the Chinese New Year activities from U3C9, then sneak in zongzi and moon cakes — whose festivals are these? Accept any-language guesses, then name the festivals.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Interactive Game</span><p>Festival Corners*: label two corners Dragon Boat Festival and Mid-Autumn Festival; call an activity (row a boat, eat moon cakes); students run to the right corner and say “I will …”.</p></div></div></div><button class="loop-btn f" data-dir="1" aria-label="next">▶</button></div></article><article class="dpanel" data-i="2" style="--acc:#16a34a;--bg:#dcfce7"><h3><span class="st-time" style="background:#16a34a">15–20 min (with structures)</span> 3 · Vocabulary</h3><div class="st-grid"><div><ul class="how"><li>Present each word with the courseware word screens or flashcards.</li><li>Meaning-check every word with 2–3 tiny questions (“A scientist — a person or a thing?”).</li><li>Drill in three waves: whole class → groups (rows / half-class) → individual students.</li><li>Give tricky words extra repetitions — clap the syllables (“fi-re-figh-ter”).</li><li>Show each word in writing; students read it aloud without the picture.</li><li>Optional: the courseware word-review game, if meaning is already solid.</li></ul></div><div><div class="subbox" style="--acc:#16a34a;--bg:#dcfce7"><div class="sb-tag">📚 Target vocabulary — all of it, no scrolling</div><div class="chiprow"><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">autumn</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">bright</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">Dragon Boat Festival</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">Mid-Autumn Festival</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">moon cake</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">race</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">tonight</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">full moon</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">row</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">sticky rice</span></div></div></div></div></article><article class="dpanel" data-i="3" style="--acc:#0891b2;--bg:#cffafe"><h3><span class="st-time" style="background:#0891b2">part of the 15–20</span> 4 · Structures &amp; Grammar</h3><ul class="how"><li>Step 1 — meaning: show the Language Structure screen and establish what the exchange actually means.</li><li>Step 2 — drill the complete question and answer, ×3, pointing at real things each time.</li><li>Step 3 — substitution drill: show a picture prompt, students swap in the new words.</li><li>Name the grammar pattern only after students can say the exchange.</li></ul><div class="sline" style="--acc:#0891b2;--bg:#cffafe">What will you do tomorrow?</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">I will watch a Dragon Boat race tomorrow.</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">What are you going to do on Mid-Autumn Festival?</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">I am going to eat moon cakes.</div><div class="subbox" style="--acc:#0891b2;--bg:#cffafe"><div class="sb-tag">🧩 Grammar focus</div><p class="gramline" style="--acc:#0891b2"><b>🧩 Simple future: will + verb and be + going to + verb.</b></p><p class="gramline" style="--acc:#0891b2"><b>🧩 Questions and answers with both forms.</b></p></div></article><article class="dpanel" data-i="4" style="--acc:#8b5cf6;--bg:#ede9fe"><h3><span class="st-time" style="background:#8b5cf6">5–10 min</span> 5 · Controlled Oral Practice</h3><ul class="how"><li>Move to this lesson's Extra Activities (below) — they drill today's exchange.</li><li>Remove the written hints: show a fresh picture, students produce the exchange.</li><li>Reverse the roles: students ask, you answer — then they ask each other.</li><li>Vary the cues so students must choose the right form on their own.</li><li>Correct briefly and let the student repair the sentence themselves.</li></ul><div class="subbox" style="--acc:#8b5cf6;--bg:#ede9fe"><div class="sb-tag">🎲 Extra activities — controlled practice material</div><div class="act"><span class="act-name">Festival Talk</span><span class="kind-chip kind-html">🖥 HTML</span> · <a class="act-link" href="../GE7.html#GE7U3C10" target="_blank" rel="noopener">open ↗</a><br>Project the festival-talk builder. Students build “What are you going to do on …?” plans by choosing festival activities, then say both the will and the going-to versions aloud.</div><div class="act"><span class="act-name">Festival Corners</span><span class="kind-chip kind-offline">🏫 offline</span><br>label two corners; call an activity (row a boat, eat moon cakes, look at the moon); students run to the right corner and say “I will …” or “I am going to …”.</div><div class="act"><span class="act-name">Moon-Cake Draw</span><span class="kind-chip kind-offline">🏫 offline</span><br>students draw their favourite festival food in secret; the class guesses with “Are you going to eat …?” until they get it.</div></div></article><article class="dpanel" data-i="5" style="--acc:#f43f5e;--bg:#ffe4e6"><h3><span class="st-time" style="background:#f43f5e">10–15 min</span> 6 · Consolidation through Story</h3><ul class="how"><li>Play the story once for general understanding — main-idea questions only.</li><li>Work through the picture questions below — save the hardest tags for last.</li><li>Point out where today's target words and structures appear in the story.</li><li>Model one exchange from the story, then read it chorally with decreasing support.</li></ul><div class="subbox" style="--acc:#f43f5e;--bg:#ffe4e6"><div class="sb-tag">🖼 Story questions — by picture</div><div class="loop" data-axis="h"><button class="loop-btn b" data-dir="-1" aria-label="previous">◀</button><div class="loop-view"><div class="loop-inner"><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 1</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What festival is it today?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Nani help her mom prepare?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>What will Nani do with her family tomorrow?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 2</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Pili do tomorrow?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What race is Pili going to join?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>How would you feel before taking part in a race? Why?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 3</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>Which festival does Laki like?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>When is Mid-Autumn Festival?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Why do you think Laki likes looking at the full moon?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 4</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Laki's family look at?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Laki eat?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>What do you usually do with your family during a festival?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Whole Story</h4><ul><li><span class="tag-chip" style="background:#ca8a04">Main Idea</span>What are the two festivals in this story?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Which festival would you like to celebrate? What would you do?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 1</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What festival is it today?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Nani help her mom prepare?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>What will Nani do with her family tomorrow?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 2</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Pili do tomorrow?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What race is Pili going to join?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>How would you feel before taking part in a race? Why?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 3</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>Which festival does Laki like?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>When is Mid-Autumn Festival?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Why do you think Laki likes looking at the full moon?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 4</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Laki's family look at?</li><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What will Laki eat?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>What do you usually do with your family during a festival?</li></ul></div><div class="sq-card" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Whole Story</h4><ul><li><span class="tag-chip" style="background:#ca8a04">Main Idea</span>What are the two festivals in this story?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Which festival would you like to celebrate? What would you do?</li></ul></div></div></div><button class="loop-btn f" data-dir="1" aria-label="next">▶</button></div></div></article><article class="dpanel" data-i="6" style="--acc:#d97706;--bg:#fef3c7"><h3><span class="st-time" style="background:#d97706">0–10 min (else leave to the Chinese teacher)</span> 7 · Communicative Practice &amp; Application</h3><ul class="how"><li>Class Book Exercise (courseware): play the audio for each item; the class circles ✓ or ✗.</li><li>Use the speaking exercises only if students need extra support.</li><li>Pair work from the Extra Activities — alternating roles, both students must speak.</li><li>Shift the context slightly (new objects, changed situation) and let students adapt.</li><li>Stretch with known words that need a small grammar tweak.</li></ul></article><article class="dpanel" data-i="7" style="--acc:#2563eb;--bg:#f8fafc"><h3><span class="st-time" style="background:#2563eb">2 min</span> 8 · Wrap-up &amp; Homework</h3><ul class="how"><li>Exit ticket: every student says one sentence with today's structure before leaving.</li><li>Set the homework below — say it out loud, don't just point at the book.</li></ul><div class="subbox" style="--acc:#2563eb;--bg:#f8fafc"><div class="sb-tag">🏠 Homework</div><div class="act">Using the teacher's example, record a dialogue with your parents or friends using a target structure.</div><div class="act">Read the words, the dialogue and the story from the book. Extension 1: make your own sentences with the target vocabulary and record them for the teacher. Extension 2: read the story with expression and/or role play the story with your friends or parents.</div><div class="act">Festival plan. Tell your parents what you will do — or what you are going to do — on your favourite festival.</div></div></article></div></div></main>
+<a class="feedback-fab" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">📝 Feedback</a>
+<footer class="site-footer">Made with 🧡 for Bilingo teachers · problems or ideas? Use the feedback button!</footer>
+<div class="fb-overlay" id="fbOverlay" role="dialog" aria-modal="true" aria-label="Feedback form" hidden>
+  <div class="fb-modal">
+    <div class="fb-bar">
+      <strong>📝 Feedback for the Bonus Box</strong>
+      <span class="fb-spacer"></span>
+      <a class="fb-ext" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">open in a new tab ↗</a>
+      <button class="fb-close" type="button" aria-label="Close feedback form">×</button>
+    </div>
+    <iframe class="fb-frame" data-src="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" title="Feedback form"></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  function wrap(loop){
+    var view = loop.querySelector('.loop-view');
+    var inner = loop.querySelector('.loop-inner');
+    if (!view || !inner) return;
+    var horiz = loop.dataset.axis !== 'v';
+    function half(){ return horiz ? inner.scrollWidth/2 : inner.scrollHeight/2; }
+    // start in the middle of the duplicated content so both directions loop,
+    // snapped to a whole item so the first paint never shows a cut card
+    requestAnimationFrame(function(){
+      var h = half(); if (!h || !inner.children.length) return;
+      if (horiz) {
+        var step = inner.children[0].offsetWidth + 14;
+        view.scrollLeft = Math.round((h/2)/step)*step;
+      } else {
+        var step = inner.children[0].offsetHeight + 10;
+        view.scrollTop = Math.round((h/2)/step)*step;
+      }
+    });
+    view.addEventListener('scroll', function(){
+      var h = half(); if (!h) return;
+      if (horiz) {
+        if (view.scrollLeft >= h) view.scrollLeft -= h;
+        else if (view.scrollLeft <= 0) view.scrollLeft += h;
+      } else {
+        if (view.scrollTop >= h) view.scrollTop -= h;
+        else if (view.scrollTop <= 0) view.scrollTop += h;
+      }
+    }, {passive:true});
+  }
+  document.querySelectorAll('.loop').forEach(wrap);
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.loop-btn'); if (!b) return;
+    var loop = b.closest('.loop'); var view = loop.querySelector('.loop-view');
+    var inner = loop.querySelector('.loop-inner');
+    if (!inner || !inner.children.length) return;
+    var horiz = loop.dataset.axis !== 'v';
+    var step;
+    if (horiz) step = Math.max(inner.children[0].offsetWidth + 14, 180);
+    else step = Math.max(Math.min(inner.children[0].offsetHeight + 10, view.clientHeight*0.8), 100);
+    var d = (b.dataset.dir === '1' ? 1 : -1) * step;
+    if (horiz) view.scrollBy({left:d, behavior:'smooth'}); else view.scrollBy({top:d, behavior:'smooth'});
+  });
+})();
+</script>
+<script>
+(function(){
+  var root = document.querySelector('.aplan');
+  var rail = document.getElementById('rail');
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.dpanel'));
+  var items = Array.prototype.slice.call(rail.children);
+  function select(i){
+    items.forEach(function(li,k){ li.classList.toggle('on', k===i); });
+    if (!root.classList.contains('expanded'))
+      panels.forEach(function(p,k){ p.classList.toggle('on', k===i); });
+    items[i].scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+  items.forEach(function(li,i){ li.addEventListener('click', function(){ select(i); }); });
+  document.getElementById('expandAll').addEventListener('change', function(e){
+    root.classList.toggle('expanded', e.target.checked);
+    if (!e.target.checked) select(items.findIndex(function(li){ return li.classList.contains('on'); }));
+  });
+  select(0);
+})();
+</script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
