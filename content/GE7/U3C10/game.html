@@ -113,10 +113,10 @@ h1,h2,.baloo{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
   <h1>Festival Talk</h1>
   <div class="sub">A lucky-mixer for “What will you do?” — every spin makes a new festival dialogue.</div>
   <div class="howto">
-    <div class="how"><span class="n">1</span><span>Tap <b>Mix!</b> — the two cards spin like a fruit machine.</span></div>
-    <div class="how"><span class="n">2</span><span>Ask the class: <b>“What will you do tomorrow?”</b></span></div>
-    <div class="how"><span class="n">3</span><span>Tap a card to <b>peek</b> at the time or the activity.</span></div>
-    <div class="how"><span class="n">4</span><span>Students answer in full sentences: <b>“I'm going to eat mooncakes!”</b></span></div>
+    <div class="how"><span class="n">1</span><span>Invite <b>two students</b> — A asks, B answers (the class joins in).</span></div>
+    <div class="how"><span class="n">2</span><span>Tap <b>Mix!</b> — A peeks at <b>WHEN?</b> and asks the question.</span></div>
+    <div class="how"><span class="n">3</span><span>B peeks at <b>WHAT?</b> and answers: <b>“I'm going to eat mooncakes!”</b></span></div>
+    <div class="how"><span class="n">4</span><span>Swap roles and mix again — new dialogue every time!</span></div>
   </div>
   <div class="example">
     <span class="A who">A: </span>What <span class="hl-will">will</span> you do <span class="hl-t">on Mid-Autumn Festival</span>?<br>
@@ -201,9 +201,11 @@ function setCard(side,item){
   p.textContent='🔒 tap to peek'; document.getElementById('card'+side).classList.remove('revealed');
 }
 
+let spinRaf=null;
+
 function mix(){
   if(spinning)return;
-  timers.forEach(clearTimeout);timers=[];
+  cancelAnimationFrame(spinRaf);
   spinning=true;shownT=false;shownA=false;
   document.getElementById('mixBtn').disabled=true;
   document.getElementById('bT').classList.remove('fill');
@@ -215,31 +217,39 @@ function mix(){
   // hide the words during spin
   document.getElementById('wT').classList.remove('show');
   document.getElementById('wA').classList.remove('show');
-  let d=0;
-  for(let i=0;i<14;i++){
-    d+=40+i*i*2.2;
-    const last=i===13;
-    timers.push(setTimeout(()=>{
-      sndTick();
-      const cT=last?fT:0|Math.random()*TIMES.length;
-      const cA=last?fA:0|Math.random()*ACTS.length;
-      document.getElementById('imgT').src=TIMES[cT].icon;
-      document.getElementById('imgA').src=ACTS[cA].icon;
-      const cTEl=document.getElementById('cardT'),cAEl=document.getElementById('cardA');
-      cTEl.classList.remove('shake');cAEl.classList.remove('shake');void cTEl.offsetWidth;
-      cTEl.classList.add('shake');cAEl.classList.add('shake');
-      if(last){
-        tIdx=fT;aIdx=fA;spinning=false;
-        document.getElementById('mixBtn').disabled=false;
-        document.getElementById('pT').textContent='🔒 tap to peek';
-        document.getElementById('pA').textContent='🔒 tap to peek';
-        document.getElementById('bT').innerHTML='&nbsp;';
-        document.getElementById('bA').innerHTML='&nbsp;';
-        round++;addStar();
-        sndOK();
-      }
-    },d));
+  const DUR=2100, t0=performance.now();
+  let lastSwap=0;
+  function flipTo(cT,cA){
+    const imgT=document.getElementById('imgT'),imgA=document.getElementById('imgA');
+    imgT.src=TIMES[cT].icon; imgA.src=ACTS[cA].icon;
+    const cTEl=document.getElementById('cardT'),cAEl=document.getElementById('cardA');
+    cTEl.classList.remove('shake');cAEl.classList.remove('shake');void cTEl.offsetWidth;
+    cTEl.classList.add('shake');cAEl.classList.add('shake');
   }
+  function frame(now){
+    const el=now-t0;
+    // gap between icon swaps grows quadratically: fast start, decelerating stop
+    const gap=60+Math.pow(el/DUR,2)*300;
+    if(now-lastSwap>=gap){
+      lastSwap=now;
+      sndTick();
+      flipTo(0|Math.random()*TIMES.length, 0|Math.random()*ACTS.length);
+    }
+    if(el<DUR){spinRaf=requestAnimationFrame(frame)}
+    else{
+      // land on the final pair with one last flip + a settle bounce
+      flipTo(fT,fA);
+      sndOK();
+      tIdx=fT;aIdx=fA;spinning=false;
+      document.getElementById('mixBtn').disabled=false;
+      document.getElementById('pT').textContent='🔒 tap to peek';
+      document.getElementById('pA').textContent='🔒 tap to peek';
+      document.getElementById('bT').innerHTML='&nbsp;';
+      document.getElementById('bA').innerHTML='&nbsp;';
+      round++;addStar();
+    }
+  }
+  spinRaf=requestAnimationFrame(frame);
 }
 
 function peek(side){

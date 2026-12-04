@@ -96,6 +96,7 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 .proto-switch a { font-size:.82rem; font-weight:800; text-decoration:none; color:#1f2430;
   background:#fff; border:2px solid var(--line); border-radius:999px; padding:.25em .9em; }
 .proto-switch a.on { background:#1f2430; color:#fff; border-color:#1f2430; }
+.proto-switch a.pick:not(.on) { border-color:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.22); }
 .proto-switch a .n { opacity:.6; font-weight:600; }
 
 
@@ -126,6 +127,9 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 .lab-tile ul { margin:.4em 0 .8em; padding-left:1.1em; }
 .lab-tile li { font-size:.88rem; margin:.3em 0; line-height:1.4; }
 .lab-open { font-weight:800; color:var(--unit-acc); font-size:.92rem; }
+.lab-tile.pick { border:3px solid #16a34a; box-shadow:0 0 0 4px rgba(22,163,74,.14), 0 4px 0 rgba(0,0,0,.07); }
+.lab-pick { display:inline-block; margin-left:.5em; background:#16a34a; color:#fff; font-size:.68rem;
+  font-weight:800; padding:.18em .7em; border-radius:999px; vertical-align:middle; letter-spacing:.05em; }
 
 </style>
 </head>
@@ -170,8 +174,8 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   <p class="lab-unit">Unit 2 · Hopes and Dreams</p>
   <ul><li>The whole lesson plan reads left → right, like the Master File itself.</li><li>Inside each stage, long lists (lead-ins, story questions, activities) scroll up/down in endless loops.</li><li>Vocabulary, structures and grammar are always fully visible.</li></ul>
   <span class="lab-open">Open this prototype →</span></a><a class="lab-tile u3" href="ge7new/U3C10.html"
-  style="--unit-acc:#2563eb;border-top:14px solid #2563eb">
-  <span class="lab-n">Idea 3 · Accordion</span>
+  style="--unit-acc:#2563eb;border-top:14px solid #2563eb" class="pick">
+  <span class="lab-n">Idea 3 · Accordion</span><span class="lab-pick">✅ OUR CHOICE</span>
   <h2>GE7U3C10 — Dragon Boat Festival and Mid-Autumn Festival</h2>
   <p class="lab-unit">Unit 3 · Special Occasions</p>
   <ul><li>Left rail shows WHAT to teach, in order, at a glance — one line per stage.</li><li>Click any stage to open the detailed HOW on the right.</li><li>“Expand everything” toggle flips it into the full lesson plan.</li></ul>

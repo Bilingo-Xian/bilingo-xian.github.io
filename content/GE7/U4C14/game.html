@@ -136,10 +136,10 @@ h1,h2,.baloo{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
   <h1>Who Is It?</h1>
   <div class="sub">Two GE friends appear — your students ask, guess and speak. No writing, just talking!</div>
   <div class="howto">
-    <div class="how"><span class="n">1</span><span>Two characters appear with a secret adjective (like <b>younger</b>).</span></div>
-    <div class="how"><span class="n">2</span><span>Tap <b>Reveal the question</b> — the class asks it together.</span></div>
-    <div class="how"><span class="n">3</span><span>Students guess and answer in sentences: <b>“I think Laki is younger!”</b></span></div>
-    <div class="how"><span class="n">4</span><span>Tap <b>Reveal the answer</b> — the clue pops up. Then next pair!</span></div>
+    <div class="how"><span class="n">1</span><span>Invite <b>two students</b> — A asks, B answers (the class joins in).</span></div>
+    <div class="how"><span class="n">2</span><span>Two characters appear with a key adjective (like <b>young</b>) and its clues.</span></div>
+    <div class="how"><span class="n">3</span><span><b>Reveal the question</b> — A asks it, B answers: <b>“I think Laki is younger!”</b></span></div>
+    <div class="how"><span class="n">4</span><span><b>Reveal the answer</b> — the winner pops! Swap roles, next pair!</span></div>
   </div>
   <div class="example-box">
     <span class="hl-q">Who is</span> <span class="hl-adj">younger</span>, <span class="hl-name">Laki</span> or <span class="hl-name">Ola</span>?<br>
@@ -238,7 +238,7 @@ function startGame(){round=0;streak=0;deck=shuf(ADJS);show('gameScreen');next()}
 function next(){
   round++;ui();
   cur={cs:drawPair(),adj:drawAdj(),w:Math.random()<.5?0:1};
-  document.getElementById('adjWord').textContent=cur.adj.c;
+  document.getElementById('adjWord').textContent=cur.adj.b;
   // reset controls
   const bq=document.getElementById('btnQ'),ba=document.getElementById('btnA');
   bq.style.display='';bq.disabled=false;
@@ -265,6 +265,12 @@ function showQ(){
   ba.style.display='';ba.disabled=false;
   const q=document.getElementById('qbox');
   q.innerHTML=`<span class="pop" style="display:block">Who is <b>${cur.adj.c}</b>, <i>${cur.cs[0].n}</i> or <i>${cur.cs[1].n}</i>?</span>`;
+  // the clues are the EVIDENCE — they come with the question, so B can answer
+  const win=cur.w,lose=1-win;
+  document.getElementById('clue'+win).classList.add('show');
+  document.getElementById('lbl'+win).textContent='a lot!';
+  setTimeout(()=>{document.getElementById('clue'+lose).classList.add('show');
+    document.getElementById('lbl'+lose).textContent='a bit'},450);
 }
 
 function showA(){
@@ -273,10 +279,6 @@ function showA(){
   const wc=document.getElementById('ch'+win),lc=document.getElementById('ch'+lose);
   wc.classList.add('win');
   lc.classList.add('lose');
-  document.getElementById('clue'+win).classList.add('show');
-  document.getElementById('lbl'+win).textContent='a lot!';
-  setTimeout(()=>{document.getElementById('clue'+lose).classList.add('show');
-    document.getElementById('lbl'+lose).textContent='a bit'},450);
   document.getElementById('btnA').disabled=true;
   const q=document.getElementById('qbox');
   q.innerHTML=`<span class="pop" style="display:block">👉 <i>${cur.cs[win].n}</i> is <b>${cur.adj.c}</b>! <span style="opacity:.7;font-size:.9em">(${cur.cs[0].n} is ${cur.adj.b}, but ${cur.cs[1].n} is ${cur.adj.c}.)</span></span>`;
