@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Color Is It? (GE4 U3C11)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%}
+body{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;color:#fff;
+  background:linear-gradient(180deg,#041e3c 0%,#0a3d6e 45%,#0f5b9e 100%);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2vmin;overflow-x:hidden}
+header{width:96vw;max-width:1150px;display:flex;align-items:center;gap:1.6vmin;flex-wrap:wrap;margin-bottom:1.6vmin}
+h1{font-size:clamp(1.2em,4.2vmin,2em);color:#ffe27a;text-shadow:2px 3px 0 rgba(0,0,0,.35);flex:1;white-space:nowrap;min-width:0}
+.chip{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:.7vmin 2.2vmin;font-weight:900;font-size:clamp(.75em,2.4vmin,.95em);white-space:nowrap}
+button{font-family:inherit;cursor:pointer;border:none}
+.tg{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;
+  font-size:clamp(.75em,2.6vmin,1em);padding:.7vmin 2.2vmin;font-weight:900;color:#fff;white-space:nowrap}
+.tg.on{background:rgba(124,252,152,.25);border-color:#7CFC98}
+
+/* ============ STAGE (underwater) ============ */
+.stage{position:relative;width:96vw;max-width:1150px;flex:1;min-height:64vh;border-radius:26px;overflow:hidden;
+  border:3px solid rgba(255,255,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 80px rgba(255,255,255,.12);
+  background:radial-gradient(ellipse 120% 90% at 50% -10%,#9fd8f5 0%,#4aa3d8 35%,#1c6cab 70%,#0d4a83 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:3vmin 2vmin}
+.ray{position:absolute;top:-12%;width:22vmin;height:75%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 78%);
+  transform:skewX(-14deg);filter:blur(6px);animation:raypulse 9s ease-in-out infinite}
+.ray.r1{left:16%}
+.ray.r2{left:52%;animation-delay:4.5s;animation-duration:11s}
+@keyframes raypulse{0%,100%{opacity:.25}50%{opacity:.6}}
+.bub{position:absolute;bottom:-6vmin;border-radius:50%;pointer-events:none;
+  background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.5);
+  animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.95}90%{opacity:.6}
+  100%{transform:translate(var(--dx,3vmin),-78vmin);opacity:0}}
+.fishy{position:absolute;font-size:5vmin;pointer-events:none;opacity:.85;
+  animation:swim 26s linear infinite;animation-delay:6s;left:0;top:64%}
+@keyframes swim{0%{transform:translate(-12vmin,0) scaleX(1)}49.9%{transform:translate(108vmin,-3vmin) scaleX(1)}
+  50%{transform:translate(108vmin,-3vmin) scaleX(-1)}100%{transform:translate(-12vmin,0) scaleX(-1)}}
+
+/* ============ CONTENT ============ */
+.card{background:#fff;border-radius:24px;padding:2vmin 2.4vmin;box-shadow:0 10px 30px rgba(0,20,60,.4);
+  display:flex;align-items:center;justify-content:center;z-index:2}
+.card img{width:min(34vmin,44vw);height:min(34vmin,44vw);object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.stage.guess .card{padding:1.4vmin 1.8vmin}
+.stage.guess .card img{width:min(46vmin,60vw);height:min(46vmin,60vw)}
+
+.bubble{background:rgba(255,255,255,.96);color:#173a5e;border-radius:20px;padding:1.4vmin 3vmin;
+  font-weight:900;font-size:clamp(1em,4.4vmin,1.7em);box-shadow:0 8px 22px rgba(0,20,60,.35);
+  text-align:center;max-width:92%;position:relative;z-index:2}
+.bubble .row{display:inline-block}
+.hl-q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.hl-a{background:rgba(46,213,115,.45);border-radius:8px;padding:0 7px}
+.opts{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center;z-index:2;min-height:1px}
+.opt{background:linear-gradient(180deg,#ffffff,#dbe9f5);color:#173a5e;font-weight:900;
+  font-size:clamp(.95em,3.6vmin,1.35em);padding:1.8vmin 3.4vmin;border-radius:999px;
+  border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(10,50,90,.45),0 10px 20px rgba(0,20,60,.3);
+  transition:transform .08s}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(10,50,90,.45)}
+.opt.correct{background:linear-gradient(180deg,#8dffa9,#4cd964);border-color:#eafff0;color:#06330f;
+  box-shadow:0 6px 0 #2b8a3e;animation:pop .35s ease}
+.opt.wrong{background:linear-gradient(180deg,#ffb3b3,#ff7a7a);border-color:#ffe3e3;color:#5c0d0d;
+  box-shadow:0 6px 0 #b34040;opacity:.75}
+.opt:disabled{cursor:default}
+.controls{z-index:2;min-height:8vmin;display:flex;gap:2vmin;align-items:center;justify-content:center;flex-wrap:wrap}
+.btn{font-weight:900;font-size:clamp(1em,4vmin,1.5em);padding:2vmin 5vmin;border-radius:999px;color:#333;
+  box-shadow:0 7px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.3);transition:transform .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.b-name{background:linear-gradient(180deg,#ffe27a,#ffc93d)}
+.b-q{background:linear-gradient(180deg,#9fdcff,#5cbdf0)}
+.b-n{background:linear-gradient(180deg,#8dffa9,#4cd964)}
+.b-hint{background:linear-gradient(180deg,#fff3b0,#ffe27a)}
+.b-guess{background:linear-gradient(180deg,#ffb3d9,#ff8ac2)}
+.hidden{display:none!important}
+.pop{animation:pop .38s ease}
+@keyframes pop{0%{transform:scale(.55)}78%{transform:scale(1.07)}100%{transform:scale(1)}}
+.hintbar{font-weight:700;color:#eaf6ff;font-size:clamp(.85em,2.8vmin,1.05em);opacity:.9;z-index:2;
+  background:rgba(0,30,60,.28);padding:1vmin 2.6vmin;border-radius:999px}
+
+/* ============ GUESSING MODE: hint slots around the picture ============ */
+.slot{position:absolute;max-width:30%;z-index:3;background:rgba(255,255,255,.92);color:#173a5e;
+  border-radius:18px;padding:1.2vmin 2.2vmin;font-weight:900;box-shadow:0 8px 20px rgba(0,20,60,.35);
+  font-size:clamp(.85em,3.2vmin,1.2em);text-align:center;cursor:pointer}
+.slot .w{background:rgba(95,124,255,.16);border:2px dashed #9db4ff;border-radius:10px;padding:0 8px;white-space:nowrap}
+.slot.s1{top:10%;left:4%}
+.slot.s2{top:10%;right:4%}
+.slot.s3{bottom:26%;left:4%}
+.slot.s4{bottom:26%;right:4%}
+.slot.open{cursor:default}
+
+/* ============ GRID OVERLAY (teacher picker) ============ */
+.gridov{position:fixed;inset:0;z-index:1500;background:rgba(3,22,44,.78);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:3vmin}
+.gridpanel{background:rgba(255,255,255,.97);border-radius:24px;max-width:900px;width:100%;max-height:92vh;
+  overflow-y:auto;padding:2.4vmin;color:#173a5e;text-align:center}
+.gridpanel h3{font-size:clamp(1.1em,3.4vmin,1.5em);margin-bottom:1.6vmin}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:1.6vmin}
+.tile{background:#fff;border:3px solid #d7e7f5;border-radius:16px;padding:1.2vmin;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:.6vmin;transition:transform .1s}
+.tile:hover{transform:scale(1.05);border-color:#5cbdf0}
+.tile img{width:100%;height:90px;object-fit:contain}
+.tile span{font-weight:900;font-size:.92em;color:#173a5e}
+.gclose{margin-top:2vmin;background:linear-gradient(180deg,#9fdcff,#5cbdf0);border-radius:999px;
+  font-weight:900;font-size:1.05em;padding:1.4vmin 4.5vmin;color:#173a5e}
+
+/* ============ START OVERLAY ============ */
+.startov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+  background:rgba(3,22,44,.72);backdrop-filter:blur(3px)}
+.startov .card2{background:rgba(255,255,255,.97);border-radius:26px;max-width:660px;width:94vw;
+  max-height:94vh;overflow-y:auto;padding:24px 28px;color:#173a5e;box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center}
+.startov h2{font-size:clamp(1.4em,4.5vw,2em);margin-bottom:2px}
+.startov .sub{font-weight:700;color:#3d6ea8;margin-bottom:12px}
+.startov ol{text-align:left;margin:10px 0 14px 22px;font-weight:700;line-height:1.55;font-size:clamp(.85em,2.4vw,1em)}
+.startov .tgt{background:rgba(95,124,255,.12);border:2px solid #9db4ff;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.startov .tgt .t{font-size:.8em;font-weight:900;letter-spacing:1px;color:#5a6ea8;text-transform:uppercase;margin-bottom:4px}
+.startov .tgt .s{font-weight:900;font-size:clamp(.95em,2.6vw,1.1em);line-height:1.5}
+.startov .tgt .q{background:rgba(249,202,36,.5);border-radius:8px;padding:0 7px}
+.startov .tap{font-weight:900;color:#c0392b;animation:blinkT 1.4s ease-in-out infinite}
+@keyframes blinkT{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 What Color Is It?</h1>
+  <button class="tg on" id="dlgBtn" onclick="setMode('dialogue')">💬 Dialogue</button>
+  <button class="tg" id="gsBtn" onclick="setMode('guess')">🕵️ Guessing</button>
+  <button class="tg" id="gridBtn" onclick="openGrid()">🗂 Animals</button>
+  <div class="chip" id="rc">Round 1</div>
+  <button class="tg on" id="sndBtn" onclick="toggleSound()">🔊</button>
+</header>
+
+<div class="stage" id="stage">
+  <div class="ray r1"></div><div class="ray r2"></div>
+  <div class="fishy">🐟</div>
+  <div class="slot s1 hidden"></div><div class="slot s2 hidden"></div>
+  <div class="slot s3 hidden"></div><div class="slot s4 hidden"></div>
+  <div class="card" id="cardbox"><img id="pic" src="assets/tiger.png" alt="mystery animal"></div>
+  <div class="bubble hidden" id="nameBub"></div>
+  <div class="bubble hidden" id="qBub"></div>
+  <div class="opts hidden" id="opts"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<div class="gridov hidden" id="gridOv">
+  <div class="gridpanel">
+    <h3>🗂 All Animals — tap one to jump to it</h3>
+    <div class="grid" id="grid"></div>
+    <button class="gclose" onclick="closeGrid()">✖ Close</button>
+  </div>
+</div>
+
+<div class="startov" id="startOv">
+  <div class="card2">
+    <h2>🎨 What Color Is It?</h2>
+    <div class="sub">GE4 Unit 3 Class 11 — Sea Animals</div>
+    <div class="tgt">
+      <div class="t">Target structures</div>
+      <div class="s"><span class="q">What color is the fish?</span><br>
+      <span class="q">The fish is orange.</span><br>
+      <small>dark/light gray · dark/light brown · gold · silver</small></div>
+    </div>
+    <b>💬 Dialogue Mode</b>
+    <ol>
+      <li>Invite two students — one asks, one answers (class joins in).</li>
+      <li>A mystery animal appears — together, guess what it is.</li>
+      <li>Press <b>🐾 Reveal the Name</b> — everyone says <i>“It’s a tiger!”</i></li>
+      <li>Press <b>❓ Reveal the Question</b> — the asker asks <i>“What color is the tiger?”</i></li>
+      <li>The answerer says the color — tap it! Everyone says the full sentence together.</li>
+      <li>Swap roles — <b>➜ Next Animal</b>.</li>
+    </ol>
+    <b>🕵️ Guessing Mode</b>
+    <ol>
+      <li>Invite two students — one <b>faces the screen</b>, one <b>faces away</b>.</li>
+      <li>The picture appears — the guesser asks questions; the other answers, or describes it.</li>
+      <li>Stuck? Press <b>💡 Show a Hint</b> — a keyword pops up by the picture; tap it to open the full sentence (color, food, home…). Max 4.</li>
+      <li>Guessed it? Press <b>🎉 Guessed!</b> — swap roles, next animal.</li>
+    </ol>
+    <div style="font-weight:700;font-size:.92em;margin-bottom:8px">🗂 <b>Animals</b> (top) opens the whole picture set — tap any animal to jump straight to it.</div>
+    <div class="tap">👆 Tap anywhere to start</div>
+  </div>
+</div>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>
