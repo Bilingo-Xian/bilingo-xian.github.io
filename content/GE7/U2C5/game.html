@@ -764,6 +764,42 @@
     </script>
 
 
+
+<!-- Bilingo title screen: how-to-play -->
+<style>
+.bts-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:linear-gradient(180deg,rgba(18,10,38,.97) 0%,rgba(38,20,66,.97) 55%,rgba(56,26,84,.97) 100%);}
+.bts-card{width:100%;max-width:560px;background:linear-gradient(165deg,#fffdf5,#fdf3dd);border:1px solid #e5c877;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);padding:32px 28px;text-align:center;color:#2b2140;font-family:'PingFang SC','Microsoft YaHei','Segoe UI',Arial,sans-serif;}
+.bts-kicker{display:inline-block;font-size:.8em;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#6b4fa0;background:rgba(155,125,220,.16);border:1px solid rgba(155,125,220,.45);padding:6px 16px;border-radius:999px;margin-bottom:14px;}
+.bts-card h1{font-size:clamp(1.6em,5.5vw,2.3em);font-weight:900;line-height:1.15;background:linear-gradient(180deg,#5b3fa8,#8e6bdd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.bts-sub{color:#6d5a92;font-weight:600;margin-bottom:20px;}
+.bts-howto{text-align:left;background:rgba(255,255,255,.6);border:1px dashed rgba(120,90,190,.4);border-radius:18px;padding:16px 18px;margin-bottom:22px;}
+.bts-howto h2{font-size:1em;color:#5b3fa8;margin-bottom:10px;letter-spacing:1px;}
+.bts-howto ol{margin-left:20px;}
+.bts-howto li{margin:8px 0;font-weight:600;color:#3a3055;line-height:1.45;}
+.bts-howto li b{color:#7a3fd1;}
+.bts-start{width:100%;font-size:1.3em;padding:18px;border-radius:18px;border:0;cursor:pointer;font-weight:800;letter-spacing:.5px;background:linear-gradient(145deg,#8e6bdd,#5b3fa8);color:#fff;box-shadow:0 10px 30px rgba(110,80,200,.5),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .15s,filter .15s;font-family:inherit;}
+.bts-start:hover{transform:scale(1.03);filter:brightness(1.07);}
+.bts-start:active{transform:scale(.95);}
+.bts-help{position:fixed;top:12px;left:14px;z-index:8000;width:44px;height:44px;border-radius:50%;border:1px solid rgba(190,160,255,.5);background:rgba(25,15,45,.55);color:#cdb6ff;font-size:1.25rem;font-weight:900;cursor:pointer;display:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+</style>
+<div class="bts-overlay" id="btsOverlay">
+  <div class="bts-card">
+    <span class="bts-kicker">GE7 · Unit 2 · Class 5</span>
+    <h1>💼 What’s Your Job?</h1>
+    <p class="bts-sub">Jobs — “What does he/she do?” · “He’s / She’s a …”</p>
+    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>Press <b>🎲 ROLL JOBS!</b> — Student A and Student B each get a secret job.</li><li>The pair performs the <b>💬 dialogue</b>: A asks, B answers (use the 🔊 Speak buttons to hear the lines).</li><li><b>🔄 New Dialogue</b> rolls jobs for the next pair.</li></ol></div>
+    <button class="bts-start" id="btsStart">▶ Start!</button>
+  </div>
+</div>
+<button class="bts-help" id="btsHelp" title="How to play">?</button>
+<script>
+(function(){{
+  var ov=document.getElementById('btsOverlay'),st=document.getElementById('btsStart'),hp=document.getElementById('btsHelp');
+  st.addEventListener('click',function(){{ov.style.display='none';hp.style.display='block';}});
+  hp.addEventListener('click',function(){{ov.style.display='flex';}});
+}})();
+</script>
+
 <!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
 <style>
   .bilingo-ui {
