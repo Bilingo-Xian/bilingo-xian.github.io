@@ -124,6 +124,40 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#8c2f7e;text-shadow
 .startov .go{margin-top:4px;font-size:clamp(.95em,2.6vw,1.1em);animation:blinkGo 1.4s infinite}
 @keyframes blinkGo{0%,100%{opacity:1}50%{opacity:.45}}
 
+/* ---------- drill counter ---------- */
+.cnt{position:absolute;top:15%;right:2.5%;z-index:6;min-width:64px;height:64px;padding:0 12px;
+  display:none;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#fff,#ffeef9);border:3px solid #d451b8;border-radius:20px;
+  color:#8c2f7e;font-weight:900;font-size:2em;box-shadow:0 8px 20px rgba(92,42,82,.3)}
+.cnt.show{display:flex;animation:cntPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cntPop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ---------- drill picker ---------- */
+.pickov{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;align-items:center;
+  padding:18px 14px;gap:12px;overflow-y:auto;
+  background:linear-gradient(150deg,#d451b8,#a82f96 55%,#7c1d70);color:#fff;font-weight:800}
+.pickov.hidden{display:none}
+.pk-head{font-size:clamp(1.2em,4vw,1.8em);font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pk-sub{opacity:.9;margin-top:-6px}
+.pk-body{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:820px}
+.pk-tile{background:rgba(255,255,255,.95);border-radius:16px;padding:8px 10px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:#8c2f7e;font-weight:900;
+  font-size:.8em;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s;user-select:none;
+  border:3px solid transparent;min-width:76px}
+.pk-tile:hover{transform:translateY(-3px) scale(1.05)}
+.pk-tile.sel{border-color:#ffd93d;box-shadow:0 0 0 3px #ffd93d,0 4px 12px rgba(0,0,0,.25)}
+.pk-tile img{width:52px;height:52px;object-fit:contain}
+.pk-tile .pe{font-size:44px;line-height:52px}
+.pk-swatch{width:44px;height:44px;border-radius:50%;border:3px solid rgba(0,0,0,.25)}
+.pk-num{font-size:1.25em;padding:10px 0;min-width:56px}
+.pk-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pk-btn{padding:12px 30px;border:none;border-radius:40px;font-family:'Nunito',sans-serif;
+  font-size:1.05em;font-weight:900;cursor:pointer;color:#fff;transition:transform .15s;
+  background:linear-gradient(135deg,#66bb6a,#2e7d32);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.pk-btn:hover{transform:scale(1.05)}
+.pk-btn.ghost{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5)}
+.pk-btn:disabled{opacity:.4;cursor:default;transform:none}
+
 @media (max-width:560px){ .shop{height:300px} }
 </style>
 </head>
@@ -142,7 +176,8 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#8c2f7e;text-shadow
   <div class="targets">
     <div class="lab">🎯 Target structures</div>
     <div>❓ <b>What color are the yo-yos?</b></div>
-    <div>✅ <span class="a2">The yo-yos are orange and blue.</span> / <span class="a2">The yo-yos are colorful!</span></div>
+    <div>✅ <span class="a2">The yo-yos are dark gray.</span> / <span class="a2">The yo-yos are colorful!</span></div>
+    <div>🗂 <b>Pick & Drill</b> — press the grid button (top right) to choose ANY object → color → number (1–20) and drill it!</div>
   </div>
   <div class="go">👆 Tap anywhere to start!</div>
 </div>
@@ -151,6 +186,7 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#8c2f7e;text-shadow
   <h1>🎁 Gift Shop Colors</h1>
   <div class="togs">
     <div class="rc" id="rc">Customer 1</div>
+    <div class="tg" id="tgGrid" title="Pick & Drill: choose object → color → number">🗂</div>
     <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
   </div>
 </div>
@@ -162,8 +198,16 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#8c2f7e;text-shadow
     <div class="shelf sh1"></div>
     <div class="shelf sh2"></div>
     <div class="shelf sh3"></div>
+    <div class="cnt" id="cnt"></div>
   </div>
   <div class="wordchip" id="wordChip" style="display:none"></div>
+</div>
+
+<div class="pickov hidden" id="pickOv">
+  <div class="pk-head" id="pkHead">🗂 Pick & Drill</div>
+  <div class="pk-sub" id="pkSub">Step 1 — choose the objects</div>
+  <div class="pk-body" id="pkBody"></div>
+  <div class="pk-foot" id="pkFoot"></div>
 </div>
 
 <div class="bubble-speech">
@@ -179,25 +223,77 @@ h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#8c2f7e;text-shadow
    PNGs (conventions §6): postcard, puppet, yo-yo (no emoji) and
    shop (its picture IS the answer). Balloon/zebra use old emoji.
    Colors come from CSS filters on the pictures (hue-rotate etc).  */
-const COLOR_FILTERS={
-  red:'none',
-  orange:'hue-rotate(28deg)',
-  yellow:'hue-rotate(55deg)',
-  green:'hue-rotate(115deg)',
-  blue:'hue-rotate(235deg)',
-  purple:'hue-rotate(275deg)',
-  pink:'hue-rotate(315deg)',
+/* ================================================================
+   COLORS — the GE4 U3 roster (C11: light/dark shades + gold/silver).
+   Hue colors rotate the picture's hue; FLAT colors re-paint it.
+   `base` on a stock item = its picture's natural hue (0 = red), so
+   hue targets stay accurate (the puppet dragon is green: base 115). */
+const HUE={red:0,orange:28,yellow:55,green:115,blue:235,purple:275,pink:315};
+const FLAT={
   brown:'sepia(.85) saturate(.9)',
+  'light brown':'sepia(.45) brightness(1.65) saturate(.7)',
+  'dark brown':'sepia(.9) brightness(.5)',
+  'light gray':'grayscale(1) brightness(1.9)',
+  'dark gray':'grayscale(1) brightness(.55)',
+  silver:'grayscale(1) brightness(1.35) contrast(1.05)',
+  gold:'sepia(1) saturate(2.4) brightness(.88) hue-rotate(-8deg)',
   white:'grayscale(1) brightness(2.35) contrast(.75)',
   black:'grayscale(1) brightness(.32)'
 };
+const COLORS=Object.keys(HUE).concat(Object.keys(FLAT));
+function filterFor(s,color){
+  if(HUE[color]!==undefined)return 'hue-rotate('+(HUE[color]-(s.base||0))+'deg)';
+  return FLAT[color];
+}
+/* swatch hex for the picker UI */
+const SWATCH={red:'#e53935',orange:'#fb8c00',yellow:'#fdd835',green:'#43a047',blue:'#1e88e5',purple:'#8e24aa',pink:'#f062c0',brown:'#8d5524','light brown':'#c89f6b','dark brown':'#4e2f18','light gray':'#cfd4d8','dark gray':'#4a4f54',silver:'#b9bec4',gold:'#e0a81c',white:'#ffffff',black:'#212121'};
+
+/* ================================================================
+   GIFT SHOP STOCK — 30+ plural sets from the whole GE3+GE4 vocab.
+   re:1  = recolorable toy (filter applied) — lesson words + vehicles
+   ans:  = natural color answer — toy animals are shown as they are
+   (GE4 U3C9/10 animals, GE3 U5 bugs, GE4 U2C7 vehicles) */
 const STOCK=[
-  {id:'yoyo',     name:'yo-yos',    singular:'yo-yo',    plural:true, img:'assets/yoyo.png',      w:3},
-  {id:'postcard', name:'postcards', singular:'postcard', plural:true, img:'assets/postcard.png',  w:3},
-  {id:'balloon',  name:'balloons',  singular:'balloon',  plural:true, e:'🎈',                       w:2},
-  {id:'zebra',    name:'zebras',    singular:'zebra',    plural:true, e:'🦓', fixedColors:['black','white'], w:1},
-  {id:'puppet',   name:'puppet',    singular:'puppet',   plural:false,img:'assets/puppet.png',  special:'colorful', w:1},
-  {id:'shop',     name:'shop',      singular:'shop',     plural:false,img:'assets/shop.png',    special:'white and red', w:1}
+  /* --- lesson words (PNG, recolorable) --- */
+  {id:'yoyo',     name:'yo-yos',    singular:'yo-yo',    plural:true,img:'assets/yoyo.png',    re:1,w:3},
+  {id:'postcard', name:'postcards', singular:'postcard', plural:true,img:'assets/postcard.png',re:1,w:3},
+  {id:'puppet',   name:'puppets',   singular:'puppet',   plural:true,img:'assets/puppet.png',re:1,base:115,w:3},
+  {id:'balloon',  name:'balloons',  singular:'balloon',  plural:true,e:'🎈',re:1,w:2},
+  {id:'zebra',    name:'zebras',    singular:'zebra',    plural:true,e:'🦓',fixedColors:['black','white'],ans:'black and white',w:1},
+  /* --- vehicles (GE4 U2C7) --- */
+  {id:'car',   name:'cars',   singular:'car',   plural:true,e:'🚗',re:1,w:2},
+  {id:'bus',   name:'buses',  singular:'bus',   plural:true,e:'🚌',re:1,w:2},
+  {id:'van',   name:'vans',   singular:'van',   plural:true,e:'🚐',re:1,w:2},
+  {id:'truck', name:'trucks', singular:'truck', plural:true,e:'🚚',re:1,w:2},
+  {id:'plane', name:'planes', singular:'plane', plural:true,e:'✈️',re:1,w:2},
+  {id:'boat',  name:'boats',  singular:'boat',  plural:true,e:'⛵',re:1,w:2},
+  {id:'train', name:'trains', singular:'train', plural:true,e:'🚂',re:1,w:2},
+  /* --- toy animals, natural colors (GE4 U3C9/10 + GE3 U5) --- */
+  {id:'duck',    name:'ducks',    singular:'duck',    plural:true,img:'assets/duck.png',   ans:'light brown',w:2},
+  {id:'frog',    name:'frogs',    singular:'frog',    plural:true,img:'assets/frog.png',   ans:'green',w:2},
+  {id:'lion',    name:'lions',    singular:'lion',    plural:true,img:'assets/lion.png',   ans:'gold',w:2},
+  {id:'panda',   name:'pandas',   singular:'panda',   plural:true,img:'assets/panda.png',  ans:'black and white',w:2},
+  {id:'tiger',   name:'tigers',   singular:'tiger',   plural:true,img:'assets/tiger.png',  ans:'orange and black',w:2},
+  {id:'bear',    name:'bears',    singular:'bear',    plural:true,img:'assets/bear.png',   ans:'dark brown',w:2},
+  {id:'giraffe', name:'giraffes', singular:'giraffe', plural:true,img:'assets/giraffe.png',ans:'light brown',w:2},
+  {id:'elephant',name:'elephants',singular:'elephant',plural:true,img:'assets/elephant.png',ans:'light gray',w:2},
+  {id:'donkey',  name:'donkeys',  singular:'donkey',  plural:true,img:'assets/donkey.png', ans:'light gray',w:2},
+  {id:'bee',     name:'bees',    singular:'bee',     plural:true,img:'assets/bee.png',    ans:'yellow and black',w:2},
+  {id:'ladybug', name:'ladybugs', singular:'ladybug', plural:true,img:'assets/ladybug.png',ans:'red and black',w:2},
+  /* --- toy animals, recolorable emoji (GE4 U3C9/10) --- */
+  {id:'rabbit', name:'rabbits', singular:'rabbit', plural:true,e:'🐇',re:1,w:1},
+  {id:'cat',    name:'cats',    singular:'cat',    plural:true,e:'🐈',re:1,w:1},
+  {id:'dog',    name:'dogs',    singular:'dog',    plural:true,e:'🐕',re:1,w:1},
+  {id:'monkey', name:'monkeys', singular:'monkey', plural:true,e:'🐒',re:1,w:1},
+  {id:'cow',    name:'cows',    singular:'cow',    plural:true,e:'🐄',re:1,w:1},
+  {id:'pig',    name:'pigs',    singular:'pig',    plural:true,e:'🐖',re:1,w:1},
+  {id:'horse',  name:'horses',  singular:'horse', plural:true,e:'🐎',re:1,w:1},
+  {id:'snake',  name:'snakes',  singular:'snake',  plural:true,e:'🐍',re:1,w:1},
+  {id:'bird',   name:'birds',   singular:'bird',   plural:true,e:'🐦',re:1,w:1},
+  {id:'penguin',name:'penguins',singular:'penguin',plural:true,e:'🐧',re:1,w:1},
+  {id:'goat',   name:'goats',   singular:'goat',   plural:true,e:'🐐',re:1,w:1},
+  /* --- singular specials --- */
+  {id:'shop',   name:'shop',  singular:'shop',  plural:false,img:'assets/shop.png',special:'white and red',w:1}
 ];
 /* weight-aware pool (conventions §1B, over the STOCK keys) */
 class WeightedPool{
@@ -230,9 +326,9 @@ const byId=id=>STOCK.find(s=>s.id===id);
 /* ============ STATE ============ */
 const $=id=>document.getElementById(id);
 const shop=$('shop'),wordChip=$('wordChip'),speech=$('speechContent'),
-      controls=$('controls'),rc=$('rc'),flash=$('flash');
+      controls=$('controls'),rc=$('rc'),flash=$('flash'),cnt=$('cnt');
 let round=0,soundOn=true,AC=null;
-let current=null,currentColors=[];
+let current=null,currentColors=[],drillMode=false;
 const qp=new URLSearchParams(location.search);
 
 /* ============ SOUND ============ */
@@ -281,53 +377,74 @@ function rainbowSweep(){
 
 /* ============ HELPERS ============ */
 function itemHTML(s){return s.img?'<img src="'+s.img+'" alt="'+s.name+'">':'<span class="ei">'+s.e+'</span>'}
-function pickColors(n){
+/* color scheme for a plural set: mostly ONE color ("4 dark gray yo-yos"),
+   sometimes two alternating, only sometimes a colorful mix */
+function rollColors(n){
   if(current.fixedColors){
     const out=[];
     for(let i=0;i<n;i++)out.push(current.fixedColors[i%2]);
     return out;
   }
-  const keys=Object.keys(COLOR_FILTERS);
-  const out=[];
-  for(let i=0;i<n;i++){
-    let c;
-    do{c=keys[~~(Math.random()*keys.length)]}while(out.includes(c)&&Math.random()<.7);
-    out.push(c);
+  const pick=()=>COLORS[~~(Math.random()*COLORS.length)];
+  const r=Math.random();
+  if(r<.55){const c=pick();return Array(n).fill(c)}
+  if(r<.80){
+    const a=pick();let b=pick(),g=0;
+    while(b===a&&g++<10)b=pick();
+    return Array.from({length:n},(_,i)=>i%2?b:a);
   }
-  return out;
+  return Array.from({length:n},pick);
+}
+
+/* lay `count` copies of item on the shelves, one color per copy */
+function layoutItems(item,colors){
+  const count=colors.length;
+  const shelfTops=[.34,.63,.92];
+  const shelves=count<=8?2:3;
+  const perShelf=Math.ceil(count/shelves);
+  const wMax=item.e?72:96;
+  const w=Math.max(38,Math.min(wMax,Math.floor(shop.clientWidth*.82/perShelf)));
+  const h=item.e?Math.round(w*1.1):w;
+  let idx=0;
+  for(let s=0;s<shelves&&idx<count;s++){
+    const n=Math.min(perShelf,count-idx);
+    for(let i=0;i<n;i++){
+      const el=document.createElement('div');
+      el.className='item';
+      el.style.width=w+'px';
+      el.style.left=(10+(i+.5)*(80/n)-(w/shop.clientWidth*50))+'%';
+      el.style.top='calc('+(shelfTops[s]*100)+'% - '+(h*.92)+'px)';
+      if(item.re||drillMode)el.style.setProperty('--cf',filterFor(item,colors[idx]));
+      const tag=(item.re||drillMode)?'<span class="tag">'+colors[idx]+'</span>':'';
+      el.innerHTML=itemHTML(item)+tag;
+      const t=el.querySelector('.tag');if(t)t.style.display='none';
+      shop.appendChild(el);
+      setTimeout(()=>playPop(330+idx*40),idx*130);
+      idx++;
+    }
+  }
 }
 
 /* ============ FLOW ============ */
+function hideCounter(){cnt.classList.remove('show');cnt.style.display='none'}
+function showCounter(n){
+  cnt.textContent='×'+n;
+  cnt.style.display='flex';
+  cnt.classList.remove('show');void cnt.offsetWidth;cnt.classList.add('show');
+}
 function newCustomer(){
   round++;
+  drillMode=false;
   rc.textContent='Customer '+round;
   shop.querySelectorAll('.item').forEach(el=>el.remove());
+  hideCounter();
   current=byId(pool.pick());
   currentColors=[];
 
   if(current.plural){
     const count=4+~~(Math.random()*4);   // 4-7 items
-    currentColors=pickColors(count);
-    const shelfTops=[.34,.63,.92];
-    const perShelf=Math.ceil(count/2);
-    let idx=0;
-    for(let s=0;s<2&&idx<count;s++){
-      const n=Math.min(perShelf,count-idx);
-      for(let i=0;i<n;i++){
-        const el=document.createElement('div');
-        el.className='item';
-        const w=current.e?72:96;
-        el.style.width=w+'px';
-        el.style.left=(10+ (i+0.5)*(80/n) - (w/shop.clientWidth*50))+'%';
-        el.style.top='calc('+(shelfTops[s]*100)+'% - '+(current.e?86:104)+'px)';
-        el.style.setProperty('--cf',COLOR_FILTERS[currentColors[idx]]);
-        el.innerHTML=itemHTML(current)+'<span class="tag">'+currentColors[idx]+'</span>';
-        el.querySelector('.tag').style.display='none';
-        shop.appendChild(el);
-        setTimeout(()=>playPop(330+idx*40),idx*130);
-        idx++;
-      }
-    }
+    currentColors=rollColors(count);
+    layoutItems(current,currentColors);
   }else{
     const el=document.createElement('div');
     el.className='item solo';
@@ -361,6 +478,7 @@ function revealAnswer(){
   const subj=current.plural?'The '+word+' are ':'The '+word+' is ';
   let ans;
   if(current.special)ans=current.special;
+  else if(current.ans&&!drillMode)ans=current.ans;
   else{
     const distinct=[...new Set(currentColors)];
     if(distinct.length>=3)ans='colorful!';
@@ -375,10 +493,104 @@ function revealAnswer(){
 }
 function nextCustomer(){playPop(620);newCustomer()}
 
+/* ============ PICK & DRILL (object → color → number 1-20) ============ */
+const drill={item:null,color:null,count:null};
+function pkTile(html,label,onclick,sel){
+  const d=document.createElement('div');
+  d.className='pk-tile'+(sel?' sel':'');
+  d.innerHTML=html+'<span>'+label+'</span>';
+  d.onclick=onclick;
+  return d;
+}
+function openDrill(){
+  drill.item=null;drill.color=null;drill.count=null;
+  pkStep(1);
+  $('pickOv').classList.remove('hidden');
+}
+function closeDrill(){$('pickOv').classList.add('hidden')}
+function pkStep(n){
+  const head=$('pkHead'),sub=$('pkSub'),body=$('pkBody'),foot=$('pkFoot');
+  body.innerHTML='';foot.innerHTML='';
+  if(n===1){
+    head.textContent='🗂 Pick & Drill';
+    sub.textContent='Step 1 — choose the objects';
+    STOCK.filter(s=>s.plural).forEach(s=>{
+      body.appendChild(pkTile(s.img?'<img src="'+s.img+'">':'<span class="pe">'+s.e+'</span>',s.name,
+        ()=>{drill.item=s;pkStep(2)}));
+    });
+    foot.appendChild(pkBtn('Cancel',closeDrill,'ghost'));
+  }else if(n===2){
+    head.textContent='🗂 '+drill.item.name;
+    sub.textContent='Step 2 — choose the color';
+    COLORS.forEach(c=>{
+      body.appendChild(pkTile('<span class="pk-swatch" style="background:'+SWATCH[c]+'"></span>',c,
+        ()=>{drill.color=c;pkStep(3)}));
+    });
+    foot.appendChild(pkBtn('← Back',()=>pkStep(1),'ghost'));
+    foot.appendChild(pkBtn('Cancel',closeDrill,'ghost'));
+  }else if(n===3){
+    head.textContent='🗂 '+drill.color+' '+drill.item.name;
+    sub.textContent='Step 3 — how many? (1–20)';
+    for(let i=1;i<=20;i++){
+      body.appendChild(pkTile(String(i),'',()=>{drill.count=i;pkStep(4)},drill.count===i));
+    }
+    foot.appendChild(pkBtn('← Back',()=>pkStep(2),'ghost'));
+    foot.appendChild(pkBtn('Cancel',closeDrill,'ghost'));
+  }else{
+    head.textContent='🗂 '+drill.count+' '+drill.color+' '+drill.item.name;
+    sub.textContent='Put them on the shelf and drill the question!';
+    const b=pkBtn('🎁 Put them on the shelf!',()=>{closeDrill();placeDrill()},'');
+    foot.appendChild(b);
+    foot.appendChild(pkBtn('← Back',()=>pkStep(3),'ghost'));
+    foot.appendChild(pkBtn('Cancel',closeDrill,'ghost'));
+  }
+}
+function pkBtn(label,fn,cls){
+  const b=document.createElement('button');
+  b.className='pk-btn'+(cls?' '+cls:'');
+  b.textContent=label;
+  b.onclick=fn;
+  return b;
+}
+function placeDrill(){
+  playBell();
+  round++;
+  drillMode=true;
+  rc.textContent='Drill · '+round;
+  shop.querySelectorAll('.item').forEach(el=>el.remove());
+  current=drill.item;
+  currentColors=Array(drill.count).fill(drill.color);
+  layoutItems(current,currentColors);
+  showCounter(drill.count);
+  wordChip.style.display='block';
+  wordChip.innerHTML=drill.count+' '+current.name;
+  wordChip.style.animation='none';void wordChip.offsetWidth;wordChip.style.animation='';
+  speech.innerHTML='🗣️ Count them! What color are the '+current.name+'?';
+  speech.className='speech-placeholder';
+  controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+  boom(innerWidth*.5,innerHeight*.3,60);
+}
+$('tgGrid').onclick=()=>{playPop(500);openDrill()};
+
 /* ============ START ============ */
 function startGame(){
   const ov=$('startOv');if(ov)ov.remove();
   initAudio();
+  const d=qp.get('drill');
+  if(d){
+    const [i,c,n]=d.split(',');
+    drill.item=byId(i);drill.color=c;drill.count=+n;
+    placeDrill();
+    if(qp.get('phase')==='answer'){revealQuestion();setTimeout(revealAnswer,800)}
+    return;
+  }
+  if(qp.get('menu')){
+    if(qp.get('item'))drill.item=byId(qp.get('item'));
+    if(qp.get('color'))drill.color=qp.get('color');
+    if(qp.get('count'))drill.count=+qp.get('count');
+    pkStep(+qp.get('menu'));$('pickOv').classList.remove('hidden');
+    return;
+  }
   newCustomer();
   if(qp.get('phase')==='question')revealQuestion();
   else if(qp.get('phase')==='answer'){revealQuestion();setTimeout(revealAnswer,800)}

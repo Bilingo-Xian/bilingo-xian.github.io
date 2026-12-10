@@ -1,0 +1,599 @@
+<!DOCTYPE html><html><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <title>The Perfect Match - Mingle Game Cards</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        @page {
+            size: A4;
+            margin: 8mm;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            padding: 8mm;
+        }
+
+        .page {
+            width: 194mm;
+            height: 281mm;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 0px;
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            page-break-after: avoid;
+        }
+
+        .card {
+            border: 1.5px dashed #aaa;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .card-target {
+            font-size: 12px;
+            color: #444;
+            text-align: center;
+            margin-bottom: 3px;
+            font-style: italic;
+        }
+
+        .card-example {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .card-example span {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .activity-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            flex: 1;
+        }
+
+        .activity-emoji {
+            font-size: 20px;
+            margin-right: 8px;
+            width: 26px;
+            text-align: center;
+        }
+
+        .activity-text {
+            font-size: 15px;
+            font-weight: bold;
+            color: #222;
+            white-space: nowrap;
+        }
+
+        .activity-blank {
+            flex: 1;
+            margin-left: 8px;
+            border-bottom: 1.5px solid #333;
+            font-size: 11px;
+            color: #999;
+            padding-bottom: 2px;
+            text-align: left;
+            padding-left: 4px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+            .page {
+                width: 100%;
+                height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page">
+        <!-- Card 1 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to go to the park with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to hang out with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to go shopping with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to watch a movie with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to exercise with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to eat hamburgers with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to share a sundae with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to play soccer with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: duplicate set for larger classes -->
+    <div class="page">
+        <!-- Card 9 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to go to the park with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 10 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to watch a movie with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 11 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to share a sundae with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 12 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to hang out with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 13 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to exercise with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 14 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to play soccer with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">⚽</div>
+                <div class="activity-text">play soccer</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🌳</div>
+                <div class="activity-text">go to the park</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">😎</div>
+                <div class="activity-text">hang out</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 15 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to go shopping with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🎬</div>
+                <div class="activity-text">watch a movie</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🏃</div>
+                <div class="activity-text">exercise</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+
+        <!-- Card 16 -->
+        <div class="card">
+            <div class="card-title">🤝 The Perfect Match</div>
+            <div class="card-target">Do you want to ___ with me?</div>
+            <div class="card-example"><span>e.g. "Do you want to eat hamburgers with me?"</span></div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍔</div>
+                <div class="activity-text">eat hamburgers</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🍨</div>
+                <div class="activity-text">share a sundae</div>
+                <div class="activity-blank">with</div>
+            </div>
+            <div class="activity-row">
+                <div class="activity-emoji">🛍️</div>
+                <div class="activity-text">go shopping</div>
+                <div class="activity-blank">with</div>
+            </div>
+        </div>
+    </div>
+
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

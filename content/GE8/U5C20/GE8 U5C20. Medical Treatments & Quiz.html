@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Treatments &amp; Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Screen Shake for Wrong Answer */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-10px, -10px) rotate(-1deg); }
+            20%, 40%, 60%, 80% { transform: translate(10px, 10px) rotate(1deg); }
+        }
+        .screen-shake {
+            animation: screenShake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            background: #fecaca !important; /* Flash red */
+        }
+
+        .slide {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease-out;
+            width: 100%;
+            max-width: 72rem;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .option-btn {
+            background: white;
+            border: 4px solid #e2e8f0;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+            box-shadow: 0 10px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .option-btn.correct {
+            background-color: #22c55e;
+            border-color: #16a34a;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .option-btn.wrong {
+            background-color: #ef4444;
+            border-color: #dc2626;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* Image styling - No cropping, original aspect ratio */
+        .treatment-img {
+            max-width: 100%;
+            max-height: 500px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 1.5rem;
+            border: 8px solid white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+
+        /* Fallback box if image is missing */
+        .img-fallback {
+            width: 100%;
+            height: 300px;
+            border-radius: 1.5rem;
+            border: 8px solid white;
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #94a3b8;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        /* Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 3rem;
+            opacity: 1;
+        }
+
+        #next-btn {
+            display: none;
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col justify-center items-center" id="main-body">
+
+    <button id="next-btn" onclick="nextSlide()" class="px-10 py-5 bg-blue-600 text-white text-3xl font-black rounded-full hover:bg-blue-700 shadow-2xl border-b-8 border-blue-800">
+        Next ➡️
+    </button>
+
+    <main class="flex-grow flex flex-col justify-center items-center relative w-full" id="slide-container">
+        <!-- Slides will be injected here by JS -->
+    </main>
+
+    <script>
+        /* === SOUND KIT (added Oct 2026) === */
+        let _AC=null;
+        function _ac(){if(!_AC)_AC=new(window.AudioContext||window.webkitAudioContext)();if(_AC.state==='suspended')_AC.resume();return _AC}
+        function _t(f,type,dur,vol,del){const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,c.currentTime+del);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+del+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+del);o.stop(c.currentTime+del+dur)}
+        function tone(f,type,dur,vol=.2,del=0){try{_t(f,type,dur,vol,del)}catch(e){}}
+        function sndOK(){tone(523,'sine',.18,.22);tone(659,'sine',.18,.22,.09);tone(784,'sine',.25,.28,.18);tone(1047,'sine',.35,.18,.3)}
+        function sndNo(){tone(160,'square',.35,.18);tone(120,'sawtooth',.25,.12,.12)}
+        function sndPop(){try{const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(600,c.currentTime);o.frequency.exponentialRampToValueAtTime(1300,c.currentTime+.07);g.gain.setValueAtTime(.13,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12)}catch(e){}}
+        function sndNext(){try{const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(350,c.currentTime);o.frequency.exponentialRampToValueAtTime(900,c.currentTime+.12);g.gain.setValueAtTime(.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
+        // --- DATA ---
+        const treatments = [
+            { img: "tablet (or pills).jpeg", answer: "Tablet (or pills)", distractors: ["Candy", "Eye drops", "Hamburger"] },
+            { img: "eye drops.jpg", answer: "Eye drops", distractors: ["Lemon drops", "Rain drops", "Nose drops"] },
+            { img: "ice pack.jpg", answer: "Ice pack", distractors: ["Hot pack", "Backpack", "Ice cream"] },
+            { img: "bed rest.jpg", answer: "Bed rest", distractors: ["Chair rest", "Running", "Table rest"] },
+            { img: "crutches.jpg", answer: "Crutches", distractors: ["Bicycles", "Shoes", "Cars"] },
+            { img: "cast.jpg", answer: "Cast", distractors: ["Hat", "Glove", "Sock"] },
+            { img: "surgery.jpg", answer: "Surgery", distractors: ["Sleeping", "Reading", "Eating"] },
+            { img: "injection.jpg", answer: "Injection", distractors: ["Spoon", "Fork", "Knife"] },
+            { img: "IV.jpeg", answer: "IV (Intravenous therapy)", distractors: ["TV", "YYDS", "LOL"] },
+            { img: "ointment.jpeg", answer: "Ointment", distractors: ["Jam", "Sauce", "Honey"] },
+            { img: "hot water bottle or bag.jpeg", answer: "Hot water bottle (or hot water bag)", distractors: ["Cold water bottle", "Ice bag", "Tea cup"] }
+        ];
+
+        const quizQuestions = [
+            { q: "If you break your leg, you need to use...", answer: "A cast and crutches", distractors: ["Eye drops", "A hot water bottle", "Ointment"] },
+            { q: "If your eyes are very red and dry, you need...", answer: "Eye drops", distractors: ["Surgery", "An ice pack", "Crutches"] },
+            { q: "If you have a bad headache, the doctor gives you...", answer: "A tablet (or pill)", distractors: ["A cast", "An IV", "Bed rest"] },
+            { q: "If you hit your head, you should use...", answer: "An ice pack", distractors: ["An injection", "Ointment", "An IV"] },
+            { q: "If you are very sick in the hospital, you need...", answer: "An IV", distractors: ["A TV", "An ice pack", "A hot water bottle"] },
+            { q: "If you have a very bad stomachache and the doctors need to fix something inside your body, you need...", answer: "Surgery", distractors: ["Eye drops", "Crutches", "Ointment"] }
+        ];
+
+        let slides = [];
+        let currentSlideIndex = 0;
+        const container = document.getElementById('slide-container');
+        const mainBody = document.getElementById('main-body');
+        const nextBtn = document.getElementById('next-btn');
+
+        // --- INITIALIZATION ---
+        function initPresentation() {
+            // 1. Intro Slide
+            slides.push(`
+                <div class="slide active flex-col items-center text-center">
+                    <div class="text-9xl mb-8">🏥</div>
+                    <h1 class="text-6xl sm:text-8xl font-black text-blue-800 mb-8 drop-shadow-md">Medical Treatments</h1>
+                    <p class="text-3xl text-blue-600 font-bold mb-12">Let's learn how to get better!</p>
+                    <button onclick="nextSlide()" class="px-12 py-6 bg-green-500 text-white text-4xl font-black rounded-full hover:bg-green-600 hover:scale-105 transition shadow-2xl border-b-8 border-green-700">
+                        Start! 🚀
+                    </button>
+                </div>
+            `);
+
+            // 2. Treatment Slides (Alternating layout)
+            treatments.forEach((item, index) => {
+                const options = [item.answer, ...item.distractors].sort(() => Math.random() - 0.5);
+                const layoutClass = index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse';
+                
+                let optionsHtml = options.map(opt => `
+                    <button class="option-btn" onclick="checkAnswer(this, '${opt === item.answer}')">${opt}</button>
+                `).join('');
+
+                slides.push(`
+                    <div class="slide flex-col ${layoutClass} items-center gap-12 w-full">
+                        <div class="w-full md:w-1/2 flex justify-center items-center">
+                            <img src="${item.img}" alt="${item.answer}" class="treatment-img" onerror="this.outerHTML='<div class=\\'img-fallback\\'>Image missing:<br>${item.img}</div>'">
+                        </div>
+                        <div class="w-full md:w-1/2 flex flex-col gap-6">
+                            <h2 class="text-4xl font-black text-blue-800 mb-4 text-center md:text-left">What is this?</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `);
+            });
+
+            // 3. Quiz Transition Slide
+            slides.push(`
+                <div class="slide flex-col items-center text-center">
+                    <div class="text-9xl mb-8">🤔</div>
+                    <h1 class="text-6xl sm:text-8xl font-black text-purple-800 mb-8 drop-shadow-md">Quiz Time!</h1>
+                    <p class="text-3xl text-purple-600 font-bold mb-12">Are you ready to be a doctor?</p>
+                    <button onclick="nextSlide()" class="px-12 py-6 bg-purple-500 text-white text-4xl font-black rounded-full hover:bg-purple-600 hover:scale-105 transition shadow-2xl border-b-8 border-purple-700">
+                        Let's Go! 📝
+                    </button>
+                </div>
+            `);
+
+            // 4. Quiz Slides
+            quizQuestions.forEach((q, index) => {
+                const options = [q.answer, ...q.distractors].sort(() => Math.random() - 0.5);
+                let optionsHtml = options.map(opt => `
+                    <button class="option-btn" onclick="checkAnswer(this, '${opt === q.answer}')">${opt}</button>
+                `).join('');
+
+                slides.push(`
+                    <div class="slide flex-col items-center text-center w-full max-w-5xl bg-white p-10 rounded-3xl shadow-2xl border-8 border-blue-200">
+                        <span class="text-2xl font-bold text-gray-400 uppercase tracking-widest mb-4">Question ${index + 1} of ${quizQuestions.length}</span>
+                        <h2 class="text-4xl sm:text-5xl font-black text-gray-800 mb-12 leading-tight">${q.q}</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `);
+            });
+
+            // 5. Final Slide
+            slides.push(`
+                <div class="slide flex-col items-center text-center">
+                    <div class="text-9xl mb-8">👨‍⚕️👩‍⚕️</div>
+                    <h1 class="text-6xl sm:text-8xl font-black text-green-600 mb-8 drop-shadow-md">Congratulations!</h1>
+                    <p class="text-4xl text-gray-700 font-bold mb-12">You are ready to be doctors!</p>
+                    <button onclick="location.reload()" class="px-10 py-5 bg-gray-300 text-gray-800 text-2xl font-black rounded-full hover:bg-gray-400 transition shadow-lg">
+                        Play Again 🔄
+                    </button>
+                </div>
+            `);
+
+            renderSlide();
+        }
+
+        function renderSlide() {
+            container.innerHTML = slides[currentSlideIndex];
+            // Small delay to trigger CSS transition
+            setTimeout(() => {
+                const slideEl = container.querySelector('.slide');
+                if(slideEl) slideEl.classList.add('active');
+            }, 50);
+            
+            nextBtn.style.display = 'none'; // Hide next button initially
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                
+                // Change background for quiz section
+                if(currentSlideIndex > treatments.length + 1 && currentSlideIndex < slides.length - 1) {
+                    mainBody.style.background = 'linear-gradient(135deg, #f3e8ff 0%, #d8b4fe 100%)'; // Purple
+                } else if (currentSlideIndex === slides.length - 1) {
+                    mainBody.style.background = 'linear-gradient(135deg, #dcfce7 0%, #86efac 100%)'; // Green
+                    triggerFeedback('fireworks', 40); // Big finale
+                } else {
+                    mainBody.style.background = 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)'; // Blue
+                }
+
+                renderSlide();
+            }
+        }
+
+        // --- INTERACTION LOGIC ---
+        function checkAnswer(btn, isCorrect) {
+            // Disable all buttons in this slide
+            const allBtns = btn.parentElement.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect === 'true') {
+                sndOK();
+                btn.classList.add('correct');
+                
+                // Randomly choose feedback type
+                const feedbackTypes = ['confetti', 'fireworks', 'stars'];
+                const chosenFeedback = feedbackTypes[Math.floor(Math.random() * feedbackTypes.length)];
+                triggerFeedback(chosenFeedback);
+
+                // Show Next Button
+                nextBtn.style.display = 'block';
+            } else {
+                sndNo();
+                btn.classList.add('wrong');
+                mainBody.classList.add('screen-shake');
+                
+                setTimeout(() => {
+                    mainBody.classList.remove('screen-shake');
+                    // Re-enable buttons so they can try again
+                    allBtns.forEach(b => {
+                        b.disabled = false;
+                        b.classList.remove('wrong');
+                    });
+                }, 500);
+            }
+        }
+
+        // --- FEEDBACK ANIMATIONS ---
+        function triggerFeedback(type, amount = 20) {
+            const emojis = {
+                'confetti': ['🎉', '🎊', '🎈'],
+                'fireworks': ['🎆', '🎇', '💥'],
+                'stars': ['⭐', '🌟', '✨']
+            }[type];
+
+            for (let i = 0; i < amount; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                // Start from bottom center
+                p.style.left = '50%';
+                p.style.top = '100%';
+                document.body.appendChild(p);
+
+                // Explosion physics
+                const angle = (Math.random() * 120 + 210) * (Math.PI / 180); // Upwards arc
+                const velocity = Math.random() * 30 + 20;
+                const duration = Math.random() * 1000 + 1000;
+                
+                const dx = Math.cos(angle) * velocity * 20;
+                const dy = Math.sin(angle) * velocity * 20;
+                const rot = Math.random() * 720 - 360;
+
+                requestAnimationFrame(() => {
+                    p.style.transition = `transform ${duration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity ${duration}ms ease-in`;
+                    p.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) rotate(${rot}deg)`;
+                    p.style.opacity = '0';
+                });
+
+                setTimeout(() => p.remove(), duration);
+            }
+        }
+
+        // Start
+        initPresentation();
+    </script>
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

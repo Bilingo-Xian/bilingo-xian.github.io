@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE8 · U5C18 · Why Did You Come? — Come to … to …</title>
+<style>
+  :root{--ink:#2b2b3a;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  html,body{height:100%;overflow:hidden;}
+  body{font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;background:linear-gradient(160deg,#e3f4ff 0%,#fff6d9 55%,#ffe9f0 100%);color:var(--ink);}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:10px 14px;gap:8px;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex:none;}
+  #logo{font-weight:900;font-size:clamp(15px,2.4vh,22px);}
+  #logo small{display:block;font-size:.52em;font-weight:700;color:#8a8aa0;}
+  .tbtn{cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;font-weight:900;font-size:clamp(12px,1.9vh,16px);box-shadow:0 3px 0 rgba(43,43,58,.25);font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(43,43,58,.25);}
+  #soundbtn{margin-left:auto;}
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+  #piccard{background:#fff;border:5px solid var(--ink);border-radius:24px;overflow:hidden;
+           box-shadow:0 10px 0 rgba(43,43,58,.25);max-width:min(92vw,1100px);max-height:100%;
+           display:flex;animation:pop .45s cubic-bezier(.3,1.5,.4,1);}
+  #piccard img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;}
+  @keyframes pop{0%{transform:scale(.6) rotate(-2deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+
+  /* ---------- question / hint / answer bars ---------- */
+  #qbar,#ansbar{width:100%;max-width:1000px;background:#fff;border:4px solid var(--ink);border-radius:18px;
+        padding:8px 16px;text-align:center;font-weight:900;box-shadow:0 6px 0 rgba(43,43,58,.22);
+        display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+        font-size:clamp(16px,3.2vh,28px);min-height:clamp(44px,7vh,62px);}
+  #qbar.show,#ansbar.show{display:flex;}
+  #qbar .qmark{color:#e0457b;}
+  #hintrow{display:none;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:1000px;}
+  #hintrow.show{display:flex;}
+  .hchip{background:#fff8e0;border:3px solid var(--ink);border-radius:999px;padding:4px 16px;
+         font-weight:900;font-size:clamp(13px,2.2vh,19px);box-shadow:0 3px 0 rgba(43,43,58,.2);
+         opacity:0;transform:translateY(10px) scale(.8);animation:chipin .35s forwards;}
+  @keyframes chipin{to{opacity:1;transform:translateY(0) scale(1);}}
+  .asent{display:block;}
+  .asent.main{color:#1d7a44;}
+  .asent.alt{color:#666;font-size:.72em;font-weight:800;}
+
+  /* ---------- main button ---------- */
+  #controls{flex:none;display:flex;justify-content:center;padding-bottom:4px;}
+  #mainbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(16px,2.8vh,24px);
+           color:#fff;background:linear-gradient(180deg,#f78fb0,#e0457b);border:4px solid var(--ink);
+           border-radius:18px;padding:8px 34px;box-shadow:0 6px 0 rgba(43,43,58,.3);}
+  #mainbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,43,58,.3);}
+  #mainbtn.hint{background:linear-gradient(180deg,#ffd36e,#f5a623);}
+  #mainbtn.ok{background:linear-gradient(180deg,#63d68b,#2e9e5b);}
+
+  /* ---------- grid picker ---------- */
+  #grid{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;background:rgba(30,30,45,.55);padding:16px;}
+  #gridpanel{background:linear-gradient(160deg,#eaf4ff,#fff6e4);border:4px solid var(--ink);border-radius:24px;flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;box-shadow:0 10px 0 rgba(0,0,0,.3);}
+  #gridhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:10px;}
+  #gridhead h2{font-size:clamp(18px,3vh,30px);font-weight:900;}
+  #closegrid{margin-left:auto;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;background:linear-gradient(180deg,#f06a5a,#d84a38);border:3px solid var(--ink);border-radius:12px;padding:6px 16px;font-size:clamp(13px,2vh,18px);box-shadow:0 4px 0 rgba(43,43,58,.35);}
+  #gridwrap{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;overflow-y:auto;}
+  .gcell{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;padding:0;display:flex;flex-direction:column;font-family:inherit;min-height:0;}
+  .gcell img{flex:1;min-height:0;width:100%;object-fit:cover;display:block;pointer-events:none;}
+  .gcell .gn{flex:none;background:#fff;border-top:2.5px solid var(--ink);font-weight:900;font-size:clamp(10px,1.6vh,14px);padding:3px 4px;text-align:center;pointer-events:none;}
+  .gcell:active{transform:scale(.96);}
+  .gcell .done{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#2e9e5b;border:2.5px solid #fff;color:#fff;font-weight:900;display:none;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 3px rgba(0,0,0,.3);z-index:2;}
+  .gcell.seen .done{display:flex;}
+
+  /* ---------- confetti & toast ---------- */
+  .cf{position:fixed;width:10px;height:14px;top:-20px;z-index:800;pointer-events:none;border-radius:2px;}
+  #toast{position:fixed;left:50%;bottom:12%;transform:translateX(-50%) translateY(20px);z-index:950;background:#2b2b3a;color:#fff;border-radius:14px;padding:8px 20px;font-weight:800;font-size:clamp(13px,2vh,17px);opacity:0;transition:all .4s;pointer-events:none;white-space:nowrap;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ---------- title overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#e3f4ff 0%,#fff6d9 55%,#ffe9f0 100%);padding:18px;overflow-y:auto;}
+  #titlecard{background:#fff;border:5px solid var(--ink);border-radius:30px;max-width:760px;width:100%;padding:clamp(18px,3.5vh,36px) clamp(20px,4vw,44px);box-shadow:0 12px 0 rgba(43,43,58,.28);text-align:center;}
+  #titlecard h1{font-size:clamp(24px,4.4vh,40px);font-weight:900;margin-bottom:2px;}
+  #titlecard h1 .q{color:#e0457b;}
+  #titlecard .sub{font-weight:800;color:#8a8aa0;font-size:clamp(12px,2vh,16px);margin-bottom:clamp(10px,2vh,20px);}
+  #titlecard .steps{text-align:left;margin:0 auto clamp(12px,2.4vh,22px);max-width:580px;font-size:clamp(13px,2.2vh,17.5px);font-weight:700;line-height:1.5;list-style:none;}
+  #titlecard .steps li{margin:6px 0;}
+  #structs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:clamp(12px,2.4vh,22px);}
+  .chip{background:#fff8e8;border:3px solid var(--ink);border-radius:999px;padding:5px 16px;font-weight:900;font-size:clamp(12px,2vh,16.5px);}
+  .chip b{color:#e0457b;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(18px,3.2vh,28px);color:#fff;background:linear-gradient(180deg,#63d68b,#2e9e5b);border:4px solid var(--ink);border-radius:18px;padding:10px 48px;box-shadow:0 6px 0 rgba(43,43,58,.3);}
+  #startbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,43,58,.3);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="logo">🚌 Why Did You Come?<small>GE8 · U5C18 · We came to … to …</small></div>
+    <button id="gridbtn" class="tbtn" title="Pick a picture">🗂️ Grid</button>
+    <span class="tbtn" id="counter" style="cursor:default;">Seen: <b id="qnum">0</b>/12</span>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage"><div id="piccard"><img id="pic" src="" alt=""></div></div>
+
+  <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <div id="qbar"></div>
+    <div id="hintrow"></div>
+    <div id="ansbar"></div>
+  </div>
+
+  <div id="controls">
+    <button id="mainbtn">❓ Reveal the question</button>
+  </div>
+</div>
+
+<div id="grid">
+  <div id="gridpanel">
+    <div id="gridhead"><h2>🗂️ All places</h2><span style="font-weight:800;color:#777;">— tap any picture (✓ = already done)</span><button id="closegrid">Close ✕</button></div>
+    <div id="gridwrap"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="overlay">
+  <div id="titlecard">
+    <h1>🚌 Why Did You <span class="q">Come</span>?</h1>
+    <div class="sub">GE8 · Unit 5 Class 18 · We came to … to …</div>
+    <ul class="steps">
+      <li>👀 Look at the picture. Where are they?</li>
+      <li>🗣️ Ask the question: <b>“Why did you come to the …?”</b></li>
+      <li>💡 Need help? <b>Show hint</b> gives you verb ideas.</li>
+      <li>✅ Then reveal the full answer and read it together!</li>
+    </ul>
+    <div id="structs">
+      <span class="chip">Why did you come to the <b>park</b>?</span>
+      <span class="chip">We came to the park <b>to play soccer</b>.</span>
+    </div>
+    <button id="startbtn">▶ Start!</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ================================================================
+   ✏️ PICTURES & ANSWERS — edit here!
+   place: the location name (used in the question and answer)
+   img:   the picture (auto-embedded, do not edit)
+   opts:  possible verb phrases — first one is the "main" answer,
+          the rest are shown as alternates.
+================================================================ */
+const PLACES=[
+  {place:"park",           img:"park.jpeg",       opts:["have a picnic","play with my family","fly a kite"]},
+  {place:"playground",     img:"playground.jpeg", opts:["play with my friends","run and play","go on the slide"]},
+  {place:"sea",            img:"sea.jpeg",        opts:["see the dolphins","watch the sunset","swim in the sea"]},
+  {place:"library",        img:"library.jpg",    opts:["read a book","borrow a book","do my homework"]},
+  {place:"ice cream shop", img:"ice cream shop.jpeg",   opts:["buy an ice cream","eat ice cream","choose a flavor"]},
+  {place:"dining room",    img:"dining room.jpg",     opts:["have dinner with my family","eat with my family","help make dinner"]},
+  {place:"bathroom",       img:"bathroom.jpg",  opts:["brush my teeth","wash my hands"]},
+  {place:"art class",      img:"art class.jpeg",   opts:["paint a picture","draw pictures","learn to paint"]},
+  {place:"pond",           img:"pond.jpg",        opts:["feed the ducks","watch the ducks","play by the pond"]},
+  {place:"swimming pool",  img:"pool.jpg",       opts:["swim","play with a beach ball","have fun in the water"]},
+  {place:"cinema",         img:"cinema.jpg",     opts:["watch a movie","eat popcorn","see a pirate film"]},
+  {place:"zoo",            img:"zoo.jpg",         opts:["see the animals","feed the giraffe","watch the monkeys"]},
+];
+
+/* ================================================================
+   SOUND FX (synthesized in-file)
+================================================================ */
+let AC=null, soundOn=true;
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol,slide){
+  if(!soundOn)return; const a=ac(),o=a.createOscillator(),g=a.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(f,a.currentTime+t0);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+t0+dur);
+  g.gain.setValueAtTime(0.0001,a.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.18,a.currentTime+t0+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+dur);
+  o.connect(g).connect(a.destination); o.start(a.currentTime+t0); o.stop(a.currentTime+t0+dur+0.05);
+}
+const sTap =()=>{tone(620,0,.07,"triangle",.14);};
+const sPop =()=>{tone(340,0,.09,"sine",.16,720);};
+const sGood=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.16,"triangle",.16));};
+const sWin =()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.2,"triangle",.17));};
+$("soundbtn").addEventListener("click",()=>{soundOn=!soundOn;$("soundbtn").textContent=soundOn?"🔊":"🔇";if(soundOn)sTap();});
+
+function burst(n){
+  const cols=["#f6c445","#ef6a92","#63c8b0","#7aa5f8","#f98f6a","#b18cf2"];
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div"); d.className="cf";
+    d.style.left=(38+Math.random()*24)+"vw";
+    d.style.background=cols[i%cols.length];
+    d.style.transform="rotate("+Math.random()*360+"deg)";
+    document.body.appendChild(d);
+    const dx=(Math.random()-0.5)*window.innerWidth*0.7;
+    d.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+               {transform:"translate("+dx+"px,"+window.innerHeight*0.85+"px) rotate("+(Math.random()*720-360)+"deg)",opacity:1}],
+              {duration:1400+Math.random()*1200,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>d.remove();
+  }
+}
+
+/* ================================================================ */
+const shuffled=a=>a.slice().sort(()=>Math.random()-0.5);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),2200);}
+
+let order=[], pos=0, current=null, state=0;
+const seen=new Set();
+
+function newCycle(){ order=shuffled(PLACES.map((p,i)=>i)); pos=0; }
+
+function loadPic(i){
+  current=PLACES[i]; state=0;
+  const card=$("piccard");
+  card.style.animation="none"; void card.offsetWidth; card.style.animation="";
+  $("pic").src=current.img;
+  $("qbar").classList.remove("show"); $("qbar").innerHTML="";
+  $("hintrow").classList.remove("show"); $("hintrow").innerHTML="";
+  $("ansbar").classList.remove("show"); $("ansbar").innerHTML="";
+  const mb=$("mainbtn"); mb.className=""; mb.textContent="❓ Reveal the question";
+  sPop();
+}
+
+function nextPic(){
+  while(pos<order.length&&seen.has(order[pos]))pos++;
+  if(pos>=order.length){
+    seen.clear(); $("qnum").textContent="0";
+    newCycle();
+    toast("🎉 All 12 places done! New round — new order!");
+    burst(140); sWin();
+  }
+  $("counter").innerHTML='Seen: <b id="qnum">'+seen.size+'</b>/'+PLACES.length;
+  loadPic(order[pos]);
+}
+
+function setBtn(label,cls){ const b=$("mainbtn"); b.className=cls||""; b.textContent=label; }
+
+$("mainbtn").addEventListener("click",()=>{
+  if(!current)return;
+  if(state===0){
+    state=1;
+    $("qbar").innerHTML='<span><span class="qmark">Why did you</span> come to the <span class="qmark">'+current.place+'</span>?</span>';
+    $("qbar").classList.add("show");
+    setBtn("💡 Show hint","hint"); sGood();
+  }else if(state===1){
+    state=2;
+    const hr=$("hintrow"); hr.innerHTML="";
+    current.opts.forEach((o,ix)=>{
+      const c=document.createElement("span"); c.className="hchip";
+      c.style.animationDelay=(ix*0.12)+"s";
+      c.textContent="to "+o;
+      hr.appendChild(c);
+    });
+    hr.classList.add("show");
+    setBtn("✅ Reveal the answer","ok"); sPop();
+  }else if(state===2){
+    state=3;
+    const ab=$("ansbar"); ab.innerHTML="";
+    current.opts.forEach((o,ix)=>{
+      const s=document.createElement("span");
+      s.className="asent "+(ix===0?"main":"alt");
+      s.textContent="We came to the "+current.place+" to "+o+".";
+      ab.appendChild(s);
+    });
+    ab.classList.add("show");
+    seen.add(current.place);
+    $("qnum").textContent=seen.size;
+    refreshGrid();
+    setBtn("Next picture ➜",""); sWin(); burst(60);
+  }else if(state===3){
+    pos++;
+    nextPic();
+  }
+});
+
+/* ---------- grid picker ---------- */
+function refreshGrid(){
+  const w=$("gridwrap"); w.innerHTML="";
+  PLACES.forEach((p)=>{
+    const d=document.createElement("button"); d.className="gcell"+(seen.has(p.place)?" seen":"");
+    d.innerHTML='<img src="'+p.img+'" alt=""><span class="gn">'+p.place+'</span><span class="done">✓</span>';
+    d.addEventListener("click",()=>{
+      $("grid").style.display="none";
+      const ix=PLACES.indexOf(p);
+      pos=order.indexOf(ix);
+      if(pos<0){ order.push(ix); pos=order.length-1; }
+      loadPic(ix);
+      sTap();
+    });
+    w.appendChild(d);
+  });
+}
+$("gridbtn").addEventListener("click",()=>{ refreshGrid(); $("grid").style.display="flex"; sTap(); });
+$("closegrid").addEventListener("click",()=>{ $("grid").style.display="none"; sTap(); });
+
+$("startbtn").addEventListener("click",()=>{
+  $("overlay").style.display="none";
+  sGood();
+  newCycle();
+  nextPic();
+});
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>
