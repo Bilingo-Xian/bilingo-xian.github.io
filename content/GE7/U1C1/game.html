@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE7 · U1C1 · My Week — never / usually / every day</title>
+<style>
+  :root{
+    --ink:#2b2b3a; --paper:#fff8ec; --gold:#ffd23f; --good:#2e9e5b;
+    --never:#8b5cf6; --usually:#3f8fe8; --everyday:#ff7a1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:radial-gradient(120% 120% at 50% 0%,#fff3da 0%,#ffe7bd 55%,#f7d9a8 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:10px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 14px;
+    box-shadow:0 4px 0 rgba(43,43,58,.25);}
+  #topbar .title{font-size:clamp(15px,2.2vh,22px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#999;letter-spacing:1px;}
+  #qcount{margin-left:auto;font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#eafaf0;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(13px,1.8vh,17px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(43,43,58,.25);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- picture ---------- */
+  #picwrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.5vh;position:relative;}
+  #frame{flex:1;min-height:0;width:100%;max-width:min(94vw,1400px);margin:0 auto;
+    background:#fff;border:5px solid var(--ink);border-radius:20px;padding:10px;
+    box-shadow:0 8px 0 rgba(43,43,58,.25);
+    display:flex;align-items:center;justify-content:center;}
+  #pic{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;
+    object-fit:contain;animation:picin .5s cubic-bezier(.2,1.2,.4,1);}
+  @keyframes picin{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
+  #loading{font-size:clamp(14px,2vh,18px);font-weight:800;color:#999;}
+
+  /* ---------- adverb chip (under the picture) ---------- */
+  #advwrap{display:flex;align-items:center;gap:14px;flex:none;min-height:5vh;}
+  #advlbl{font-size:clamp(13px,1.9vh,17px);font-weight:800;color:#8a7a66;}
+  #adv{font-size:clamp(22px,3.6vh,36px);font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:999px;padding:4px 30px;box-shadow:0 5px 0 rgba(43,43,58,.3);
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1);letter-spacing:1px;}
+  #adv.never{background:linear-gradient(180deg,#a78bfa,var(--never));}
+  #adv.usually{background:linear-gradient(180deg,#6fb7ff,var(--usually));}
+  #adv.everyday{background:linear-gradient(180deg,#ff9d4d,var(--everyday));}
+  @keyframes pop{from{transform:scale(.5);opacity:0;}}
+
+  /* ---------- hint chip (reserved row — no overlap) ---------- */
+  #hintchip{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;
+    min-height:4.5vh;visibility:hidden;
+    background:#fff;border:3px dashed #d99a2b;border-radius:999px;padding:4px 18px;
+    font-size:clamp(15px,2.4vh,24px);font-weight:900;color:#a3701a;
+    animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
+  #hintchip.on{visibility:visible;}
+  #hintchip b{color:#7a4d00;}
+
+  /* ---------- question + answer banners (reserved rows) ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.8vh,29px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
+  #qbanner.on{visibility:visible;}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;font-size:clamp(19px,3.2vh,34px);font-weight:900;background:#eafaf0;
+    border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
+  #abanner.on{visibility:visible;}
+  .hl-never{color:var(--never);} .hl-usually{color:var(--usually);} .hl-everyday{color:var(--everyday);}
+  #abanner .hl-phrase{color:var(--good);}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.2vh,22px);
+    box-shadow:0 6px 0 rgba(43,43,58,.35);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.62em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  .gbtn.used{opacity:.55;}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #hbtn{background:linear-gradient(180deg,#ffce54,#f0a92e);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid mode ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    background:radial-gradient(120% 120% at 50% 0%,#fff3da 0%,#ffe7bd 55%,#f7d9a8 100%);
+    padding:12px 16px;gap:1.6vh;}
+  #gridscreen.open{display:flex;}
+  #gridhead{display:flex;align-items:center;gap:16px;flex:none;}
+  #gridhead h2{font-size:clamp(20px,3.4vh,34px);font-weight:900;}
+  #gridhead .hintline{font-size:clamp(12px,1.8vh,16px);font-weight:800;color:#8a7a66;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-height:0;width:100%;
+    max-width:1400px;align-content:center;}
+  .cell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff;
+    padding:5px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 rgba(43,43,58,.25);
+    transition:transform .15s;}
+  .cell:hover{transform:scale(1.03);}
+  .cell img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:8px;display:block;}
+  .cell .cap{font-size:clamp(10px,1.5vh,14px);font-weight:900;text-align:center;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .cell.sel{outline:6px solid var(--gold);transform:scale(1.05);}
+  #grid.shake .cell{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}50%{transform:translateX(7px);}75%{transform:translateX(-4px);}}
+  #advrow{display:flex;gap:18px;justify-content:center;flex:none;flex-wrap:nowrap;}
+  .advbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:999px;padding:8px 34px;font-size:clamp(17px,2.8vh,28px);letter-spacing:1px;
+    box-shadow:0 6px 0 rgba(43,43,58,.35);}
+  .advbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+  .advbtn.never{background:linear-gradient(180deg,#a78bfa,var(--never));}
+  .advbtn.usually{background:linear-gradient(180deg,#6fb7ff,var(--usually));}
+  .advbtn.everyday{background:linear-gradient(180deg,#ff9d4d,var(--everyday));}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 120% at 50% 0%,#fff3da 0%,#ffe7bd 55%,#f7d9a8 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:820px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(43,43,58,.25);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#c2447a;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#a99;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed #d99a2b;border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(43,43,58,.35);
+    animation:bob2 1.4s ease-in-out infinite;}
+  @keyframes bob2{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,43,58,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🖼️ What do you usually do?<span class="sub">GE7 · U1C1 · MY WEEK · NEVER / USUALLY / EVERY DAY</span></div>
+    <div id="qcount">🗣️ Sentences: <span id="qnum">0</span></div>
+    <button id="gridbtn" class="tbtn" title="Pick a picture yourself">🎛️ Grid</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="picwrap">
+    <div id="frame"><img id="pic" alt=""><div id="loading">🖼️ Loading picture…</div></div>
+    <div id="advwrap"><span id="advlbl">Your word:</span> <span id="adv" class="usually">usually</span></div>
+    <div id="hintchip">🔑 <b id="hinttxt"></b></div>
+    <div id="qbanner"></div>
+    <div id="abanner"></div>
+  </div>
+
+  <div id="btnrow">
+    <button id="qbtn" class="gbtn">❓ Question<small>read it together</small></button>
+    <button id="hbtn" class="gbtn">💡 Hint<small>words you need</small></button>
+    <button id="abtn" class="gbtn">✅ Answer<small>say it together</small></button>
+    <button id="nbtn" class="gbtn">▶ Next<small>new picture!</small></button>
+  </div>
+</div>
+
+<!-- GRID MODE -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead">
+    <h2>🎛️ Choose yourself!</h2>
+    <span class="hintline">1️⃣ Tap a picture 👆 &nbsp; 2️⃣ Tap a word 🎯</span>
+  </div>
+  <div id="grid"></div>
+  <div id="advrow">
+    <button class="advbtn never" data-adv="never">never</button>
+    <button class="advbtn usually" data-adv="usually">usually</button>
+    <button class="advbtn everyday" data-adv="everyday">every day</button>
+  </div>
+</div>
+
+<!-- START OVERLAY (title) -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🖼️ What do you <span class="mag">usually</span> do?</h1>
+    <div class="unit">GE7 · UNIT 1 CLASS 1 · MY WEEK · NEVER / USUALLY / EVERY DAY</div>
+    <div class="story">A picture appears, and ONE magic word: <b>never</b>, <b>usually</b> or <b>every day</b>.<br>
+      Make a true sentence about YOU with that word — then reveal, read, and say it together!</div>
+    <div class="howto">
+      <ol>
+        <li>🖼️ Look at the picture — what is the kid doing? Say the action together!</li>
+        <li>🎯 Look at the magic word under the picture: <b>never</b> / <b>usually</b> / <b>every day</b>.</li>
+        <li>🗣️ A volunteer makes a sentence about themselves: “I …” — class repeats!</li>
+        <li>❓💡 Stuck? Reveal the <b>question</b>, then the <b>hint</b> (the words you need).</li>
+        <li>✅ Reveal the <b>answer</b> — everyone reads it aloud together. Next picture!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">🗣️ “I exercise <b>every day</b>.” · “I <b>never</b> do yoga.” · “I <b>usually</b> practice kung fu.”</div>
+      <div class="rline">❓ “What do you <b>usually</b> do?” ➜ “I <b>usually</b> play soccer.”</div>
+    </div>
+    <div class="tip">💡 Teacher tip: 🎛️ <b>Grid</b> (top right) = YOU pick the picture and the word. Chores make the funniest NEVER sentences! 🧼</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== PICTURE DATA ====================
+   Verbs & activities recycled from GE5–GE6 syllabi (sports U3C10, phone &
+   housework U2C7–C8, breakfast GE6 U1C1, school day GE6 U3C10) plus the
+   U1C1 poster habits. Images live NEXT to this file (same folder).
+   Each picture stars a DIFFERENT boy or girl. */
+const PICS=[
+  {img:"eat-breakfast.jpg",    phrase:"eat breakfast"},
+  {img:"play-soccer.jpg",      phrase:"play soccer"},
+  {img:"play-ping-pong.jpg",   phrase:"play ping-pong"},
+  {img:"watch-cartoons.jpg",   phrase:"watch cartoons"},
+  {img:"read-books.jpg",       phrase:"read English books"},
+  {img:"do-homework.jpg",      phrase:"do my homework"},
+  {img:"write-letter.jpg",     phrase:"write a letter"},
+  {img:"jog.jpg",              phrase:"jog"},
+  {img:"bake-cookies.jpg",     phrase:"bake cookies"},
+  {img:"plant-flowers.jpg",    phrase:"plant flowers"},
+  {img:"mop-floor.jpg",        phrase:"mop the floor"},
+  {img:"practice-kung-fu.jpg", phrase:"practice kung fu"}
+];
+/* ==================== ADVERBS (one appears under each picture) ==================== */
+const ADV={
+  never:   {chip:"never",     cls:"never",    hl:"hl-never",
+            q:"What do you never do?",
+            mk:p=>`I never ${p}.`},
+  usually: {chip:"usually",   cls:"usually",  hl:"hl-usually",
+            q:"What do you usually do?",
+            mk:p=>`I usually ${p}.`},
+  everyday:{chip:"every day", cls:"everyday", hl:"hl-everyday",
+            q:"What do you do every day?",
+            mk:p=>`I ${p} every day.`}
+};
+const ADVKEYS=Object.keys(ADV);
+
+/* ==================== WeightedPool (Game conventions #1B) ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const picPool=new WeightedPool(PICS.map((_,i)=>i));
+const advPool=new WeightedPool(ADVKEYS);
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(){tone(500,.1,"triangle",.15,0,800);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== GAME STATE ==================== */
+const $=id=>document.getElementById(id);
+const pic=$("pic"),loading=$("loading"),nbtn=$("nbtn");
+let cur=null,qShown=false,hShown=false,aShown=false,qCount=0,started=false;
+let lastPic=-1,lastAdv=null,fromGrid=false;
+
+/* ---- round setup (random when pi/ak omitted — grid mode passes them) ---- */
+function nextRound(pi,ak){
+  if(pi===undefined){
+    pi=picPool.pick();let guard=0;
+    while(pi===lastPic&&guard++<10)pi=picPool.pick();
+  }
+  if(ak===undefined){
+    ak=advPool.pick();let guard2=0;
+    while(ak===lastAdv&&guard2++<10)ak=advPool.pick();
+  }
+  lastPic=pi;lastAdv=ak;
+  cur={pic:PICS[pi],adv:ADV[ak],advKey:ak};
+  /* image */
+  loading.style.display="block";pic.style.opacity="0";
+  pic.src=cur.pic.img;
+  pic.onload=()=>{loading.style.display="none";pic.style.opacity="1";
+    pic.style.animation="none";void pic.offsetWidth;pic.style.animation="";};
+  /* adverb chip */
+  const adv=$("adv");
+  adv.textContent=cur.adv.chip;
+  adv.className=cur.adv.cls;
+  adv.style.animation="none";void adv.offsetWidth;adv.style.animation="";
+  /* reset reveal rows (space stays reserved — no overlap) */
+  $("hintchip").classList.remove("on");$("hinttxt").textContent="";
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on");$("abanner").innerHTML="";
+  qShown=false;hShown=false;aShown=false;
+  $("qbtn").classList.remove("used");$("hbtn").classList.remove("used");$("abtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+  if(fromGrid){
+    nbtn.innerHTML="🎛️ Grid<small>choose again</small>";
+  }else{
+    nbtn.innerHTML="▶ Next<small>new picture!</small>";
+  }
+}
+
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown)return;qShown=true;
+  sPop();
+  const b=$("qbanner");
+  b.innerHTML="<span>"+cur.adv.q.replace(cur.adv.chip,`<span class="${cur.adv.hl}">${cur.adv.chip}</span>`)+"</span>";
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+$("hbtn").addEventListener("click",()=>{
+  if(!started||hShown)return;hShown=true;
+  sPop();
+  $("hinttxt").textContent=cur.pic.phrase;
+  $("hintchip").classList.add("on");
+  $("hbtn").classList.add("used");
+});
+$("abtn").addEventListener("click",()=>{
+  if(!started||aShown)return;aShown=true;
+  sYes();burst(80);
+  const ans=cur.adv.mk(cur.pic.phrase);
+  let html=ans.replace(cur.pic.phrase,`<span class="hl-phrase">${cur.pic.phrase}</span>`);
+  if(cur.advKey==="everyday")
+    html=html.replace(" every day.",`<span class="hl-everyday"> every day</span>.`);
+  else
+    html=html.replace(cur.adv.chip,`<span class="${cur.adv.hl}">${cur.adv.chip}</span>`);
+  $("abanner").innerHTML="<span>"+html+"</span>";
+  $("abanner").classList.add("on");
+  $("abtn").classList.add("used");
+  qCount++;$("qnum").textContent=qCount;
+  nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+});
+nbtn.addEventListener("click",()=>{
+  if(!aShown)return;
+  if(fromGrid){openGrid();}
+  else nextRound();
+});
+addEventListener("keydown",e=>{
+  if(!started||!aShown)return;
+  if(e.key===" "||e.key==="Enter"||e.key==="ArrowRight"){e.preventDefault();
+    if(fromGrid)openGrid();else nextRound();}
+});
+
+/* ==================== GRID MODE ==================== */
+const grid=$("grid"),gridscreen=$("gridscreen");
+let selCell=null,selIdx=-1;
+(function buildGrid(){
+  PICS.forEach((p,i)=>{
+    const c=document.createElement("div");c.className="cell";c.dataset.i=i;
+    c.innerHTML=`<img src="${p.img}" alt="${p.phrase}"><div class="cap">${p.phrase}</div>`;
+    c.addEventListener("click",()=>{
+      sPop();
+      if(selCell)selCell.classList.remove("sel");
+      selCell=c;selIdx=i;c.classList.add("sel");
+    });
+    grid.appendChild(c);
+  });
+})();
+function openGrid(){
+  fromGrid=true;
+  gridscreen.classList.add("open");
+}
+function closeGrid(){gridscreen.classList.remove("open");}
+$("gridbtn").addEventListener("click",()=>{
+  if(!started)return;
+  fromGrid=true;
+  if(selCell){selCell.classList.remove("sel");selCell=null;selIdx=-1;}
+  openGrid();
+});
+$("closegrid").addEventListener("click",closeGrid);
+document.querySelectorAll(".advbtn").forEach(b=>b.addEventListener("click",()=>{
+  if(selIdx<0){
+    /* no picture picked yet */
+    sDenied();
+    grid.classList.remove("shake");void grid.offsetWidth;grid.classList.add("shake");
+    return;
+  }
+  fromGrid=true;
+  closeGrid();
+  nextRound(selIdx,b.dataset.adv);
+  if(selCell){selCell.classList.remove("sel");selCell=null;selIdx=-1;}
+}));
+
+/* ---- overlay / start ---- */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  /* warm the cache so Next is instant */
+  PICS.forEach(p=>{const im=new Image();im.src=p.img;});
+  nextRound();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+</script>
+
+
+<!-- Bilingo title screen: how-to-play -->
+<style>
+.bts-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:linear-gradient(180deg,rgba(18,10,38,.97) 0%,rgba(38,20,66,.97) 55%,rgba(56,26,84,.97) 100%);}
+.bts-card{width:100%;max-width:560px;background:linear-gradient(165deg,#fffdf5,#fdf3dd);border:1px solid #e5c877;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);padding:32px 28px;text-align:center;color:#2b2140;font-family:'PingFang SC','Microsoft YaHei','Segoe UI',Arial,sans-serif;}
+.bts-kicker{display:inline-block;font-size:.8em;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#6b4fa0;background:rgba(155,125,220,.16);border:1px solid rgba(155,125,220,.45);padding:6px 16px;border-radius:999px;margin-bottom:14px;}
+.bts-card h1{font-size:clamp(1.6em,5.5vw,2.3em);font-weight:900;line-height:1.15;background:linear-gradient(180deg,#5b3fa8,#8e6bdd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.bts-sub{color:#6d5a92;font-weight:600;margin-bottom:20px;}
+.bts-howto{text-align:left;background:rgba(255,255,255,.6);border:1px dashed rgba(120,90,190,.4);border-radius:18px;padding:16px 18px;margin-bottom:22px;}
+.bts-howto h2{font-size:1em;color:#5b3fa8;margin-bottom:10px;letter-spacing:1px;}
+.bts-howto ol{margin-left:20px;}
+.bts-howto li{margin:8px 0;font-weight:600;color:#3a3055;line-height:1.45;}
+.bts-howto li b{color:#7a3fd1;}
+.bts-start{width:100%;font-size:1.3em;padding:18px;border-radius:18px;border:0;cursor:pointer;font-weight:800;letter-spacing:.5px;background:linear-gradient(145deg,#8e6bdd,#5b3fa8);color:#fff;box-shadow:0 10px 30px rgba(110,80,200,.5),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .15s,filter .15s;font-family:inherit;}
+.bts-start:hover{transform:scale(1.03);filter:brightness(1.07);}
+.bts-start:active{transform:scale(.95);}
+.bts-help{position:fixed;top:12px;left:14px;z-index:8000;width:44px;height:44px;border-radius:50%;border:1px solid rgba(190,160,255,.5);background:rgba(25,15,45,.55);color:#cdb6ff;font-size:1.25rem;font-weight:900;cursor:pointer;display:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+</style>
+<div class="bts-overlay" id="btsOverlay">
+  <div class="bts-card">
+    <span class="bts-kicker">GE7 · Unit 1 · Class 1</span>
+    <h1>🗓️ My Week Habits</h1>
+    <p class="bts-sub">Adverbs of frequency — “never / usually / every day”</p>
+    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>A picture appears with <b>ONE magic word</b>: never, usually or every day.</li><li>Students make a <b>true sentence</b>: “I usually read books!” — 💬 Question, 💡 Hint and ✅ Answer buttons help step by step.</li><li>🎛️ <b>Grid mode (choose yourself!)</b>: tap a picture 👆, then tap a word 🎯 and build your own sentence.</li><li>▶ <b>Next</b> brings a new picture — 12 habit pictures!</li></ol></div>
+    <button class="bts-start" id="btsStart">▶ Start!</button>
+  </div>
+</div>
+<button class="bts-help" id="btsHelp" title="How to play">?</button>
+<script>
+(function(){{
+  var ov=document.getElementById('btsOverlay'),st=document.getElementById('btsStart'),hp=document.getElementById('btsHelp');
+  st.addEventListener('click',function(){{ov.style.display='none';hp.style.display='block';}});
+  hp.addEventListener('click',function(){{ov.style.display='flex';}});
+}})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>
