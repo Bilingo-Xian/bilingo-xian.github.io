@@ -117,18 +117,37 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   box-shadow:0 2px 0 rgba(0,0,0,.18); }
 .game-btn:hover { filter:brightness(1.12); }
 
-.phonics-wrap { max-width:860px; margin:0 auto; padding:22px 18px 40px; }
-.phonics-wrap h1 { font-family:'Fredoka',sans-serif; margin:.2em 0 .3em; }
-.ph-sub { color:#666; margin:.2em 0 1em; line-height:1.5; }
-.ph-pick { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0 18px; }
-.ph-pick label { display:block; font-size:.78rem; font-weight:800; color:#888; margin-bottom:4px; text-transform:uppercase; letter-spacing:.5px; }
-.ph-pick select { font:inherit; font-size:1rem; padding:.45em .8em; border-radius:10px; border:2px solid var(--line); background:#fff; min-width:220px; }
-.ph-card { background:#fff; border:2px solid var(--line); border-left:14px solid #0891b2; border-radius:14px; padding:14px 20px; }
-.ph-card h2 { font-family:'Fredoka',sans-serif; margin:.1em 0 .5em; color:#0e7490; }
-.ph-row { display:flex; gap:10px; padding:.45em 0; border-bottom:1px dashed var(--line); font-size:.97rem; }
-.ph-row:last-child { border-bottom:0; }
-.ph-row b { flex:0 0 130px; color:#0e7490; }
-.ph-empty { background:#fffbeb; border:2px dashed #f59e0b; border-radius:14px; padding:16px 20px; color:#92400e; }
+.phonics-wrap { max-width:900px; margin:0 auto; padding:18px 16px 40px; }
+body.ph-embedded .site-header, body.ph-embedded .site-footer, body.ph-embedded .feedback-fab,
+body.ph-embedded .fb-overlay { display:none !important; }
+body.ph-embedded .phonics-wrap { padding-top:6px; }
+.ph-head h1 { font-family:'Fredoka',sans-serif; margin:.1em 0 .2em; font-size:1.5rem; }
+.ph-sub { color:#666; margin:.1em 0 .8em; line-height:1.5; font-size:.92rem; }
+#phSrc { font-size:.78rem; color:#999; }
+.ph-books { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 12px; }
+.ph-book { font:inherit; font-weight:800; font-size:.92rem; padding:.5em 1.05em; border-radius:999px;
+  border:2.5px solid var(--bc); background:#fff; color:var(--bc); cursor:pointer; transition:all .12s; }
+.ph-book:hover { transform:translateY(-2px); }
+.ph-book.on { background:var(--bc); color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.12); }
+.ph-units { display:flex; gap:7px; flex-wrap:wrap; margin:0 0 14px; padding:10px 0 12px; border-top:2px dashed var(--line); border-bottom:2px dashed var(--line); }
+.ph-unit { font:inherit; font-weight:700; font-size:.84rem; padding:.42em .95em; border-radius:12px;
+  border:2px solid var(--line); background:#fff; cursor:pointer; color:#444; }
+.ph-unit:hover { border-color:var(--uc); color:var(--uc); }
+.ph-unit.on { background:var(--uc); border-color:var(--uc); color:#fff; }
+.ph-unit small { display:block; font-size:.66rem; font-weight:600; opacity:.75; }
+.ph-card { background:#fff; border:2px solid var(--line); border-top:12px solid var(--uc,#0891b2); border-radius:16px; padding:14px 20px 16px; }
+.ph-card h2 { font-family:'Fredoka',sans-serif; margin:.05em 0 .1em; color:var(--uc); font-size:1.35rem; }
+.ph-tag { display:inline-block; font-size:.74rem; font-weight:800; background:rgba(0,0,0,.06); border-radius:999px; padding:.15em .8em; margin-bottom:.7em; color:#555; }
+.ph-group { display:flex; gap:12px; padding:.4em 0; border-bottom:1px dashed var(--line); font-size:.98rem; }
+.ph-group:last-of-type { border-bottom:0; }
+.ph-group b { flex:0 0 110px; color:var(--uc); font-family:'Fredoka',sans-serif; letter-spacing:.02em; }
+.ph-group span { color:#333; }
+.ph-tips { margin-top:12px; background:#f0f9ff; border:2px solid #bae6fd; border-radius:14px; padding:10px 16px 12px; }
+.ph-tips h3 { margin:.1em 0 .35em; font-size:.88rem; color:#0369a1; font-family:'Fredoka',sans-serif; }
+.ph-tips li { font-size:.92rem; line-height:1.5; margin:.28em 0; color:#1f2937; }
+.ph-tips ul { margin:0; padding-left:1.2em; }
+.ph-empty { background:#fffbeb; border:2px dashed #f59e0b; border-radius:14px; padding:14px 18px; color:#92400e; }
+@media (max-width:640px){ .ph-group b { flex-basis:84px; } }
 
 </style>
 </head>
@@ -152,14 +171,12 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   </nav>
 </header>
 <main class="phonics-wrap">
-<h1>🔤 Phonics — Oxford World Phonics 1–5</h1>
-<p class="ph-sub">Choose a book and a unit to see what to teach. 选择教材册数和单元，查看教学内容。<br>
-<span id="phSrc"></span></p>
-<div class="ph-pick">
-  <div><label>Book 册</label><select id="phBook"></select></div>
-  <div><label>Unit 单元</label><select id="phUnit" disabled><option>— pick a book first —</option></select></div>
-</div>
-<div id="phCard" class="ph-card" hidden></div>
+<div class="ph-head"><h1>🔤 Oxford Phonics World 1–5</h1>
+<p class="ph-sub">选教材、选单元，马上看到这一课教什么、怎么教。Pick a book & unit.<br>
+<span id="phSrc"></span></p></div>
+<div class="ph-books" id="phBooks"></div>
+<div class="ph-units" id="phUnits"></div>
+<div id="phCard"></div>
 </main>
 <a class="feedback-fab" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">📝 Feedback</a>
 <footer class="site-footer">Made with 🧡 for Bilingo teachers · problems or ideas? Use the feedback button!</footer>
@@ -216,35 +233,56 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
 })();
 </script>
 (function(){
-  var DATA = {};
-  document.getElementById('phSrc').textContent = "Oxford World Phonics \u725b\u6d25\u81ea\u7136\u62fc\u8bfb (syllabi pending \u2014 send them to fill this in)";
-  var bSel = document.getElementById('phBook'), uSel = document.getElementById('phUnit'), card = document.getElementById('phCard');
+  var DATA = {"Book 1": {"title": "The Alphabet 字母", "color": "#0e7fa8", "units": {"1": {"focus": "Aa Bb Cc", "tag": "字母音", "groups": [["Aa", "apple · ax · ant · alligator"], ["Bb", "bear · bird · bed · banana"], ["Cc", "cat · cup · car · computer"]], "tips": ["先教字母在单词里的发音（letter sound /æ/ /b/ /k/），字母名（A-B-C）只是打招呼用——拼读只靠字母音。", "每个字母配一个手势或动作（如 A 双手在头顶比苹果），口、手、眼一起记。", "三字母拼读立刻跟上：/k/-/æ/-/t/ 慢慢滑成 cat，别孤立背单词。", "常见坑：Cc 读 /k/ 时后面不要加“呃”（不是“kuh”），词尾辅音也要收干净。"]}, "2": {"focus": "Dd Ee Ff", "tag": "字母音", "groups": [["Dd", "dog · desk · doll · duck"], ["Ee", "egg · elbow · envelope · elephant"], ["Ff", "fish · fan · farm · fork"]], "tips": ["/d/ /t/ 都是舌尖抵上齿龈后弹出——让学生照镜子看自己的舌尖。", "Ee 的 /e/（egg）嘴要张大、声音短促，和汉语“诶”完全不同，示范时故意夸张。", "Ff 上齿轻咬下唇吹气，不要读成重重的“夫”。"]}, "3": {"focus": "Gg Hh Ii", "tag": "字母音", "groups": [["Gg", "gorilla · goat · gift · girl"], ["Hh", "horse · hat · house · hot dog"], ["Ii", "insect · ink · igloo · iguana"]], "tips": ["/g/ 是浊音、喉咙会震动——让学生手摸喉咙对比 /k/（清）和 /g/（浊）。", "Hh 是呵气音，像对玻璃哈气，不要读成“吃”或“喝”。", "Ii 短音 /ɪ/ 短促有力（ink），别拖成长音“衣”——和 B3 的长音 i_e 正好配成一对。"]}, "4": {"focus": "Jj Kk Ll", "tag": "字母音", "groups": [["Jj", "jet · jam · juice · jacket"], ["Kk", "kangaroo · key · king · kite"], ["Ll", "lion · lamp · leaf · lemon"]], "tips": ["Jj（/dʒ/）和 Gg（/g/）是一对易混音，放在一起对比读：jet / get。", "Ll 舌尖一定要顶上齿龈——带学生说 lion 时暂停，看看舌尖的位置。"]}, "5": {"focus": "Mm Nn Oo", "tag": "字母音", "groups": [["Mm", "monkey · milk · money · mouse"], ["Nn", "nut · net · nest · nose"], ["Oo", "octopus · ox · olive · ostrich"]], "tips": ["Mm 闭嘴哼、Nn 张嘴哼——让学生捂住耳朵感受鼻腔的震动。", "Oo 短音 /ɒ/ 汉语里没有：圆唇、短促、靠后，可以提示成“短促的嗷”。"]}, "6": {"focus": "Pp Qq Rr", "tag": "字母音", "groups": [["Pp", "peach · pen · panda · pineapple"], ["Qq", "queen · quiz · quilt · question"], ["Rr", "rabbit · rose · rice · robot"]], "tips": ["Pp 和 Bb 是送气与否的配对：纸片放嘴前，pen 吹动纸片、bed 吹不动。", "“q 总是牵着 u 的手”——qu 永远一起读 /kw/，单独一个 q 在单词里几乎不出现。", "Rr 不要读成“日”：舌尖翘起向后卷，但不碰到任何地方。"]}, "7": {"focus": "Ss Tt Uu Vv", "tag": "字母音", "groups": [["Ss", "seal · sun · soap · socks"], ["Tt", "turtle · tent · tiger · teacher"], ["Uu", "umbrella · up · uncle · umpire"], ["Vv", "van · vet · vest · violin"]], "tips": ["Ss /s/ 和 Zz /z/ 是清浊配对——手摸喉咙：sun 不震，zoo 震。", "Vv 上齿咬下唇并震动（vet），和圆唇的 Ww（wet）对比练：vet / wet 最小对立对。", "Uu 短音 /ʌ/ 放松短促（up），嘴不用圆。"]}, "8": {"focus": "Ww Xx Yy Zz", "tag": "字母音", "groups": [["Ww", "wolf · web · water · watch"], ["Xx", "fox · box · six · wax"], ["Yy", "yo-yo · yak · yogurt · yacht"], ["Zz", "zipper · zero · zoo · zebra"]], "tips": ["Xx 多在词尾读 /ks/：f-o-x 三段拼。", "Ww 双唇撮圆向前突出（water），再次和 Vv 对比：vine / wine。", "Yy 词首读 /j/（yes 类），词尾常读 /aɪ/（my, sky）——先记单词，规则 B3 再总结。"]}, "R1": {"focus": "Review 1", "tag": "复习 U1–U2", "groups": [], "tips": ["用字母卡片玩“拍首音”：老师说单词，学生拍对应的首字母卡。", "把 U1–U2 的字母混在一段顺口溜里齐读，速度逐渐加快。"]}, "R2": {"focus": "Review 2", "tag": "复习 U3–U4", "groups": [], "tips": ["拼读接力：每组轮流拼一个三字母单词，卡住的小组坐下，站到最后的小组赢。", "重点回炉 Gg/Hh/Ii——中国孩子这三个音最容易带汉语味儿。"]}, "R3": {"focus": "Review 3", "tag": "复习 U5–U6", "groups": [], "tips": ["听音找字母：老师只发音 /m/ /n/，学生在卡片堆里抢对应的字母。", "qu 专项：口头抢答 quilt、quiz、question，专练 /kw/。"]}, "R4": {"focus": "Review 4", "tag": "复习 U7–U8", "groups": [], "tips": ["Ss/Zz、Vv/Ww 两组易混音做“快速反应对对碰”——老师说一个音，学生举清音或浊音牌。", "收尾小游戏：用本册 26 个字母的首音拼读任意三字母组合（真词假词都行）。"]}}}, "Book 2": {"title": "Short Vowels 短元音", "color": "#e8862d", "units": {"1": {"focus": "a · am · an", "tag": "short a /æ/", "groups": [["a", "cat · ant · yak · ax"], ["am", "ram · jam · yam · dam"], ["an", "fan · man · pan · can"]], "tips": ["/æ/ 嘴张到最大、嘴角向两边咧（cat），介于“啊”和“诶”之间——这是中国学生的必纠音。", "拼读节奏感：a-m → am，f-an → fan，先慢后快，像拼拼音一样滑过去。", "立刻区分：am 是整体押韵单位，an 也是——为后面的词族（word family）打底。"]}, "2": {"focus": "ad · ag · ap · at", "tag": "short a /æ/", "groups": [["ad ag", "dad · pad · bag · rag"], ["ap", "cap · map · nap · tap"], ["at", "bat · rat · hat · mat"]], "tips": ["玩“换首音”游戏：保留 -at，轮流换首字母 b-r-h-m，孩子会发现越换越快——这就是词族的力量。", "dad / pad / bag 一组读完马上问：押韵的部分是哪个？让学生自己发现词族。"]}, "3": {"focus": "e · et · en · ed", "tag": "short e /e/", "groups": [["e", "web · egg · vet · ten"], ["et", "jet · net · wet · pet"], ["en ed", "hen · pen · red · bed"]], "tips": ["/e/ 和 /æ/ 是中国学生头号混淆对：bed / bad、pen / pan 做最小对立对，夸张慢读。", "egg、bed 的 /e/ 开口比 /æ/ 小——让学生把手放在嘴角感受开口大小。"]}, "4": {"focus": "i · ip · ib · id", "tag": "short i /ɪ/", "groups": [["i", "hip · ink · zip · in"], ["ip", "lip · tip · sip · rip"], ["ib id", "bib · rib · kid · lid"]], "tips": ["/ɪ/ 短促有力（ink），和长音“衣”对比：big ≠ 比格——短音一出即收。", "ip 词族押韵感强，适合拍手打节奏齐读：lip-tip-sip-rip。"]}, "5": {"focus": "in · ig · it · ix", "tag": "short i /ɪ/", "groups": [["in", "pin · fin · bin · win"], ["ig", "fig · wig · big · dig"], ["it ix", "pit · hit · six · mix"]], "tips": ["six / mix 含 /ks/ 两个辅音收尾，提醒学生“咬住不松口”，别读成“西克斯-呃”。", "玩“加一笔变新词”：bin→pin→win，只换一个字母，快速抢读。"]}, "6": {"focus": "o · ot · op", "tag": "short o /ɒ/", "groups": [["o", "fox · log · ox · rod"], ["ot", "pot · hot · cot · dot"], ["op", "top · mop · hop · pop"]], "tips": ["/ɒ/ 是短促的圆唇音（hot），汉语没有——提醒孩子嘴型圆、声音短。", "fox / ox 的 /ks/ 收尾同 U5 技巧：两个辅音紧紧连在一起。"]}, "7": {"focus": "u · ug · ud · up", "tag": "short u /ʌ/", "groups": [["u", "sun · up · jug · hug"], ["ug", "bug · rug · mug"], ["ud up", "bud · mud · pup · cup"]], "tips": ["/ʌ/ 是“放松的短啊”（cup），嘴不圆、舌放松——和汉语“乌”完全不同，别读成“哭普”。", "sun / son 这类同音词先混着过，不展开拼写，只练听读。"]}, "8": {"focus": "ut · ub · um · un", "tag": "short u /ʌ/", "groups": [["ut", "nut · hut · cut"], ["ub um", "cub · tub · gum · hum"], ["un", "bun · run · fun"]], "tips": ["un / bun / run 押韵串烧一口气读完，练流利度。", "um 收尾带鼻腔音 m——手捂鼻子感受震动，同 Book1 Mm 的旧知识呼应。"]}, "R1": {"focus": "Review 1", "tag": "复习 U1–U2", "groups": [], "tips": ["/æ/ 保卫战：cat/cut、bag/bug 对比，把短 a 和短 u 区分开。"]}, "R2": {"focus": "Review 2", "tag": "复习 U3–U4", "groups": [], "tips": ["bed/bad、pen/pan 最小对立对听辨练习：老师说一个词，学生举 A 或 E 的牌子。"]}, "R3": {"focus": "Review 3", "tag": "复习 U5–U6", "groups": [], "tips": ["six/fox 的 /ks/ 收尾 + hot/hug 的圆唇对比，两个易错点打包复习。"]}, "R4": {"focus": "Review 4", "tag": "复习 U7–U8", "groups": [], "tips": ["整册词族大乱斗：老师说词族（-ut），小组轮流说单词，说不出的坐下。"]}}}, "Book 3": {"title": "Long Vowels 长元音", "color": "#58a83c", "units": {"1": {"focus": "a_e · ame · ake · ate · ave", "tag": "long a + Magic E", "groups": [["a_e", "tape · cape · cane · mane"], ["ame ake", "game · cake · name · lake"], ["ate ave", "gate · wave · skate · cave"]], "tips": ["Magic E（魔法 e）：词尾的 e 不发音，但它会“跳过”一个辅音，让前面的元音改说自己的字母名（a→/eɪ/）。", "用手势演魔术：读 cap 时平铺直叙，读 cape 时手指从词尾 e 划到 a，声音“变脸”。", "最小对比开口必备：cap/cape、hat/hate——有 magic e 没 magic e 差一个音。"]}, "2": {"focus": "i_e · ime · ike · ive · ine", "tag": "long i + Magic E", "groups": [["i_e", "kite · pine · ripe · fine"], ["ime ike", "lime · bike · time · hike"], ["ive ine", "five · nine · dive · line"]], "tips": ["同样用 Magic E 手势：bit/bite、kit/kite 对比读。", "five / nine 词尾的 v、e 要收干净：/v/ 上齿咬下唇，e 不发音只“施魔法”。"]}, "3": {"focus": "o_e · u_e · u_e", "tag": "long o / u + Magic E", "groups": [["o_e", "home · bone · cone · rope"], ["u_e", "cube · mute · cute · mule"], ["u_e", "tube · June · tune · rule"]], "tips": ["home / bone 的 o 说字母名 /əʊ/；cube / tube 的 u 说 /juː/——Magic E 一视同仁。", "本单元两组 u_e 长相相同、规则相同，放在一起就是为了巩固：e 只施法、不出声。"]}, "4": {"focus": "ai · ay", "tag": "long a 双元音组合", "groups": [["ai", "rain · nail · tail · wait"], ["ay", "bay · day · say · pay"], ["ai ay", "sail · mail · hay · May"]], "tips": ["口诀：“两个元音走在一起，第一个说话，第二个闭嘴。”（When two vowels go walking, the first one does the talking.）", "拼写分工规律：ai 多在词中（rain），ay 多在词尾（day）——先大量认读，再让学生自己找规律。"]}, "5": {"focus": "ee · ea · y · ey", "tag": "long e", "groups": [["ee", "bee · feet · seed · jeep"], ["ea", "leaf · eat · sea · meat"], ["y ey", "candy · key · happy · money"]], "tips": ["ee 和 ea 同音不同拼（bee/leaf）——本阶段只练认读，拼写规律以后再总结。", "y 和 ey 在词尾也能发长 e：happy、candy、money——提醒孩子别读成“哈皮-呃”。"]}, "6": {"focus": "igh · ie · y", "tag": "long i", "groups": [["igh", "light · night · high · right"], ["ie", "pie · tie · lie · die"], ["y", "spy · sky · cry · my"]], "tips": ["igh 是三个字母一个音 /aɪ/——“g 和 h 只是陪衬”，整体认读不要拆。", "y 在词尾发 /aɪ/：my、sky、cry——和上个单元 y 发 /i/（happy）对比：y 是个“变色龙”。"]}, "7": {"focus": "oa · ow", "tag": "long o", "groups": [["oa", "boat · coat · soap · road"], ["ow", "bow · row · yellow · pillow"], ["oa ow", "goat · toad · elbow · window"]], "tips": ["owl（猫头鹰）联想记忆：ow 像猫头鹰叫——boat/road 是长音，cow/brown 的另一种读音 B5 U2 再分，现在先混个脸熟。", "oa 多在词中、ow 多在词尾（和第 4 单元 ai/ay 的分工规律呼应）。"]}, "8": {"focus": "ue · ui · ew · oo", "tag": "long u /oo/", "groups": [["ue", "blue · glue · clue · Tuesday"], ["ui ew", "fruit · suit · new · dew"], ["oo", "moon · zoo · food · boot"]], "tips": ["oo 在这里是长音 /uː/（moon）——预告：Book 5 会遇到短音 oo（book），先埋个伏笔。", "ue/ui/ew 三种拼写一种音（blue/new）——认读为主，别急着让孩子拼写。"]}, "R1": {"focus": "Review 1", "tag": "复习 U1–U2", "groups": [], "tips": ["Magic E 大检查：老师说 cap/kit，学生加 magic e 变 cape/kite 并读出。"]}, "R2": {"focus": "Review 2", "tag": "复习 U3–U4", "groups": [], "tips": ["ai/ay 分工规律抢答：老师读单词（say/rain），学生说“ai 还是 ay”并举牌。"]}, "R3": {"focus": "Review 3", "tag": "复习 U5–U6", "groups": [], "tips": ["y 的两种读音（happy / my）混合听辨——y 变色龙游戏。"]}, "R4": {"focus": "Review 4", "tag": "复习 U7–U8", "groups": [], "tips": ["长音 oo（moon）和即将学的短音 oo（book）先混个脸熟：只感知，不考核。"]}}}, "Book 4": {"title": "Consonant Blends 辅音连缀", "color": "#7c4dab", "units": {"1": {"focus": "bl · cl · br · cr · fl · gl", "tag": "l/r 连缀", "groups": [["bl cl", "black · blanket · clock · club"], ["br cr", "broom · bride · crab · crocodile"], ["fl gl", "fly · flag · globe · glass"]], "tips": ["“搅拌器（Blender）比喻”：两个辅音像打奶昔一样快速搅拌在一起——bl ≠ b-呃-l。", "中国学生最常见的错误是在两个辅音之间加“呃”：bə-lack。先慢速分解 /b/→/l/，再加速 blended。", "cr/br 舌尖位置同 Book1 的 Rr——旧知识直接迁移。"]}, "2": {"focus": "fr · gr · pl · sl · dr · tr", "tag": "r/l 连缀", "groups": [["fr gr", "frog · Friday · green · grass"], ["pl sl", "plate · play · slide · sleep"], ["dr tr", "drum · dress · truck · tree"]], "tips": ["dr/tr 是“d/r + r”的组合，舌尖先弹出再翘起——对着镜子连读 dress、truck。", "plate/play 的 pl：p 的气流还没停 l 就顶上——同样用慢→快分解法。"]}, "3": {"focus": "sm · sn · sp · sw · st", "tag": "s 连缀", "groups": [["sm sn", "smile · smoke · snake · snow"], ["sp sw", "spoon · spot · swing · swim"], ["st", "stop · test · stamp · fast"]], "tips": ["s 连缀是中国学生重灾区：先分解 /s/→/m/ 再加速，千万别读成“丝-抹-尔”。", "注意：词尾的 st（fast、test）同样要“咬住”——尾辅音不插元音。"]}, "4": {"focus": "sh · ch · tch · ph · wh", "tag": "h 家族", "groups": [["sh", "shell · fish · ship · brush"], ["ch tch", "chick · lunch · watch · catch"], ["ph wh", "phone · dolphin · whale · white"]], "tips": ["用卡通人物记：sh 像 Sherman 对你“嘘——”（Shhh…）；ch 像张大嘴的 Charles；wh 像吹哨子（whistle）。", "ph 读 /f/：phone、dolphin——“ph 冒充 f”，见到就读 /f/。", "tch 出现在短元音后（watch、catch、lunch），和 ch 同音，先认读。"]}, "5": {"focus": "th (voiced) · th (unvoiced) · ck · qu", "tag": "th 咬舌音", "groups": [["voiced th", "this · that · mother · father"], ["unvoiced th", "three · teeth · think · bath"], ["ck qu", "duck · rocket · queen · quilt"]], "tips": ["th 是咬舌音：舌尖必须伸出上下齿之间——中国学生最容易漏掉的动作，逐个检查口型。", "浊音（this/mother）手摸喉咙有震动，清音（three/think）只有气流——摸喉咙游戏最直观。", "ck 只出现在短元音后（duck），读 /k/；qu 仍是 /kw/ 老搭档。"]}, "6": {"focus": "ng · nk · nd · nt · lt · mp", "tag": "鼻音收尾", "groups": [["ng nk", "king · long · bank · pink"], ["nd nt", "wind · hand · tent · paint"], ["lt mp", "belt · adult · lamp · camp"]], "tips": ["ng 是舌后部抬起、气流从鼻子出——不要读成“eng”更不要读出 g 音（king ≠ king-格）。", "nk = ng + /k/（bank）：先练 king，再加上 /k/ 就是 bank。", "nd/nt/lt/mp 这类“辅音丛收尾”都要收干净：hand 不是“汉德-呃”。"]}, "7": {"focus": "sk · sc · spr · str · spl · squ", "tag": "三辅音连缀", "groups": [["sk sc", "skunk · desk · scale · school"], ["spr str", "spray · spring · string · strong"], ["spl squ", "splash · splint · squid · square"]], "tips": ["三辅音组合是本册最难：spr/str 先分解 s-p-r 三个音，慢速滑两遍再加速。", "squ 里的 qu 依旧是 /kw/：s-qu-id = /skwɪd/。", "desk 里 sk 在词尾——再次提醒尾辅音丛不插元音。"]}, "8": {"focus": "soft c · soft g · voiced s", "tag": "软音", "groups": [["soft c", "rice · city · ice cream · cell phone"], ["soft g", "giraffe · orange · giant · cage"], ["voiced s", "rose · jeans · cheese · legs"]], "tips": ["软音口诀：“c 见了 e、i、y 变蛇音 /s/（cent, city），g 见了 e、i、y 常常变 /j/（giant, giraffe）”。", "voiced s（rose、cheese）位于两个元音之间自动变浊——和 Book1 的 Ss/Zz 清浊配对呼应。", "对比练习：cat/city、go/giant——同样一个字母，邻居不同、读音不同。"]}, "R1": {"focus": "Review 1", "tag": "复习 U1–U2", "groups": [], "tips": ["搅拌器游戏：老师举 blend 卡（fr、gl、tr），小组轮流读词并拼出首音。"]}, "R2": {"focus": "Review 2", "tag": "复习 U3–U4", "groups": [], "tips": ["s 连缀 + h 家族打包练：smile/shell/swing 快速轮流读。"]}, "R3": {"focus": "Review 3", "tag": "复习 U5–U6", "groups": [], "tips": ["th 咬舌音逐个过关：this/three 交替，摸喉咙 + 照镜子双检查。"]}, "R4": {"focus": "Review 4", "tag": "复习 U7–U8", "groups": [], "tips": ["软音辨音赛：老师读 cat/city、giraffe/goat，学生举硬音牌或软音牌。"]}}}, "Book 5": {"title": "Letter Combinations 字母组合", "color": "#d14f68", "units": {"1": {"focus": "ar · ir · ur · er · or", "tag": "Bossy R", "groups": [["ar", "car · farm · park · star"], ["ir ur", "bird · girl · nurse · purple"], ["er or", "teacher · sister · doctor · tractor"]], "tips": ["Bossy R（爱管闲事的 r）：r 跟在元音后面会“抢话筒”，让元音改读 /ɜː/ 或 /ɑː/。", "打油诗帮助记忆：“Bossy r comes with a vowel, but he takes control and starts to howl.” 配上咆哮动作。", "ar 最老实——基本固定读 /ɑː/（car、star）；er/ir/ur 是“三胞胎”同音（teacher、bird、nurse）。"]}, "2": {"focus": "ou · ow · oi · oy · oo · u", "tag": "双元音", "groups": [["ou ow", "mouse · house · cow · brown"], ["oi oy", "coin · soil · toy · boy"], ["oo u", "book · foot · bush · pull"]], "tips": ["owl 猫头鹰音 /aʊ/：ou、ow 同音（mouse/cow）——ow 的另一种读音（yellow）B3 已混过脸熟。", "oi 多在词中（coin）、oy 多在词尾（toy）——又是 ai/ay、oa/ow 的分工规律。", "⚠️ 本单元 oo 是短音 /ʊ/（book、foot）——和 B3 的 moon 对比：moon 长、book 短。"]}, "3": {"focus": "au · aw · all · wa · or · oar", "tag": "/ɔː/ 家族", "groups": [["au aw", "sauce · August · prawn · draw"], ["all wa", "ball · tall · water · walk"], ["or oar", "horse · fork · roar · board"]], "tips": ["au/aw/or/oar 在本册阶段都读 /ɔː/——“一个音、四种拼法”，先整组认读。", "water/walk 的 wa 是个小特例（w 后面的 a 读 /ɔː/），单独拎出来多读两遍。", "注意区分：or 有时是 bossy r（doctor），有时是 /ɔː/（fork）——靠单词记，不讲规则。"]}, "4": {"focus": "are · air · ea · ear · ear · eer", "tag": "air / ear 家族", "groups": [["are air", "square · share · chair · hair"], ["ea ear", "bread · head · bear · pear"], ["ear eer", "ear · clear · deer · cheer"]], "tips": ["ear 有三副面孔：/ɪə/（ear, clear）、/eə/（bear, pear）、/ɜː/（early）——本单元前两副都出现，直接按单词记。", "are/air 读 /eə/（chair、hair）——“空气音”，嘴角向两边咧再滑开。"]}, "5": {"focus": "a · e · i · o · u", "tag": "开音节", "groups": [["a", "acorn · baby · elevator · lady"], ["e i", "he · she · tiger · child"], ["o u", "cold · hotel · uniform · music"]], "tips": ["开音节规律总复习：元音在“辅音+不发音 e”或“元音结尾”的结构里说自己的字母名。", "he/she 的 e 说 /iː/，tiger 的 i 说 /aɪ/——和短音单元对比：h-e 是“ hi 的 hi”。"]}, "6": {"focus": "a · e · i · o · u · o (schwa)", "tag": "弱读音 schwa /ə/", "groups": [["a", "panda · gorilla · banana · umbrella"], ["e i o u", "chicken · pencil · lemon · surprise"], ["o", "monkey · love · son · honey"]], "tips": ["schwa（弱读音）/ə/：非重读音节里的元音全部“偷懒”读成轻短的 /ə/——panda 的第二个 a 就是。", "本阶段只要求感知：让学生找找每个单词里“偷懒的元音”，不考核、不纠错过度。", "about、banana 的第一个音节也是 /ə/——汉语的轻声其实很相似，可以借来类比。"]}, "7": {"focus": "kn · wr · mb · e · rh · st (silent letters)", "tag": "不发音字母", "groups": [["kn wr", "knife · knee · write · wrong"], ["mb e", "lamb · comb · glove · live"], ["rh st", "rhino · rhubarb · whistle · castle"]], "tips": ["“装睡的字母”：kn 的 k、wr 的 w、mb 的 b 都不发音——写单词时用手指把装睡的字母盖住再读。", "mb 的 b 在词尾装睡（lamb），中间的 b 是醒的（amber）——对比记忆。", "这些词只能靠整体记忆，拼读规则帮不上忙——多读多写，别硬拆。"]}, "8": {"focus": "ture · sure · tion · sion · ous · ful", "tag": "后缀整块认读", "groups": [["ture sure", "picture · nature · treasure · measure"], ["tion sion", "station · competition · television · excursion"], ["ous ful", "famous · dangerous · beautiful · helpful"]], "tips": ["本单元是“整块认读”思维：tion/sion 读 /ʃən/、ture 读 /tʃər/——像记汉字偏旁一样整块记。", "把 competition、television 切成 com-pe-ti-tion 三块，一块一块读再连起来。", "这些后缀 GE7/GE8 的阅读里大量出现——现在认熟了，主课本阅读直接受益。"]}, "R1": {"focus": "Review 1", "tag": "复习 U1–U2", "groups": [], "tips": ["Bossy R + 双元音听辨：car/cow、brown/bird 快速举牌游戏。"]}, "R2": {"focus": "Review 2", "tag": "复习 U3–U4", "groups": [], "tips": ["/ɔː/ 家族和 ear 三面孔混合认读——不规则的内容多复习一遍是一遍。"]}, "R3": {"focus": "Review 3", "tag": "复习 U5–U6", "groups": [], "tips": ["开音节 vs 弱读音：tiger/panda 对比——一个元音“大声说名字”，一个“偷懒”。"]}, "R4": {"focus": "Review 4", "tag": "复习 U7–U8", "groups": [], "tips": ["“装睡的字母”听写：老师说 /naɪf/，学生写出 knife——记住 k 是装睡的。"]}}}};
+  var SRC = "\u6559\u5b66\u5c0f\u8d34\u58eb compiled from common Chinese phonics-teaching practice \uff08\u81ea\u7136\u62fc\u8bfb\u6559\u5b66\u7ecf\u9a8c\uff09 + Bilingo conventions \u2014 adapt freely!";
+  if (window.self !== window.top) document.body.classList.add('ph-embedded');
+  document.getElementById('phSrc').textContent = SRC;
+  var booksEl = document.getElementById('phBooks'), unitsEl = document.getElementById('phUnits'), card = document.getElementById('phCard');
+  var cur = {b: null, u: null};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   var books = Object.keys(DATA);
-  if (!books.length) {
-    bSel.disabled = true;
-    card.hidden = false;
-    card.className = 'ph-empty';
-    card.innerHTML = '<b>Syllabi on the way!</b> Alex is collecting the Oxford Phonics syllabi — once they arrive, pick book & unit here and the teaching content will appear.';
-    return;
+  booksEl.innerHTML = books.map(function(b){
+    return '<button class="ph-book" data-b="'+b+'" style="--bc:'+DATA[b].color+'">'+b.replace('Book ','Book ')+' · '+esc(DATA[b].title)+'</button>';
+  }).join('');
+  function showUnits(){
+    var bk = DATA[cur.b];
+    unitsEl.style.setProperty('--uc', bk.color);
+    unitsEl.innerHTML = Object.keys(bk.units).map(function(u){
+      var x = bk.units[u];
+      return '<button class="ph-unit'+(u===cur.u?' on':'')+'" data-u="'+u+'" style="--uc:'+bk.color+'">'
+        +(u[0]==='R'?'Review':'Unit '+u)+'<small>'+esc(x.focus)+'</small></button>';
+    }).join('');
+    unitsEl.querySelectorAll('.ph-unit').forEach(function(btn){
+      btn.addEventListener('click', function(){ cur.u = btn.dataset.u; showUnits(); showCard(); });
+    });
   }
-  bSel.innerHTML = books.map(function(b){ return '<option value="'+b+'">'+b+' — '+DATA[b].title+'</option>'; }).join('');
-  function loadUnits(){
-    var b = bSel.value, units = Object.keys(DATA[b].units);
-    uSel.disabled = false;
-    uSel.innerHTML = units.map(function(u){ return '<option value="'+u+'">Unit '+u+'</option>'; }).join('');
-    showUnit();
+  function showCard(){
+    var bk = DATA[cur.b], x = bk.units[cur.u];
+    var groups = x.groups.map(function(g){ return '<div class="ph-group"><b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span></div>'; }).join('');
+    var tips = x.tips.length ? '<div class="ph-tips"><h3>💡 教学小贴士 Teaching tips</h3><ul>'
+      + x.tips.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('') + '</ul></div>' : '';
+    card.innerHTML = '<div class="ph-card" style="--uc:'+bk.color+'"><h2>'+esc(cur.b)+' · '
+      +(cur.u[0]==='R' ? esc(x.focus) : 'Unit '+cur.u)+'</h2>'
+      + '<span class="ph-tag">'+esc(x.tag)+' · '+esc(x.focus)+'</span>'
+      + groups + tips + '</div>';
   }
-  function showUnit(){
-    var u = DATA[bSel.value].units[uSel.value];
-    card.hidden = false; card.className = 'ph-card';
-    var rows = [['Focus 目标',u.focus],['Letters 字母',u.letters],['Words 单词',u.words],['Notes 备注',u.notes]]
-      .filter(function(r){ return r[1]; })
-      .map(function(r){ return '<div class="ph-row"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; }).join('');
-    card.innerHTML = '<h2>'+bSel.value+' · Unit '+uSel.value+'</h2>' + (rows || '<p>Details pending.</p>');
+  booksEl.querySelectorAll('.ph-book').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      cur.b = btn.dataset.b;
+      var units = Object.keys(DATA[cur.b]).length ? Object.keys(DATA[cur.b].units) : [];
+      cur.u = units.filter(function(u){ return u[0] !== 'R'; })[0] || units[0];
+      booksEl.querySelectorAll('.ph-book').forEach(function(b){ b.classList.toggle('on', b===btn); });
+      showUnits(); showCard();
+    });
+  });
+  if (books.length) {
+    cur.b = books[0];
+    cur.u = Object.keys(DATA[cur.b].units).filter(function(u){ return u[0] !== 'R'; })[0];
+    booksEl.querySelector('.ph-book').classList.add('on');
+    showUnits(); showCard();
+  } else {
+    card.innerHTML = '<div class="ph-empty"><b>Syllabi on the way!</b> Once they arrive, pick book & unit here and the teaching content will appear.</div>';
   }
-  bSel.addEventListener('change', loadUnits);
-  uSel.addEventListener('change', showUnit);
-  loadUnits();
 })();
 
 <script src="assets/site.js"></script>
