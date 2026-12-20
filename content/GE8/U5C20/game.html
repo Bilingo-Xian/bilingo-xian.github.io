@@ -48,6 +48,21 @@
   .gcell .num{position:absolute;left:6px;top:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;
               min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;}
   .gcell.quizcell{font-size:clamp(30px,7vh,58px);background:linear-gradient(180deg,#f3e8ff,#d8b4fe);}
+  .gcell.off{opacity:.45;pointer-events:none}
+  .gcell.donecell::after{content:'✅';position:absolute;right:6px;bottom:6px;font-size:clamp(20px,4vh,30px)}
+
+  /* ---------- GRID MODE: every treatment on screen, free order ---------- */
+  #gridmode{position:fixed;inset:0;z-index:1040;display:none;flex-direction:column;padding:12px 16px;
+            background:linear-gradient(180deg,#bfe6ff 0%,#d8f1ff 45%,#eafaf1 100%);}
+  #gridmode.show{display:flex;}
+  #gmhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:10px;flex-wrap:wrap;}
+  #gmhead b{font-size:clamp(16px,3vh,24px);font-weight:900;}
+  #gmcount{margin-left:auto;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:900;font-size:clamp(12px,2vh,16px);}
+  #gmgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start;padding-bottom:8px;}
+  @media(max-width:720px){#gmgrid{grid-template-columns:repeat(3,1fr)}}
+  #gmq{flex:1;min-height:0;display:none;flex-direction:column;gap:clamp(8px,1.6vh,14px);align-items:center;justify-content:center;width:100%;max-width:900px;margin:0 auto;}
+  #gmq.show{display:flex}
+  #gmq .picbox img{max-height:32vh}
   .tbtn{cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;font-weight:900;font-size:clamp(12px,1.9vh,16px);box-shadow:0 3px 0 rgba(43,43,58,.25);font-family:inherit;}
   .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(43,43,58,.25);}
 
@@ -132,7 +147,8 @@
   <div id="topbar">
     <div id="logo">🏥 Medical Treatments<small>GE8 · U5C20 · name it &amp; quiz</small></div>
     <span id="prog">🏥 Getting ready…</span>
-    <button id="gridbtn" class="tbtn" title="Jump to any picture">🗂️ Grid</button>
+    <button id="gridbtn" class="tbtn" title="Jump to any picture">🗂️ Jump</button>
+    <button id="gmbtn" class="tbtn" title="Grid mode — all pictures on screen, free order">▦ Grid mode</button>
     <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
   </div>
   <div id="stage"></div>
@@ -147,6 +163,12 @@
   </div>
 </div>
 
+<div id="gridmode">
+  <div id="gmhead"><b>▦ Grid mode — pick any picture!</b><span id="gmcount"></span><button id="gmclose" class="tbtn">✕</button></div>
+  <div id="gmgrid"></div>
+  <div id="gmq"></div>
+</div>
+
 <div id="overlay">
   <div id="titlecard">
     <h1>🏥 Medical <span class="q">Treatments</span></h1>
@@ -155,6 +177,7 @@
       <li>👀 Look at the picture.</li>
       <li>🗣️ Everyone asks: <b>“What is this?”</b></li>
       <li>👆 Tap the right word — then read it together!</li>
+      <li>▦ Try <b>Grid mode</b> (top bar): all pictures on screen, any order — great for a team race!</li>
       <li>📝 At the end: <b>Quiz time!</b> Be the doctor.</li>
     </ul>
     <div id="structs">
@@ -380,6 +403,81 @@ function closeGrid(){ $("gridpanel").classList.remove("show"); }
 $("gridbtn").addEventListener("click",()=>{ if(!deck.length) return; sTap(); openGrid(); });
 $("closegrid").addEventListener("click",()=>{ sTap(); closeGrid(); });
 $("gridpanel").addEventListener("click",e=>{ if(e.target===$("gridpanel")) closeGrid(); });
+
+/* ---------- GRID MODE: every treatment on screen, free order ----------
+   All 11 pictures at once — tap one, the class asks "What is this?",
+   tap the right word, ✅ marks it done. Perfect for a fast review or
+   a team race. Quiz stays in the normal flow. */
+let gmDone=new Set(), gmAnswered=false;
+function openGM(){
+  if($("overlay").style.display!=="none"){ $("overlay").style.display="none"; buildDeck(); idx=0; }
+  gmDone=new Set();
+  renderGMGrid();
+  $("gmq").classList.remove("show");
+  $("gmgrid").style.display="";
+  $("gridmode").classList.add("show");
+  sPop();
+}
+function closeGM(){ $("gridmode").classList.remove("show"); }
+function renderGMGrid(){
+  $("gmcount").textContent="✅ "+gmDone.size+" / "+TREATMENTS.length;
+  const wrap=$("gmgrid"); wrap.innerHTML="";
+  TREATMENTS.forEach((t,i)=>{
+    const c=document.createElement("div");
+    c.className="gcell"+(gmDone.has(i)?" donecell off":"");
+    c.innerHTML='<span class="num">'+(i+1)+'</span><img src="'+t.img+'" alt="">';
+    c.onclick=()=>{ if(!gmDone.has(i)) gmAsk(i); };
+    wrap.appendChild(c);
+  });
+  if(gmDone.size>=TREATMENTS.length){
+    const win=document.createElement("div");
+    win.className="center"; win.style.gridColumn="1/-1"; win.style.padding="8px 0";
+    win.innerHTML='<div class="bigtitle" style="color:#2e9e5b;">🏆 All pictures done!</div>';
+    wrap.appendChild(win);
+    const b=document.createElement("button"); b.className="mbtn purple"; b.style.gridColumn="1/-1";
+    b.textContent="📝 Now the quiz!";
+    b.onclick=()=>{ sTap(); closeGM(); idx=1+TREATMENTS.length; render(); };
+    wrap.appendChild(b);
+    const r=document.createElement("button"); r.className="mbtn gray"; r.style.gridColumn="1/-1";
+    r.textContent="🔄 Play the grid again";
+    r.onclick=()=>{ sTap(); gmDone=new Set(); renderGMGrid(); };
+    wrap.appendChild(r);
+  }
+}
+function gmAsk(i){
+  const t=TREATMENTS[i]; gmAnswered=false;
+  $("gmgrid").style.display="none";
+  const q=$("gmq"); q.className="show";
+  const opts=shuffled([t.answer,...t.wrong]);
+  q.innerHTML='<div class="picbox"><img src="'+t.img+'" alt=""></div>'+
+    '<h2>🤔 What is this?</h2><div class="opts" id="gmopts"></div>'+
+    '<button class="tbtn" id="gmback">⬅ Back to grid</button>';
+  $("gmback").onclick=()=>{ sTap(); q.classList.remove("show"); $("gmgrid").style.display=""; };
+  const box=$("gmopts");
+  opts.forEach(o=>{
+    const b=document.createElement("button"); b.className="obtn"; b.textContent=o;
+    b.onclick=()=>{
+      if(gmAnswered)return;
+      if(o===t.answer){
+        gmAnswered=true; b.classList.add("correct");
+        [...box.querySelectorAll(".obtn")].forEach(x=>x.disabled=true);
+        sGood(); burst(26); emojiBurst(10);
+        gmDone.add(i);
+        $("gmcount").textContent="✅ "+gmDone.size+" / "+TREATMENTS.length;
+        if(gmDone.size>=TREATMENTS.length) setTimeout(()=>{ sWin(); burst(90); emojiBurst(24); },600);
+        setTimeout(()=>{ q.classList.remove("show"); renderGMGrid(); $("gmgrid").style.display=""; },1300);
+      }else{
+        b.classList.add("wrong"); b.disabled=true; sBad();
+        document.body.classList.add("shake"); $("flash").classList.add("on");
+        setTimeout(()=>{document.body.classList.remove("shake"); $("flash").classList.remove("on"); b.classList.remove("wrong"); b.disabled=false;},550);
+      }
+    };
+    box.appendChild(b);
+  });
+  sWhoosh();
+}
+$("gmbtn").addEventListener("click",openGM);
+$("gmclose").addEventListener("click",()=>{ sTap(); closeGM(); });
 
 $("startbtn").addEventListener("click",()=>{
   $("overlay").style.display="none";
