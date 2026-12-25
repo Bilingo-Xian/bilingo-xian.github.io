@@ -396,7 +396,18 @@ img { max-width: 100%; }
   align-items: center; justify-content: center;
 }
 .viewer.open { display: flex; }
-.viewer img { max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 60px rgb(0 0 0 / .6); }
+.viewer img { max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 60px rgb(0 0 0 / .6);
+  transition: transform .18s ease; }
+.viewer .v-zoom {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px;
+}
+.viewer .v-zoom button {
+  min-width: 52px; height: 52px; font-size: 1.6rem; font-weight: 800; line-height: 1;
+  background: rgb(255 255 255 / .16); color: #fff; border: 0; border-radius: 999px;
+  cursor: pointer; transition: background .15s;
+}
+.viewer .v-zoom button:hover { background: rgb(255 255 255 / .32); }
 .viewer .v-count {
   position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
   color: #fff; font-weight: 800; font-family: 'Fredoka', sans-serif; font-size: 1rem;
@@ -416,7 +427,7 @@ img { max-width: 100%; }
   position: absolute; top: 14px; right: 16px; transform: none;
   width: 48px; height: 48px; font-size: 1.5rem;
 }
-.viewer .v-name { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #cbd5e1; font-size: .8rem; font-weight: 700; }
+.viewer .v-name { position: absolute; bottom: 16px; left: 16px; color: #cbd5e1; font-size: .8rem; font-weight: 700; }
 
 /* ---------- floating zoom + fullscreen controls (site-wide) ---------- */
 .bilingo-ui {

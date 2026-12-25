@@ -288,6 +288,15 @@ body.ph-embedded .phonics-wrap { padding-top:6px; }
   }
 })();
 </script>
+<div class="viewer" id="viewer">
+  <span class="v-count" id="viewer-count"></span>
+  <button class="v-close v-arrow" id="viewer-close" style="width:44px;height:44px">×</button>
+  <button class="v-arrow v-prev" id="viewer-prev" aria-label="Previous picture">◀</button>
+  <img id="viewer-img" alt="">
+  <button class="v-arrow v-next" id="viewer-next" aria-label="Next picture">▶</button>
+  <span class="v-name" id="viewer-name"></span>
+  <div class="v-zoom"><button type="button" id="viewer-zoomout" aria-label="Smaller">−</button><button type="button" id="viewer-zoomin" aria-label="Bigger">+</button></div>
+</div>
 <script src="assets/site.js"></script>
 </body>
 </html>

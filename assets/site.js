@@ -81,16 +81,22 @@
   }
 
   /* ---------------- picture viewer ---------------- */
-  var viewer, vImg, vCount, vName, vPrev, vNext, vClose
-  var curSet = null, curIdx = 0
+  var viewer, vImg, vCount, vName, vPrev, vNext, vClose, vZoomIn, vZoomOut
+  var curSet = null, curIdx = 0, vZoom = 1
 
   function setOf(code) {
     var s = window.PICSETS && window.PICSETS[code]
     return s && s.length ? s : null
   }
 
+  function applyZoom() {
+    vImg.style.transform = 'scale(' + vZoom + ')'
+  }
+
   function render() {
     var src = curSet[curIdx]
+    vZoom = 1
+    applyZoom()
     vImg.src = src
     vCount.textContent = (curIdx + 1) + ' / ' + curSet.length
     var parts = src.split('/')
@@ -133,10 +139,14 @@
     vPrev = document.getElementById('viewer-prev')
     vNext = document.getElementById('viewer-next')
     vClose = document.getElementById('viewer-close')
+    vZoomIn = document.getElementById('viewer-zoomin')
+    vZoomOut = document.getElementById('viewer-zoomout')
     if (viewer) {
       vPrev.addEventListener('click', function () { step(-1) })
       vNext.addEventListener('click', function () { step(1) })
       vClose.addEventListener('click', closeViewer)
+      if (vZoomIn) vZoomIn.addEventListener('click', function () { vZoom = Math.min(4, vZoom + 0.25); applyZoom() })
+      if (vZoomOut) vZoomOut.addEventListener('click', function () { vZoom = Math.max(0.5, vZoom - 0.25); applyZoom() })
       viewer.addEventListener('click', function (e) { if (e.target === viewer) closeViewer() })
       document.addEventListener('keydown', function (e) {
         if (!viewer.classList.contains('open')) return
