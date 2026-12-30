@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Shop Is It? — NCC1-4 U34</title>
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;
+    background:linear-gradient(160deg,#e8f6ff,#fff6e8);
+    min-height:100vh; color:#333;
+  }
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 20px;}
+  .brand{font-size:1.4rem; font-weight:bold; color:#2b5ea7;}
+  .brand small{display:block; font-size:.8rem; color:#7a8aa0; font-weight:normal;}
+  .hdr-right{display:flex; align-items:center; gap:12px;}
+  #stars{font-size:1.25rem; font-weight:bold; background:#fff; border-radius:999px; padding:6px 16px; box-shadow:0 3px 0 #d9e2ec;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 16px 30px;}
+
+  /* ---------- CARD MODE (default) ---------- */
+  #cardView .pic-frame{
+    height:52vh; min-height:260px; border-radius:24px; overflow:hidden;
+    border:6px solid #fff; box-shadow:0 10px 30px rgba(43,94,167,.25);
+  }
+  #cardView .pic-frame img{width:100%; height:100%; object-fit:cover; display:block;}
+  .qzone{text-align:center; padding-top:14px;}
+  .qtext{font-size:1.6rem; font-weight:bold; color:#2b5ea7; margin-bottom:2px;}
+  .qsub{color:#98a4b5; font-size:.95rem; margin-bottom:10px;}
+
+  .opts4,.opts3{display:grid; gap:10px; max-width:660px; margin:0 auto;}
+  .opts4{grid-template-columns:1fr 1fr;}
+  .opts3{grid-template-columns:1fr 1fr 1fr;}
+  .opt{
+    font-family:inherit; font-size:1.15rem; font-weight:bold; padding:14px 10px;
+    border:none; border-radius:16px; background:#fff; color:#2b5ea7;
+    box-shadow:0 4px 0 #d9e2ec; cursor:pointer; transition:transform .12s, opacity .2s;
+  }
+  .opt:hover{transform:translateY(-2px);}
+  .opt.right{background:#51cf66; color:#fff; box-shadow:0 4px 0 #2f9e44; animation:pop .3s;}
+  .opt.wrong{background:#ff6b6b; color:#fff; box-shadow:0 4px 0 #c92a2a; animation:shake .3s;}
+  .opt.dim{opacity:.35;}
+  @keyframes pop{50%{transform:scale(1.08);}}
+  @keyframes shake{25%{transform:translateX(-5px);} 75%{transform:translateX(5px);}}
+
+  .sentence{
+    margin:14px auto 0; max-width:760px; font-size:1.35rem; font-weight:bold; color:#e65100;
+    background:#fff8e1; border:3px dashed #ffb300; border-radius:16px; padding:12px 18px;
+    opacity:0; transform:scale(.92); transition:.25s;
+  }
+  .sentence.show{opacity:1; transform:scale(1);}
+
+  .btn{
+    font-family:inherit; font-size:1.2rem; font-weight:bold; color:#fff; border:none;
+    border-radius:999px; padding:12px 30px; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.18); margin-top:14px;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:none;}
+  .btn.teal{background:#2ec4b6;} .btn.orange{background:#ff9f43;} .btn.blue{background:#5b8def;}
+  #mode-btn{margin-top:0; font-size:1rem; padding:9px 18px;}
+  #next-btn{display:none; font-size:1.4rem; padding:14px 44px;}
+
+  /* ---------- GRID MODE ---------- */
+  #gridView{display:none;}
+  #gridView .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px;}
+  .tile{
+    position:relative; border-radius:18px; overflow:hidden; cursor:pointer;
+    border:5px solid #fff; box-shadow:0 6px 16px rgba(43,94,167,.18);
+    transition:transform .15s; aspect-ratio:4/3;
+  }
+  .tile:hover{transform:scale(1.03);}
+  .tile img{width:100%; height:100%; object-fit:cover; display:block;}
+  .tile .badge{position:absolute; top:8px; right:8px; font-size:1.6rem; display:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));}
+  .tile.done .badge{display:block;}
+  .tile .label{
+    position:absolute; left:0; right:0; bottom:0; padding:6px 10px; font-weight:bold; color:#fff;
+    background:linear-gradient(transparent, rgba(0,0,0,.65)); opacity:0; transition:.2s;
+  }
+  .tile.done .label{opacity:1;}
+
+  /* question overlay (grid mode) */
+  .qov{position:fixed; inset:0; z-index:60; background:rgba(30,45,70,.55); display:none; align-items:center; justify-content:center; padding:18px;}
+  .qov.show{display:flex;}
+  .qcard{background:#fff; border-radius:26px; max-width:720px; width:100%; max-height:92vh; overflow:auto; padding:18px; text-align:center;}
+  .qcard img{width:100%; height:38vh; min-height:200px; object-fit:cover; border-radius:16px;}
+  #back-btn{display:none;}
+
+  /* ---------- TITLE OVERLAY ---------- */
+  #startOv{
+    position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#2ec4b6,#5b8def); padding:20px; cursor:pointer;
+  }
+  #startOv .ov-card{
+    background:#fff; border-radius:28px; max-width:660px; width:100%; padding:30px 28px;
+    text-align:center; box-shadow:0 16px 50px rgba(0,0,0,.25); max-height:92vh; overflow:auto;
+  }
+  #startOv h1{margin:.1em 0; font-size:2rem;}
+  #startOv .howto{text-align:left; margin:14px auto; max-width:500px; font-size:1.05rem; line-height:1.7;}
+  #startOv .structs{
+    background:#fff8e1; border:3px dashed #ffb300; border-radius:16px; padding:12px 16px;
+    margin:14px auto; max-width:540px; font-size:1.05rem; line-height:1.8; text-align:left;
+  }
+  #startOv .structs b{color:#e65100;}
+  #startOv .tapstart{margin-top:12px; font-size:1.15rem; font-weight:bold; color:#5b8def; animation:blink 1.2s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  .confetti{position:fixed; top:-40px; font-size:1.8rem; z-index:120; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.7;}}
+
+  details.teacher{
+    margin-top:24px; background:#fffdf5; border:3px dashed #ff9f43; border-radius:18px;
+    padding:14px 18px; text-align:left;
+  }
+  details.teacher summary{font-weight:bold; cursor:pointer;}
+  details.teacher li{margin:.5em 0; font-size:.95rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🏪 Which Shop Is It?
+    <small>NCC1-4 · Unit 34 · the chemist's / the florist's / Grandma's…</small>
+  </div>
+  <div class="hdr-right">
+    <button class="btn blue" id="mode-btn">🔲 Grid mode</button>
+    <div id="stars">⭐ 0</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- CARD MODE (default): one big picture + Next -->
+  <div id="cardView">
+    <div class="pic-frame"><img id="c-img" src="" alt="mystery place"></div>
+    <div class="qzone">
+      <div class="qtext" id="c-qtext"></div>
+      <div class="qsub" id="c-qsub"></div>
+      <div id="c-opts"></div>
+      <div class="sentence" id="c-sentence"></div>
+      <button class="btn teal" id="next-btn">▶ Next picture</button>
+    </div>
+  </div>
+
+  <!-- GRID MODE: all 14 tiles -->
+  <div id="gridView">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <details class="teacher">
+    <summary>🧑‍🏫 How to run it in class</summary>
+    <ul>
+      <li><b>Basic (card mode):</b> big picture up → students say which shop it is out loud → tap the name → "What can you do there?" → tap → everyone says the sentence together → ▶ Next.</li>
+      <li><b>Sentence round:</b> after each reveal, the class chants the full sentence: <i>"I can buy some medicine at the chemist's!"</i></li>
+      <li><b>Grid mode (top-right button):</b> all 14 pictures at once — tap any tile to open its questions. Great for a speed round: teacher taps a tile, first student/team to shout the correct shop name wins the tap.</li>
+      <li><b>Personalize:</b> after a card — <i>"Do you go to the newsagent's? What can you buy at the stationer's? Who takes you to the hairdresser's? What do you do at Grandma's?"</i></li>
+      <li><b>Trap talk:</b> Grandma's and Oliver's are NOT shops — let the class notice: <i>"Wait… you can't BUY anything at Grandma's!"</i> 😄</li>
+    </ul>
+  </details>
+</div>
+
+<!-- question overlay (grid mode) -->
+<div class="qov" id="qov">
+  <div class="qcard">
+    <img id="q-img" src="" alt="mystery picture">
+    <div class="qtext" id="q-text"></div>
+    <div class="qsub" id="q-sub"></div>
+    <div id="q-opts"></div>
+    <div class="sentence" id="q-sentence"></div>
+    <button class="btn orange" id="back-btn">✅ Back to the grid</button>
+  </div>
+</div>
+
+<!-- title overlay -->
+<div id="startOv">
+  <div class="ov-card">
+    <h1>🏪 Which Shop Is It?</h1>
+    <div style="color:#777;">14 mystery places — 12 shops and 2 houses!</div>
+    <ol class="howto">
+      <li>Look at the big picture. Which shop is it? 🤔</li>
+      <li>Say your guess, then <b>tap the name</b>.</li>
+      <li><b>What can you do there?</b> Tap the action.</li>
+      <li>Say it together: <b>"I can buy some flowers at the florist's!"</b></li>
+      <li>Tap <b>▶ Next</b> for the next mystery place — 14 in total!</li>
+      <li>Teacher tip: the <b>🔲 Grid mode</b> button shows all pictures at once.</li>
+    </ol>
+    <div class="structs">
+      🎯 <b>Target language:</b><br>
+      "Which shop is it?" — "<b>It's the chemist's.</b>"<br>
+      "What can you do at the chemist's?" — "<b>I can buy some medicine at the chemist's.</b>"<br>
+      "Where are you?" — "<b>I'm at Grandma's!</b>"
+    </div>
+    <div class="tapstart">👆 Tap anywhere to start!</div>
+  </div>
+</div>
+
+<script>
+const SHOPS = [
+  {id:'chemist',     name:"the chemist's",     place:'shop', action:'buy some medicine'},
+  {id:'florist',     name:"the florist's",     place:'shop', action:'buy some flowers'},
+  {id:'jeweller',    name:"the jeweller's",    place:'shop', action:'buy a beautiful ring'},
+  {id:'newsagent',   name:"the newsagent's",   place:'shop', action:'buy a newspaper'},
+  {id:'fishmonger',  name:"the fishmonger's",  place:'shop', action:'buy some fresh fish'},
+  {id:'stationer',   name:"the stationer's",   place:'shop', action:'buy pens and paper'},
+  {id:'confectioner',name:"the confectioner's",place:'shop', action:'buy some sweets'},
+  {id:'doctor',      name:"the doctor's",      place:'shop', action:'see the doctor'},
+  {id:'dentist',     name:"the dentist's",     place:'shop', action:'fix a bad tooth'},
+  {id:'vet',         name:"the vet's",         place:'shop', action:'help my sick pet'},
+  {id:'hairdresser', name:"the hairdresser's", place:'shop', action:'get a haircut'},
+  {id:'drycleaner',  name:"the dry cleaner's", place:'shop', action:'clean your coat'},
+  {id:'grandma',     name:"Grandma's",         place:'house', action:'eat yummy cookies'},
+  {id:'oliver',      name:"Oliver's",          place:'house', action:'play with Oliver'}
+];
+
+let stars = 0, AC = null;
+const doneSet = new Set();
+const $ = id => document.getElementById(id);
+
+/* ---------- sounds (tap-safe: only fire after user taps) ---------- */
+function tone(freq, dur, when=0, type='sine', vol=.16){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=freq; o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime+when;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const goodSfx=()=>{tone(523,.12);tone(659,.12,.1);tone(784,.2,.2);};
+const badSfx=()=>tone(196,.25,0,'square',.1);
+const winSfx=()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.18,i*.13));
+const tapSfx=()=>tone(700,.06,0,'triangle',.08);
+
+function addStars(n){ stars+=n; $('stars').textContent='⭐ '+stars; }
+function confetti(){
+  const em=['🎉','⭐','🌟','✨','🏪','🍬'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');
+    s.className='confetti'; s.textContent=em[Math.floor(Math.random()*em.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),3800);
+  }
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sample(arr,n,exclude){
+  const pool=shuffle(arr.filter(x=>!exclude.includes(x)));
+  return pool.slice(0,n);
+}
+
+/* ---------- shared question flow ----------
+   V points at the active view's elements (card mode or grid overlay) */
+let cur=null, firstTry=true, V=null;
+
+function setView(prefix){ // 'c' or 'q'
+  V = prefix==='c'
+    ? { img:$('c-img'), text:$('c-qtext'), sub:$('c-qsub'), opts:$('c-opts'), sentence:$('c-sentence'), done:$('next-btn') }
+    : { img:$('q-img'), text:$('q-text'),  sub:$('q-sub'),  opts:$('q-opts'), sentence:$('q-sentence'), done:$('back-btn') };
+}
+
+function startQuestions(s, prefix){
+  cur=s; firstTry=true; setView(prefix);
+  V.img.src=`assets/${s.id}.jpg`;
+  V.sentence.className='sentence'; V.sentence.textContent='';
+  V.done.style.display='none';
+  renderQ1();
+}
+function renderQ1(){
+  V.text.textContent = cur.place==='shop' ? 'Which shop is it? 🏪' : 'Whose house is it? 🏠';
+  V.sub.textContent='Say your guesses first… then tap!';
+  const box=V.opts; box.className='opts4'; box.innerHTML='';
+  const wrongs=sample(SHOPS.map(x=>x.name),3,[cur.name]);
+  shuffle([cur.name,...wrongs]).forEach(name=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=name;
+    b.onclick=()=>answerName(b,name);
+    box.appendChild(b);
+  });
+}
+function answerName(btn,name){
+  if(name===cur.name){
+    btn.classList.add('right');
+    [...V.opts.children].forEach(b=>{ if(b!==btn && !b.classList.contains('wrong')) b.classList.add('dim'); b.disabled=true; });
+    if(firstTry) addStars(1);
+    goodSfx();
+    setTimeout(renderQ2, 900);
+  }else{
+    firstTry=false;
+    btn.classList.add('wrong'); btn.disabled=true;
+    badSfx();
+  }
+}
+function renderQ2(){
+  firstTry=true;
+  V.text.textContent=`What can you do at ${cur.name}? 🤔`;
+  V.sub.textContent='Think first… then tap!';
+  const box=V.opts; box.className='opts3'; box.innerHTML='';
+  const wrongs=sample(SHOPS.map(x=>x.action),2,[cur.action]);
+  shuffle([cur.action,...wrongs]).forEach(act=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=act;
+    b.onclick=()=>answerAction(b,act);
+    box.appendChild(b);
+  });
+}
+function answerAction(btn,act){
+  if(act===cur.action){
+    btn.classList.add('right');
+    [...V.opts.children].forEach(b=>{ if(b!==btn && !b.classList.contains('wrong')) b.classList.add('dim'); b.disabled=true; });
+    if(firstTry) addStars(1);
+    goodSfx(); confetti();
+    V.sentence.textContent=`🗣️ "I can ${cur.action} at ${cur.name}!"`;
+    V.sentence.className='sentence show';
+    V.done.style.display='inline-block';
+    doneSet.add(cur.id);
+    const tile=document.getElementById('tile-'+cur.id);
+    if(tile) tile.classList.add('done');
+    if(doneSet.size===SHOPS.length) setTimeout(()=>{ winSfx(); confetti(); }, 600);
+  }else{
+    firstTry=false;
+    btn.classList.add('wrong'); btn.disabled=true;
+    badSfx();
+  }
+}
+
+/* ---------- CARD MODE (default) ---------- */
+let deck=[], deckIdx=0;
+function newDeck(){ deck=shuffle(SHOPS.slice()); deckIdx=0; }
+function showCard(){
+  startQuestions(deck[deckIdx], 'c');
+  const nb=$('next-btn');
+  nb.textContent = deckIdx===deck.length-1 ? '🎉 Finish!' : '▶ Next picture';
+}
+$('next-btn').onclick=()=>{
+  tapSfx();
+  if(deckIdx>=deck.length-1){
+    winSfx(); confetti();
+    newDeck();
+    doneSet.clear();
+    buildGrid();
+    showCard();
+  }else{
+    deckIdx++; showCard();
+  }
+};
+
+/* ---------- GRID MODE ---------- */
+function buildGrid(){
+  const g=$('grid'); g.innerHTML='';
+  shuffle(SHOPS.slice()).forEach(s=>{
+    const t=document.createElement('div');
+    t.className='tile'+(doneSet.has(s.id)?' done':'');
+    t.id='tile-'+s.id;
+    t.innerHTML=`<img src="assets/${s.id}.jpg" alt="">
+      <div class="badge">✅</div>
+      <div class="label">${s.name}</div>`;
+    t.onclick=()=>{ tapSfx(); startQuestions(s,'q'); $('qov').classList.add('show'); };
+    g.appendChild(t);
+  });
+}
+$('back-btn').onclick=()=>{ tapSfx(); $('qov').classList.remove('show'); };
+
+/* ---------- mode toggle ---------- */
+let mode='card';
+$('mode-btn').onclick=()=>{
+  tapSfx();
+  mode = mode==='card' ? 'grid' : 'card';
+  $('cardView').style.display = mode==='card' ? 'block' : 'none';
+  $('gridView').style.display = mode==='grid' ? 'block' : 'none';
+  $('mode-btn').textContent = mode==='card' ? '🔲 Grid mode' : '🖼️ Card mode';
+  if(mode==='grid') buildGrid();
+};
+
+/* ---------- start ---------- */
+$('startOv').onclick=()=>{ tapSfx(); $('startOv').style.display='none'; };
+newDeck(); buildGrid(); showCard();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Those Were the Days! — NCC1-6 U67 · used to</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; min-height:100vh; color:#2d2a32;
+    font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;
+    background:linear-gradient(135deg,#fdf1e0,#efe6ff);
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 22px; background:rgba(255,255,255,.75); backdrop-filter:blur(6px);
+    position:sticky; top:0; z-index:50; box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  header .brand{font-size:1.1rem; font-weight:bold;}
+  header .brand small{display:block; font-size:.7rem; color:#777; font-weight:normal;}
+  .hbtns{display:flex; gap:8px;}
+  .hbtn{
+    border:none; border-radius:999px; padding:9px 18px; font-size:.95rem; font-weight:bold;
+    cursor:pointer; font-family:inherit; background:#fff; color:#2d2a32;
+    box-shadow:0 3px 0 rgba(0,0,0,.10); transition:transform .1s;
+  }
+  .hbtn:hover{transform:scale(1.05);}
+  .wrap{max-width:1380px; margin:0 auto; padding:20px 16px 70px; text-align:center;}
+  .card-box{
+    background:#fff; border-radius:26px; padding:18px;
+    box-shadow:0 8px 22px rgba(60,60,90,.12);
+    display:flex; gap:20px; align-items:stretch; text-align:center;
+  }
+  .pic-col{flex:0 0 63%; min-width:0;}
+  .pic-frame{border-radius:18px; overflow:hidden; cursor:pointer; position:relative; height:100%;}
+  .pic-frame img{width:100%; height:100%; display:block; border-radius:18px; object-fit:cover;}
+  .cat-badge{
+    position:absolute; top:12px; left:12px; font-size:.85rem; font-weight:bold;
+    padding:6px 14px; border-radius:999px; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25);
+    visibility:hidden;
+  }
+  .cat-badge.show{visibility:visible; animation:pop .3s ease;}
+  .side{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:10px;}
+  .counter{font-size:.95rem; color:#888;}
+  .mystery{font-size:1.15rem; font-weight:bold; color:#b0aac8; margin:6px 0 2px;}
+  .hint{color:#888; font-size:.9rem; line-height:1.5;}
+  .hint-row{display:flex; gap:10px; justify-content:center; margin-top:4px;}
+  .hintbtn{
+    border:2px dashed #ffb84d; background:#fffaf0; color:#b57800;
+    border-radius:999px; padding:9px 16px; font-size:.95rem; font-weight:bold;
+    font-family:inherit; cursor:pointer; transition:transform .08s, opacity .15s;
+  }
+  .hintbtn:hover{transform:scale(1.05);}
+  .hintbtn:disabled{opacity:.3; cursor:default; transform:none; border-style:solid;}
+  .keyword{
+    font-size:1.5rem; font-weight:bold; margin:4px 0 0; display:none; color:#b57800;
+  }
+  .keyword.show{display:block; animation:pop .3s ease;}
+  .btn{
+    border:none; border-radius:999px; padding:12px 20px; font-size:1rem; font-weight:bold;
+    cursor:pointer; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.15); font-family:inherit;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:none;}
+  .btn.orange{background:#ff9f43;} .btn.ghost{background:#fff; color:#2d2a32; box-shadow:0 4px 0 rgba(0,0,0,.08);}
+  .btn.big{font-size:1.15rem; padding:14px 26px; background:#a55eea;}
+  .reveal{
+    margin:6px auto 0; max-width:480px; border-radius:16px; padding:14px 16px; font-size:1.35rem;
+    display:none; font-weight:bold; line-height:1.45;
+  }
+  .reveal.show{display:block; background:#e6ffe6; color:#1c7a1c; border:3px solid #3ddc84; animation:pop .3s ease;}
+  .reveal .usedto{color:#a55eea; background:#f6f0ff; padding:0 8px; border-radius:8px;}
+  @keyframes pop{from{opacity:0; transform:scale(.95);} to{opacity:1; transform:none;}}
+  .nav-row{display:flex; justify-content:space-between; margin-top:6px; gap:8px;}
+  .confetti{position:fixed; top:-40px; font-size:1.8rem; z-index:100; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.7;}}
+  .legend{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:4px;}
+  .legend span{font-size:.75rem; font-weight:bold; color:#fff; padding:4px 11px; border-radius:999px;}
+  /* grid overlay */
+  #grid-overlay{
+    display:none; position:fixed; inset:0; z-index:80; overflow-y:auto;
+    background:rgba(253,246,238,.97); padding:80px 24px 40px;
+  }
+  #grid-overlay.open{display:block;}
+  .grid-title{text-align:center; font-size:1.5rem; font-weight:bold; margin-bottom:18px;}
+  .pic-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    gap:14px; max-width:1100px; margin:0 auto;
+  }
+  .gcell{
+    border-radius:14px; overflow:hidden; cursor:pointer; position:relative;
+    box-shadow:0 4px 12px rgba(60,60,90,.15); transition:transform .12s; background:#fff;
+  }
+  .gcell:hover{transform:scale(1.04);}
+  .gcell img{width:100%; aspect-ratio:3/2; object-fit:cover; display:block;}
+  .gcell .gnum{
+    position:absolute; top:8px; left:8px; background:rgba(0,0,0,.65); color:#fff;
+    font-size:.8rem; font-weight:bold; padding:3px 10px; border-radius:999px;
+  }
+  .gcell .gcat{position:absolute; bottom:0; left:0; right:0; height:6px;}
+  #grid-close{position:fixed; top:18px; right:22px; z-index:90;}
+  /* lightbox */
+  #lightbox{
+    display:none; position:fixed; inset:0; z-index:120; cursor:zoom-out;
+    background:rgba(20,16,30,.93); padding:3vh 3vw;
+  }
+  #lightbox.open{display:flex; align-items:center; justify-content:center;}
+  #lightbox img{
+    max-width:100%; max-height:100%; border-radius:14px; object-fit:contain;
+    box-shadow:0 20px 60px rgba(0,0,0,.6); animation:pop .25s ease;
+  }
+  #lightbox .lb-cap{
+    position:fixed; bottom:4vh; left:50%; transform:translateX(-50%);
+    color:#fff; font-size:.95rem; opacity:.75; font-weight:bold; pointer-events:none;
+  }
+  details.teacher{
+    margin-top:24px; background:#fffdf5; border:3px dashed #ff9f43; border-radius:18px;
+    padding:14px 18px; text-align:left; max-width:1150px;
+  }
+  details.teacher summary{font-weight:bold; cursor:pointer;}
+  details.teacher li{margin:.5em 0; font-size:.95rem;}
+  @media (max-width:820px){
+    .card-box{flex-direction:column;}
+    .pic-col{flex:none;}
+    .pic-frame img{aspect-ratio:3/2;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💭 Those Were the Days!
+    <small>NCC1-6 · Unit 67 · used to be / used to do</small>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" id="grid-open">▦ All pics</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card-box">
+    <div class="pic-col">
+      <div class="pic-frame" onclick="openLightbox()">
+        <img id="pic" src="" alt="flashcard">
+        <span class="cat-badge" id="cat"></span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="counter" id="counter"></div>
+      <p class="mystery" id="mystery">❓ What did they use to do?</p>
+      <p class="keyword" id="keyword"></p>
+      <div class="hint-row">
+        <button class="hintbtn" id="hint1">💡 Hint · a keyword</button>
+      </div>
+      <p class="hint">1️⃣ Look at the dream bubble 💭 (tap the picture to see it big 🔍)<br>2️⃣ Say the sentence with <b>used to</b><br>3️⃣ Tap ☁️ Reveal to check!</p>
+      <button class="btn big" id="revealbtn">☁️ Reveal the phrase</button>
+      <div class="reveal" id="reveal"></div>
+      <div class="nav-row">
+        <button class="btn ghost" id="prev">⟵ Back</button>
+        <button class="btn orange" id="shuffle">🔀 Shuffle</button>
+        <button class="btn ghost" id="next">Next ⟶</button>
+      </div>
+      <div class="legend">
+        <span style="background:#ff9f43;">used to DO (action)</span>
+        <span style="background:#a55eea;">used to BE / HAVE / LIVE (state)</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="teacher">
+    <summary>🧑‍🏫 How to run it in class</summary>
+    <ul>
+      <li><b>The elicit:</b> point at the bubble — <i>"What does he dream about?"</i> (football!) → <i>"Does he play football NOW? Is he too old?"</i> (yes, too old!) → <i>"So, he played football before, but not now. He USED TO play football."</i> Then hit ☁️ Reveal to confirm.</li>
+      <li><b>DO vs STATE:</b> after a few cards, sort them — open ▦ All pics and ask <i>"Which ones are ACTIONS (used to do) and which are STATES (used to be / have / live)?"</i> (colored strip gives it away — or covers it, if you want them to argue first 😄)</li>
+      <li><b>Flip it negative:</b> after each reveal — <i>"Does he play football now? No! He DOESN'T play football now. He USED TO play football."</i> Bonus: <i>"He didn't use to be old!"</i> 😄</li>
+      <li><b>Chain questions:</b> pick a card, students ask each other — <i>"Did she use to be a pilot?" "Yes, she did!"</i></li>
+      <li><b>Personalize:</b> <i>"And YOU? What did you use to do when you were five? Did you use to cry at school? Did you use to believe in Santa?"</i> — this is where the real talking happens.</li>
+    </ul>
+  </details>
+</div>
+
+<div id="grid-overlay">
+  <button class="hbtn" id="grid-close">✕ Close</button>
+  <div class="grid-title">Pick a dreamer 👇 <span style="font-size:.9rem; color:#888;">(colored strip = action or state)</span></div>
+  <div class="pic-grid" id="pic-grid"></div>
+</div>
+
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lb-img" src="" alt="dreamer">
+  <div class="lb-cap">tap anywhere to close ✕</div>
+</div>
+
+<script>
+const CATS = {
+  do:   {label:"used to DO 🏃",   color:"#ff9f43"},
+  state:{label:"used to BE 💭",   color:"#a55eea"}
+};
+const CARDS = [
+  {img:'pics/01-football.jpg', cat:'do',    key:'⚽ football',        phrase:'He <span class="usedto">used to</span> play football.'},
+  {img:'pics/02-dancer.jpg',   cat:'state', key:'🩰 a dancer',        phrase:'She <span class="usedto">used to</span> be a dancer.'},
+  {img:'pics/03-guitar.jpg',   cat:'do',    key:'🎸 the guitar',      phrase:'He <span class="usedto">used to</span> play the guitar in a band.'},
+  {img:'pics/04-pilot.jpg',    cat:'state', key:'✈️ a pilot',         phrase:'She <span class="usedto">used to</span> be a pilot.'},
+  {img:'pics/05-racing.jpg',   cat:'state', key:'🏎️ a racing driver', phrase:'He <span class="usedto">used to</span> be a racing driver.'},
+  {img:'pics/06-actress.jpg',  cat:'state', key:'🌟 an actress',      phrase:'She <span class="usedto">used to</span> be a famous actress.'},
+  {img:'pics/07-dog.jpg',      cat:'do',    key:'🐕 chase cats',      phrase:'He <span class="usedto">used to</span> chase cats.'},
+  {img:'pics/08-cat.jpg',      cat:'do',    key:'🐈 climb trees',     phrase:'It <span class="usedto">used to</span> climb trees.'},
+  {img:'pics/09-hair.jpg',     cat:'state', key:'💇 long hair',       phrase:'He <span class="usedto">used to</span> have long hair.'},
+  {img:'pics/10-seaside.jpg',  cat:'state', key:'🐚 by the sea',      phrase:'She <span class="usedto">used to</span> live by the sea.'},
+  {img:'pics/11-horses.jpg',   cat:'do',    key:'🐎 ride horses',     phrase:'She <span class="usedto">used to</span> ride horses.'},
+  {img:'pics/12-mountains.jpg',cat:'do',    key:'⛰️ climb mountains', phrase:'He <span class="usedto">used to</span> climb mountains.'}
+];
+let order = CARDS.map((_,i)=>i), pos = 0, AC = null;
+for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+
+const $ = id => document.getElementById(id);
+
+function tone(freq, dur, when=0, type='sine', vol=.16){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=freq; o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime+when;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const goodSfx=()=>{tone(523,.12);tone(659,.12,.1);tone(784,.2,.2);};
+const hintSfx=()=>tone(880,.12,0,'sine',.1);
+
+function confetti(){
+  const em=['💭','☁️','⭐','✨','🎉'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');
+    s.className='confetti'; s.textContent=em[Math.floor(Math.random()*em.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),3800);
+  }
+}
+
+function render(){
+  const c = CARDS[order[pos]];
+  $('pic').src = c.img;
+  $('cat').textContent = CATS[c.cat].label;
+  $('cat').style.background = CATS[c.cat].color;
+  $('cat').classList.remove('show');
+  $('keyword').textContent = c.key;
+  $('keyword').classList.remove('show');
+  $('mystery').style.display='';
+  $('hint1').disabled=false;
+  $('counter').textContent = (pos+1)+' / '+order.length+' — say it, then tap ☁️ Reveal!';
+  $('reveal').className='reveal'; $('reveal').innerHTML='';
+  $('revealbtn').style.display='';
+}
+$('hint1').onclick=()=>{
+  $('keyword').classList.add('show');
+  $('mystery').style.display='none';
+  $('hint1').disabled=true; hintSfx();
+};
+function openLightbox(){
+  $('lb-img').src = CARDS[order[pos]].img;
+  $('lightbox').classList.add('open');
+}
+function closeLightbox(){ $('lightbox').classList.remove('open'); }
+$('revealbtn').onclick = revealSentence;
+function revealSentence(){
+  if($('reveal').classList.contains('show')) return;
+  const c = CARDS[order[pos]];
+  goodSfx(); confetti();
+  $('reveal').innerHTML='✅ '+c.phrase;
+  $('reveal').className='reveal show';
+  $('cat').classList.add('show');
+  $('mystery').style.display='none';
+  $('keyword').classList.remove('show');
+  $('revealbtn').style.display='none';
+}
+$('next').onclick=()=>{ pos=(pos+1)%order.length; render(); };
+$('prev').onclick=()=>{ pos=(pos-1+order.length)%order.length; render(); };
+$('shuffle').onclick=()=>{
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  pos=0; render();
+};
+
+/* grid overlay */
+function buildGrid(){
+  const g=$('pic-grid'); g.innerHTML='';
+  order.forEach((cardIdx, position)=>{
+    const c=CARDS[cardIdx];
+    const cell=document.createElement('div');
+    cell.className='gcell';
+    cell.innerHTML=`<img src="${c.img}" alt=""><span class="gnum">${position+1}</span><span class="gcat" style="background:${CATS[c.cat].color}"></span>`;
+    cell.onclick=()=>{ pos=position; render(); $('grid-overlay').classList.remove('open'); };
+    g.appendChild(cell);
+  });
+}
+$('grid-open').onclick=()=>{ buildGrid(); $('grid-overlay').classList.add('open'); };
+$('grid-close').onclick=()=>$('grid-overlay').classList.remove('open');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeLightbox(); $('grid-overlay').classList.remove('open'); }
+  if($('lightbox').classList.contains('open')) return;
+  if($('grid-overlay').classList.contains('open')) return;
+  if(e.key==='ArrowRight') $('next').click();
+  if(e.key==='ArrowLeft') $('prev').click();
+  if(e.code==='Space'){ e.preventDefault(); revealSentence(); }
+});
+render();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

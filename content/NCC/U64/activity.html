@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One More Episode — Bonus Games</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    font-family: -apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(1200px 800px at 20% 10%, #1c1445 0%, #0c0a24 55%, #07061a 100%);
+    color:#f4f2ff; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  /* ---------- top bar ---------- */
+  #topbar {
+    position:fixed; top:0; left:0; right:0; height:64px; z-index:50;
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+    background:rgba(10,8,30,.72); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  #topbar .logo { font-size:26px; }
+  #topbar h1 { font-size:19px; font-weight:800; letter-spacing:.4px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tbtn {
+    border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06);
+    color:#f4f2ff; font:inherit; font-size:15px; font-weight:700;
+    padding:8px 16px; border-radius:12px; cursor:pointer; transition:.15s;
+  }
+  .tbtn:hover { background:rgba(255,255,255,.14); transform:translateY(-1px); }
+  /* ---------- screens ---------- */
+  .screen { position:fixed; inset:64px 0 0 0; display:none; flex-direction:column; align-items:center; justify-content:center; padding:28px 40px; gap:22px; }
+  .screen.active { display:flex; }
+  /* ---------- home ---------- */
+  #home-title { font-size:64px; font-weight:900; text-align:center; line-height:1.05;
+    background:linear-gradient(90deg,#ffd166,#ff6bcb,#7c6cff,#4dd6ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #home-sub { font-size:24px; color:#b9b4e0; font-weight:600; }
+  #menu { display:flex; gap:26px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+  .card {
+    width:300px; padding:30px 24px; border-radius:26px; cursor:pointer; text-align:center;
+    background:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.14); transition:.18s;
+  }
+  .card:hover { transform:translateY(-6px) scale(1.02); border-color:#ffd166; box-shadow:0 18px 50px rgba(255,209,102,.16); }
+  .card .ic { font-size:74px; display:block; margin-bottom:14px; }
+  .card .nm { font-size:27px; font-weight:900; }
+  .card .st { font-size:17px; color:#b9b4e0; margin-top:8px; font-weight:600; line-height:1.35; }
+  .struct-tag { display:inline-block; margin-top:12px; font-size:14px; font-weight:800; padding:5px 14px; border-radius:999px; background:rgba(124,108,255,.22); border:1px solid rgba(124,108,255,.5); }
+  /* ---------- shared bits ---------- */
+  .qline { font-size:42px; font-weight:900; text-align:center; line-height:1.15; max-width:1100px; }
+  .hint { font-size:19px; color:#b9b4e0; font-weight:600; text-align:center; max-width:900px; line-height:1.4; }
+  .reveal-btn {
+    font:inherit; font-size:24px; font-weight:900; cursor:pointer; color:#120f2e;
+    background:linear-gradient(90deg,#ffd166,#ffb347); border:none; padding:16px 44px; border-radius:999px;
+    box-shadow:0 10px 30px rgba(255,177,71,.35); transition:.15s;
+  }
+  .reveal-btn:hover { transform:scale(1.05); }
+  .ghost-btn { font:inherit; font-size:17px; font-weight:700; color:#d9d5f5; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16); padding:10px 22px; border-radius:999px; cursor:pointer; transition:.15s; }
+  .ghost-btn:hover { background:rgba(255,255,255,.16); }
+  /* ---------- poll ---------- */
+  #poll-opts { display:flex; gap:26px; flex-wrap:wrap; justify-content:center; }
+  .popt {
+    width:270px; padding:26px 18px 22px; border-radius:24px; cursor:pointer; text-align:center;
+    background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.14); transition:.12s; position:relative;
+  }
+  .popt:hover { border-color:#4dd6ff; }
+  .popt:active { transform:scale(.96); }
+  .popt .lab { font-size:25px; font-weight:800; }
+  .popt .cnt { font-size:66px; font-weight:900; margin-top:6px; font-variant-numeric:tabular-nums; color:#ffd166; }
+  .popt .tap { position:absolute; top:10px; right:14px; font-size:13px; font-weight:800; color:#8f8ac0; }
+  #poll-results { display:none; flex-direction:column; gap:14px; align-items:center; max-width:1000px; }
+  .sentence { font-size:34px; font-weight:800; text-align:center; line-height:1.3; padding:14px 26px; border-radius:18px; background:rgba(77,214,255,.10); border:1px solid rgba(77,214,255,.35); }
+  .sentence b { color:#4dd6ff; font-weight:900; }
+  .sentence.alt { background:rgba(255,107,203,.09); border-color:rgba(255,107,203,.35); }
+  .sentence.alt b { color:#ff6bcb; }
+  .sentence.green { background:rgba(105,240,174,.09); border-color:rgba(105,240,174,.35); }
+  .sentence.green b { color:#69f0ae; }
+  #starters { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .starter { font-size:21px; font-weight:800; padding:10px 20px; border-radius:999px; background:rgba(255,255,255,.08); border:1px dashed rgba(255,255,255,.35); }
+  /* ---------- rest-o-meter ---------- */
+  #resto-stage { display:flex; align-items:center; gap:34px; }
+  .nav-arrow { font-size:56px; background:none; border:none; color:#7c6cff; cursor:pointer; padding:20px; transition:.15s; }
+  .nav-arrow:hover { color:#ffd166; transform:scale(1.25); }
+  #resto-card { width:min(880px, 70vw); text-align:center; padding:38px 44px; border-radius:30px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
+  #resto-icon { font-size:120px; line-height:1; }
+  #resto-title { font-size:38px; font-weight:900; margin-top:14px; }
+  #segments { display:flex; gap:8px; justify-content:center; margin:26px 0 8px; }
+  .seg { width:52px; height:34px; border-radius:9px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14); transition:.3s; }
+  .seg.full { background:linear-gradient(160deg,#7c6cff,#4dd6ff); border-color:transparent; box-shadow:0 4px 14px rgba(124,108,255,.45); }
+  #resto-frac { font-size:22px; font-weight:800; color:#b9b4e0; margin-top:10px; font-variant-numeric:tabular-nums; }
+  #resto-answer { display:none; margin-top:24px; font-size:32px; font-weight:800; line-height:1.35; color:#ffd166; }
+  #resto-answer b { color:#4dd6ff; }
+  /* ---------- pitch ---------- */
+  #pitch-wrap { display:flex; gap:40px; align-items:flex-start; flex-wrap:wrap; justify-content:center; }
+  #slotbox { text-align:center; }
+  #reels { display:flex; gap:18px; }
+  .reel { width:250px; height:130px; border-radius:22px; background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+    border:2px solid rgba(255,255,255,.18); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; overflow:hidden; transition:.2s; }
+  .reel .r-ic { font-size:52px; line-height:1; }
+  .reel .r-tx { font-size:22px; font-weight:900; padding:0 10px; }
+  .reel.done { border-color:#ffd166; box-shadow:0 0 30px rgba(255,209,102,.35); }
+  .reel-label { font-size:15px; font-weight:900; letter-spacing:2px; color:#8f8ac0; margin-bottom:8px; }
+  #pitch-sentence { min-height:60px; font-size:30px; font-weight:900; margin-top:22px; max-width:820px; line-height:1.3; }
+  #pitch-sentence b { color:#ffd166; }
+  #pitch-side { width:330px; display:flex; flex-direction:column; gap:18px; }
+  .side-panel { padding:20px 22px; border-radius:22px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.13); }
+  .side-panel h3 { font-size:18px; font-weight:900; margin-bottom:12px; color:#ffd166; }
+  .chk { display:flex; align-items:center; gap:12px; padding:9px 0; cursor:pointer; font-size:19px; font-weight:700; }
+  .chk input { width:24px; height:24px; accent-color:#69f0ae; cursor:pointer; }
+  .chk.done span { color:#69f0ae; text-decoration:line-through; }
+  #timer { font-size:74px; font-weight:900; text-align:center; font-variant-numeric:tabular-nums; line-height:1; }
+  #timer.low { color:#ff6b6b; animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.45; } }
+  .timer-btns { display:flex; gap:10px; justify-content:center; margin-top:10px; }
+  #teams { display:flex; gap:10px; flex-wrap:wrap; }
+  .team { flex:1; min-width:130px; text-align:center; padding:12px 8px; border-radius:16px; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14); cursor:pointer; transition:.12s; }
+  .team:hover { border-color:#ffd166; }
+  .team:active { transform:scale(.94); }
+  .team .t-nm { font-size:17px; font-weight:800; }
+  .team .t-st { font-size:26px; font-weight:900; color:#ffd166; font-variant-numeric:tabular-nums; }
+  /* teacher notes */
+  details.notes { position:fixed; bottom:14px; left:16px; z-index:60; font-size:14px; color:#b9b4e0; max-width:430px;
+    background:rgba(10,8,30,.85); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:8px 14px; }
+  details.notes summary { cursor:pointer; font-weight:800; }
+  details.notes p { margin-top:8px; line-height:1.5; font-weight:600; }
+  .bump { animation:bump .25s; }
+  @keyframes bump { 40% { transform:scale(1.12); } }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="logo">📺</span>
+  <h1>One More Episode — Bonus Games</h1>
+  <button class="tbtn" id="btn-home">🏠 Menu</button>
+  <button class="tbtn" id="btn-fs">⛶ Fullscreen</button>
+</div>
+
+<!-- ============ HOME ============ -->
+<section class="screen active" id="screen-home">
+  <div id="home-title">One More Episode</div>
+  <div id="home-sub">“I just want to watch the rest of this episode!” — pick a game 👇</div>
+  <div id="menu">
+    <div class="card" data-go="screen-poll">
+      <span class="ic">🗳️</span>
+      <div class="nm">Class Poll</div>
+      <div class="st">Count hands, then report the results out loud</div>
+      <span class="struct-tag">at least · more than</span>
+    </div>
+    <div class="card" data-go="screen-resto">
+      <span class="ic">⏳</span>
+      <div class="nm">Rest-O-Meter</div>
+      <div class="st">Half gone… what about the rest? Shout the sentence!</div>
+      <span class="struct-tag">the rest of sth</span>
+    </div>
+    <div class="card" data-go="screen-pitch">
+      <span class="ic">🎬</span>
+      <div class="nm">Pitch-a-Show</div>
+      <div class="st">Spin a crazy TV show, then sell it to the class</div>
+      <span class="struct-tag">all three structures</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ POLL ============ -->
+<section class="screen" id="screen-poll">
+  <div class="qline" id="poll-q"></div>
+  <div class="hint">Hands up! Tap a card for every hand. Then hit “Results” and report like a news anchor. 🎤</div>
+  <div id="poll-opts"></div>
+  <div class="kimi-row" style="display:flex; gap:14px;">
+    <button class="reveal-btn" id="poll-show">📊 Results!</button>
+    <button class="ghost-btn" id="poll-next">Next question →</button>
+    <button class="ghost-btn" id="poll-reset">↺ Reset</button>
+  </div>
+  <div id="poll-results"></div>
+  <div id="starters" style="display:none;">
+    <span class="starter">At least ___ students…</span>
+    <span class="starter">More than ___ students…</span>
+    <span class="starter">The rest of the class…</span>
+  </div>
+  <details class="notes"><summary>👩‍🏫 how to run</summary>
+    <p>Ask the question, students raise hands, you tap cards to count. Hit Results → class reads the model sentences aloud, then pairs make ONE new sentence with a starter. Quick: ~5 min for 2 questions. Tie-in: “Adrian watched at least 4 episodes — are you like Adrian?”</p>
+  </details>
+</section>
+
+<!-- ============ REST-O-METER ============ -->
+<section class="screen" id="screen-resto">
+  <div class="hint">Look at the bar. How much is gone? Shout a sentence with <b style="color:#ffd166">the rest of…</b> — bonus points for <b style="color:#4dd6ff">at least</b> or <b style="color:#ff6bcb">more than</b>!</div>
+  <div id="resto-stage">
+    <button class="nav-arrow" id="resto-prev">‹</button>
+    <div id="resto-card">
+      <div id="resto-icon"></div>
+      <div id="resto-title"></div>
+      <div id="segments"></div>
+      <div id="resto-frac"></div>
+      <button class="reveal-btn" id="resto-reveal" style="margin-top:22px;">Reveal 👀</button>
+      <div id="resto-answer"></div>
+    </div>
+    <button class="nav-arrow" id="resto-next">›</button>
+  </div>
+  <details class="notes"><summary>👩‍🏫 how to run</summary>
+    <p>Show the bar, cold-call for sentences. No “the rest of” = no point! After the reveal, ask a follow-up: “Do YOU want the rest of the pizza? Why?” → mini-discussion. ~7 min for all six cards.</p>
+  </details>
+</section>
+
+<!-- ============ PITCH ============ -->
+<section class="screen" id="screen-pitch">
+  <div class="hint">Spin the show machine 🎰 → teams get 2 minutes → pitch your show using ALL three structures → class votes!</div>
+  <div id="pitch-wrap">
+    <div id="slotbox">
+      <div style="display:flex; gap:18px;">
+        <div><div class="reel-label">STAR</div><div class="reel" id="reel0"><span class="r-ic">❓</span><span class="r-tx">?</span></div></div>
+        <div><div class="reel-label">PLAYS</div><div class="reel" id="reel1"><span class="r-ic">❓</span><span class="r-tx">?</span></div></div>
+        <div><div class="reel-label">WHERE</div><div class="reel" id="reel2"><span class="r-ic">❓</span><span class="r-tx">?</span></div></div>
+      </div>
+      <div id="pitch-sentence">Hit SPIN and see your show…</div>
+      <button class="reveal-btn" id="spin">🎰 SPIN!</button>
+    </div>
+    <div id="pitch-side">
+      <div class="side-panel">
+        <h3>✅ Pitch checklist — use all three!</h3>
+        <label class="chk"><input type="checkbox"><span>“…at least ___ episodes!”</span></label>
+        <label class="chk"><input type="checkbox"><span>“…more than ___ fans / people!”</span></label>
+        <label class="chk"><input type="checkbox"><span>“…the rest of the ___!”</span></label>
+      </div>
+      <div class="side-panel">
+        <h3>⏱ Pitch timer</h3>
+        <div id="timer">2:00</div>
+        <div class="timer-btns">
+          <button class="ghost-btn" id="timer-start">▶ Start</button>
+          <button class="ghost-btn" id="timer-reset">↺</button>
+        </div>
+      </div>
+      <div class="side-panel">
+        <h3>⭐ Votes (tap to add)</h3>
+        <div id="teams"></div>
+      </div>
+    </div>
+  </div>
+  <details class="notes"><summary>👩‍🏫 how to run</summary>
+    <p>Spin once per team (or once for all). Teams prepare a 30-second pitch: name the show, say who plays what, and use all 3 structures. They pitch → tick the checklist as you hear each structure → tap team stars for votes. Model first: “Our show is Space Chef! A famous actress plays a chef on a spaceship. You must watch at least 3 episodes! More than a million people love it. Watch episode 1 tonight and the rest of the episodes tomorrow!”</p>
+  </details>
+</section>
+
+<script>
+/* ---------------- navigation ---------------- */
+const screens = document.querySelectorAll('.screen');
+function go(id){ screens.forEach(s=>s.classList.toggle('active', s.id===id)); }
+document.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>go(c.dataset.go)));
+document.getElementById('btn-home').addEventListener('click',()=>go('screen-home'));
+document.getElementById('btn-fs').addEventListener('click',()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(()=>{});
+});
+
+/* ---------------- POLL ---------------- */
+const POLLS = [
+  { q:"How many episodes did you watch this week? 📺",
+    opts:["0 episodes 😴","1–2 episodes","3 or more!"],
+    res:(c)=>[
+      {cls:"", html:`<b>${c[1]+c[2]}</b> students watched <b>at least</b> one episode this week!`},
+      {cls:"alt", html:`<b>${c[2]}</b> students watched <b>more than</b> two episodes — just like Adrian!`},
+      {cls:"green", html:`<b>${c[0]}</b> students watched nothing… <b>the rest of the class</b> has a problem! 😂`}
+    ]},
+  { q:"How many hours on your phone yesterday? 📱",
+    opts:["less than 1 h 😇","1–3 hours","more than 3 h 🤯"],
+    res:(c)=>[
+      {cls:"", html:`<b>${c[1]+c[2]}</b> students spent <b>at least</b> one hour on the phone!`},
+      {cls:"alt", html:`<b>${c[2]}</b> students spent <b>more than</b> three hours! 🤯`},
+      {cls:"green", html:`Only <b>${c[0]}</b> students used it less than an hour — <b>the rest of the class</b>, put your phones down!`}
+    ]},
+  { q:"How many books did you read this month? 📚",
+    opts:["0 books 😅","1 book","more than 1!"],
+    res:(c)=>[
+      {cls:"", html:`<b>${c[1]+c[2]}</b> students read <b>at least</b> one book this month!`},
+      {cls:"alt", html:`<b>${c[2]}</b> students read <b>more than</b> one book — amazing!`},
+      {cls:"green", html:`<b>${c[0]}</b> students read zero… <b>the rest of the books</b> are waiting for you!`}
+    ]},
+  { q:"How many hours did you sleep last night? 😴",
+    opts:["less than 7 h 🥱","7–9 hours","more than 9 h 🛌"],
+    res:(c)=>[
+      {cls:"", html:`<b>${c[1]+c[2]}</b> students slept <b>at least</b> seven hours — good job!`},
+      {cls:"alt", html:`<b>${c[2]}</b> lucky students slept <b>more than</b> nine hours!`},
+      {cls:"green", html:`<b>${c[0]}</b> students slept less than 7 hours… <b>the rest of the day</b> will be hard for them!`}
+    ]}
+];
+let pollIdx = 0, counts = [0,0,0];
+const pollQ = document.getElementById('poll-q'), pollOpts = document.getElementById('poll-opts'),
+      pollRes = document.getElementById('poll-results'), starters = document.getElementById('starters');
+function renderPoll(){
+  const P = POLLS[pollIdx];
+  pollQ.textContent = P.q;
+  pollRes.style.display='none'; pollRes.innerHTML=''; starters.style.display='none';
+  pollOpts.innerHTML='';
+  P.opts.forEach((lab,i)=>{
+    const d = document.createElement('div');
+    d.className='popt';
+    d.innerHTML = `<span class="tap">tap +1</span><div class="lab">${lab}</div><div class="cnt" id="cnt${i}">${counts[i]}</div>`;
+    d.addEventListener('click',()=>{ counts[i]++; const el=d.querySelector('.cnt'); el.textContent=counts[i]; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
+    pollOpts.appendChild(d);
+  });
+}
+document.getElementById('poll-show').addEventListener('click',()=>{
+  const R = POLLS[pollIdx].res(counts);
+  pollRes.innerHTML='';
+  R.forEach(r=>{ const d=document.createElement('div'); d.className='sentence '+r.cls; d.innerHTML=r.html; pollRes.appendChild(d); });
+  pollRes.style.display='flex'; starters.style.display='flex';
+});
+document.getElementById('poll-next').addEventListener('click',()=>{ pollIdx=(pollIdx+1)%POLLS.length; counts=[0,0,0]; renderPoll(); });
+document.getElementById('poll-reset').addEventListener('click',()=>{ counts=[0,0,0]; renderPoll(); });
+renderPoll();
+
+/* ---------------- REST-O-METER ---------------- */
+const RESTOS = [
+  {icon:"📺", title:"Adrian's episode", full:7, total:10,
+   ans:`He watched <b>more than</b> half! Now he wants to watch <b>the rest of the episode</b>!`},
+  {icon:"🍕", title:"The family pizza", full:5, total:8,
+   ans:`They ate <b>more than</b> half already! Who gets <b>the rest of the pizza</b>?`},
+  {icon:"📖", title:"Lin's book", full:12, total:20,
+   ans:`She read <b>at least</b> half — she'll finish <b>the rest of the book</b> tonight!`},
+  {icon:"🎂", title:"The birthday cake", full:7, total:8,
+   ans:`Oh no! Only one slice left… save <b>the rest of the cake</b> for Mum!`},
+  {icon:"🥤", title:"The water bottle", full:8, total:10,
+   ans:`He drank <b>more than</b> half. “You can have <b>the rest of the water</b>.”`},
+  {icon:"✏️", title:"Your homework", full:8, total:10,
+   ans:`<b>At least</b> 8 exercises are done! <b>The rest of the homework</b> is easy!`}
+];
+let restoIdx = 0;
+const rIcon=document.getElementById('resto-icon'), rTitle=document.getElementById('resto-title'),
+      rSegs=document.getElementById('segments'), rFrac=document.getElementById('resto-frac'),
+      rAns=document.getElementById('resto-answer'), rBtn=document.getElementById('resto-reveal');
+function renderResto(){
+  const R = RESTOS[restoIdx];
+  rIcon.textContent=R.icon; rTitle.textContent=R.title;
+  rAns.style.display='none'; rBtn.style.display='inline-block';
+  rSegs.innerHTML='';
+  for(let i=0;i<R.total;i++){
+    const s=document.createElement('div'); s.className='seg'+(i<R.full?' full':'');
+    s.style.transitionDelay=(i*40)+'ms'; rSegs.appendChild(s);
+  }
+  rFrac.textContent = `${R.full} of ${R.total} — how much is left?`;
+}
+rBtn.addEventListener('click',()=>{ rAns.innerHTML='💬 '+RESTOS[restoIdx].ans; rAns.style.display='block'; rBtn.style.display='none'; });
+document.getElementById('resto-prev').addEventListener('click',()=>{ restoIdx=(restoIdx-1+RESTOS.length)%RESTOS.length; renderResto(); });
+document.getElementById('resto-next').addEventListener('click',()=>{ restoIdx=(restoIdx+1)%RESTOS.length; renderResto(); });
+renderResto();
+
+/* ---------------- PITCH-A-SHOW ---------------- */
+const REELS = [
+  [ ["🎭","a famous actor"], ["💃","a famous actress"], ["🎤","a pop singer"], ["⚽","a football star"], ["🐱","a cartoon cat"], ["👨‍🍳","a famous chef"] ],
+  [ ["👩‍🚀","an astronaut"], ["🩺","a doctor"], ["🕵️","a detective"], ["🦸","a superhero"], ["🤖","a robot"], ["🐼","a baby panda"] ],
+  [ ["🚀","on a spaceship"], ["🏥","in a hospital"], ["🌊","under the sea"], ["🔴","on Mars"], ["🏫","in a school"], ["🏛️","in a museum"] ]
+];
+let spinning=false;
+const reelEls=[0,1,2].map(i=>document.getElementById('reel'+i));
+const pSent=document.getElementById('pitch-sentence');
+function setReel(el,item){ el.querySelector('.r-ic').textContent=item[0]; el.querySelector('.r-tx').textContent=item[1]; }
+document.getElementById('spin').addEventListener('click',()=>{
+  if(spinning) return; spinning=true;
+  reelEls.forEach(el=>el.classList.remove('done'));
+  pSent.textContent='Spinning… 🎰';
+  const results=[];
+  reelEls.forEach((el,i)=>{
+    const iv=setInterval(()=>{ setReel(el, REELS[i][Math.floor(Math.random()*REELS[i].length)]); },80);
+    setTimeout(()=>{
+      clearInterval(iv);
+      results[i]=REELS[i][Math.floor(Math.random()*REELS[i].length)];
+      setReel(el,results[i]); el.classList.add('done');
+      if(i===2){
+        spinning=false;
+        pSent.innerHTML=`🎬 Your show: <b>${cap(results[0][1])}</b> plays <b>${results[1][1]}</b>… <b>${results[2][1]}</b>!`;
+      }
+    }, 700 + i*550);
+  });
+});
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+/* checklist strike-through */
+document.querySelectorAll('.chk input').forEach(cb=>cb.addEventListener('change',()=>cb.parentElement.classList.toggle('done',cb.checked)));
+/* timer */
+let tLeft=120, tId=null;
+const tEl=document.getElementById('timer'), tStart=document.getElementById('timer-start');
+function drawTimer(){ const m=Math.floor(tLeft/60), s=tLeft%60; tEl.textContent=`${m}:${String(s).padStart(2,'0')}`; tEl.classList.toggle('low',tLeft<=30); }
+tStart.addEventListener('click',()=>{
+  if(tId){ clearInterval(tId); tId=null; tStart.textContent='▶ Start'; return; }
+  tStart.textContent='⏸ Pause';
+  tId=setInterval(()=>{ tLeft--; drawTimer(); if(tLeft<=0){ clearInterval(tId); tId=null; tStart.textContent='▶ Start'; tEl.textContent="⏰ TIME!"; } },1000);
+});
+document.getElementById('timer-reset').addEventListener('click',()=>{ clearInterval(tId); tId=null; tLeft=120; tStart.textContent='▶ Start'; drawTimer(); });
+drawTimer();
+/* teams / voting */
+const teamsEl=document.getElementById('teams'); const teamScores=[0,0,0,0];
+teamScores.forEach((_,i)=>{
+  const d=document.createElement('div'); d.className='team';
+  d.innerHTML=`<div class="t-nm">Team ${i+1}</div><div class="t-st">0</div>`;
+  d.addEventListener('click',()=>{ teamScores[i]++; const el=d.querySelector('.t-st'); el.textContent=teamScores[i]; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
+  teamsEl.appendChild(d);
+});
+/* keyboard shortcuts */
+const HASH_MAP = { '#poll':'screen-poll', '#resto':'screen-resto', '#pitch':'screen-pitch' };
+if (HASH_MAP[location.hash]) go(HASH_MAP[location.hash]);
+document.addEventListener('keydown',(e)=>{
+  if(e.code==='Space'){
+    e.preventDefault();
+    if(document.getElementById('screen-pitch').classList.contains('active')) document.getElementById('spin').click();
+    else if(document.getElementById('screen-resto').classList.contains('active') && rBtn.style.display!=='none') rBtn.click();
+  }
+  if(document.getElementById('screen-resto').classList.contains('active')){
+    if(e.key==='ArrowRight') document.getElementById('resto-next').click();
+    if(e.key==='ArrowLeft') document.getElementById('resto-prev').click();
+  }
+});
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>
