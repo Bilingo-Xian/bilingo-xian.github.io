@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GE3U5C19 — Large Animals | GE3 lesson plan</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+/* ===== GE7 (new) prototype styles ===== */
+:root {
+  --ink:#1f2430; --paper:#fffdf8; --line:#e8e2d5;
+  --warm-bg:#ffedd5; --warm-acc:#f97316;
+}
+.plan-wrap { max-width:1200px; margin:0 auto; padding:18px 20px 60px; font-family:'Nunito',sans-serif; color:var(--ink); }
+.plan-wrap h1 { font-family:'Fredoka',sans-serif; font-size:1.7rem; margin:.2em 0 .1em; }
+.plan-wrap h1 .code { color:var(--unit-acc,#888); }
+.unit-chip { display:inline-block; font-family:'Fredoka',sans-serif; font-size:.8rem; padding:.15em .8em; border-radius:999px;
+  color:#fff; background:var(--unit-acc,#888); vertical-align:middle; margin-left:.5em; }
+.proto-badge { display:inline-block; font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  padding:.2em .9em; border-radius:999px; background:#1f2430; color:#fff; }
+
+/* main idea */
+.mi-box { background:#fef08a; border:3px solid #eab308; border-radius:18px; padding:16px 20px; margin:14px 0;
+  box-shadow:0 4px 0 rgba(0,0,0,.08); }
+.mi-box .mi-tag { font-family:'Fredoka',sans-serif; font-weight:700; color:#854d0e; letter-spacing:.05em; font-size:.85rem; }
+.mi-box p { margin:.35em 0 0; font-size:1.08rem; line-height:1.5; }
+
+/* stage boxes */
+.stage { background:#fff; border:2px solid var(--line); border-left:14px solid var(--acc,#999);
+  border-radius:16px; margin:14px 0; padding:14px 18px 16px; box-shadow:0 3px 0 rgba(0,0,0,.06); }
+.stage > header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.stage > header .st-time { font-size:.78rem; font-weight:800; background:var(--acc); color:#fff;
+  padding:.15em .8em; border-radius:999px; white-space:nowrap; }
+.stage > header h2 { font-family:'Fredoka',sans-serif; font-size:1.25rem; margin:0; color:var(--acc); }
+.stage .st-goal { font-size:.95rem; font-style:italic; color:#555; margin:.3em 0 .1em; }
+.stage ul.how { margin:.5em 0 0; padding-left:1.15em; }
+.stage ul.how li { margin:.3em 0; line-height:1.45; }
+.st-grid { display:grid; grid-template-columns:1fr 300px; gap:18px; align-items:start; }
+@media (max-width:900px) { .st-grid { grid-template-columns:1fr; } }
+
+/* word / structure chips */
+.chiprow { display:flex; flex-wrap:wrap; gap:7px; margin:.4em 0; }
+.wchip { background:var(--bg,#f1f5f9); border:2px solid var(--acc); color:var(--ink);
+  border-radius:999px; padding:.2em .9em; font-weight:700; font-size:.95rem; }
+.sline { background:var(--bg,#f1f5f9); border-left:8px solid var(--acc); border-radius:10px;
+  padding:.45em .9em; margin:.35em 0; font-weight:700; line-height:1.4; }
+.gramline { font-size:.92rem; margin:.3em 0; line-height:1.45; }
+.gramline b { color:var(--acc); }
+
+/* sub-boxes (review / extra activities / homework) */
+.subbox { border:2px solid var(--acc,#999); border-radius:14px; padding:10px 14px; margin-top:10px; background:color-mix(in srgb, var(--bg,#f8fafc) 45%, #fff); }
+.subbox > .sb-tag { font-family:'Fredoka',sans-serif; font-weight:700; font-size:.82rem; color:var(--acc);
+  letter-spacing:.04em; text-transform:uppercase; }
+.subbox.dash { border-style:dashed; }
+.act { margin:.45em 0; line-height:1.45; }
+.act .act-name { font-weight:800; }
+.kind-chip { display:inline-block; font-size:.72rem; font-weight:800; padding:.1em .7em; border-radius:999px;
+  margin-left:.4em; vertical-align:middle; color:#fff; }
+.kind-html { background:#7c3aed; } .kind-printable { background:#0891b2; } .kind-offline { background:#059669; }
+a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowrap; }
+
+/* endless loop scrollers:  .loop > .loop-view > .loop-inner
+   Plain scroll areas with arrow buttons — no duplication, no wrap-around. */
+.loop { position:relative; }
+.loop-view { overflow:auto; display:flex; scrollbar-width:none; }
+.loop-view::-webkit-scrollbar { display:none; }
+.loop[data-axis="v"] .loop-view { max-height:var(--view,340px); flex-direction:column; }
+.loop-inner { display:flex; gap:14px; padding:4px 2px; }
+.loop[data-axis="v"] .loop-inner { flex-direction:column; gap:10px; }
+.loop-btn { position:absolute; z-index:2; border:none; cursor:pointer; border-radius:999px;
+  width:38px; height:38px; font-size:1.05rem; font-weight:800; background:var(--acc); color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.25); opacity:.92; }
+.loop-btn:hover { opacity:1; }
+.loop[data-axis="h"] .loop-btn.b { left:6px; top:50%; transform:translateY(-50%); }
+.loop[data-axis="h"] .loop-btn.f { right:6px; top:50%; transform:translateY(-50%); }
+.loop[data-axis="v"] .loop-btn { left:50%; transform:translateX(-50%); }
+.loop[data-axis="v"] .loop-btn.b { top:6px; } .loop[data-axis="v"] .loop-btn.f { bottom:6px; }
+
+.li-card { flex:0 0 340px; background:var(--bg); border:2px solid var(--acc); border-radius:14px; padding:10px 14px; }
+.li-card .li-cat { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  background:var(--acc); color:#fff; border-radius:999px; padding:.1em .8em; margin-bottom:.4em; }
+.li-card p { margin:.2em 0 0; font-size:.93rem; line-height:1.45; }
+.li-card.same { border-style:dashed; }
+
+.sq-card { flex:0 0 300px; background:var(--bg); border:2px dashed var(--acc); border-radius:14px; padding:10px 14px; }
+.sq-card h4 { margin:.1em 0 .3em; font-family:'Fredoka',sans-serif; color:var(--acc); font-size:1rem; }
+.sq-card ul { margin:0; padding-left:1.05em; }
+.sq-card li { margin:.3em 0; font-size:.92rem; line-height:1.4; }
+.tag-chip { display:inline-block; font-size:.68rem; font-weight:800; color:#fff; border-radius:999px;
+  padding:.05em .6em; margin-right:.35em; vertical-align:middle; }
+
+/* prototype switcher */
+.proto-switch { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+.proto-switch a { font-size:.82rem; font-weight:800; text-decoration:none; color:#1f2430;
+  background:#fff; border:2px solid var(--line); border-radius:999px; padding:.25em .9em; }
+.proto-switch a.on { background:#1f2430; color:#fff; border-color:#1f2430; }
+.proto-switch a.pick:not(.on) { border-color:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.22); }
+.proto-switch a .n { opacity:.6; font-weight:600; }
+
+
+/* goal box, at-a-glance, flat grids, game button */
+.goalbox { border:2px dashed var(--acc); border-radius:12px; padding:7px 14px; margin:.55em 0;
+  background:color-mix(in srgb, var(--bg,#fff) 45%, #fff); font-size:.95rem; line-height:1.4; }
+.goalbox b { font-family:'Fredoka',sans-serif; color:var(--acc); margin-right:.35em; }
+.glance { display:grid; grid-template-columns:1fr 1fr; gap:18px; border:2px solid var(--line);
+  border-radius:16px; padding:12px 18px; margin:14px 0; background:#fff; }
+@media (max-width:800px){ .glance{ grid-template-columns:1fr; } }
+.loop[data-axis="v"] .li-card, .loop[data-axis="v"] .sq-card { flex:none; }
+.li-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:.5em 0; }
+.sq-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:.5em 0; }
+.sq-grid .sq-card { flex:none; }
+.sq-grid .sq-whole { grid-column:1 / -1; }
+.game-btn { display:inline-block; background:#7c3aed; color:#fff; font-weight:800; font-size:.95rem;
+  text-decoration:none; padding:.4em 1.2em; border-radius:999px; margin:.3em 0 .1em;
+  box-shadow:0 2px 0 rgba(0,0,0,.18); }
+.game-btn:hover { filter:brightness(1.12); }
+.act-desc { font-size:.88rem; color:#555; line-height:1.4; margin:.25em 0 .15em; }
+
+.acc-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:20px; align-items:start; margin-top:12px; }
+@media (max-width:860px){ .acc-layout{ grid-template-columns:1fr; } .rail{ position:static !important; } }
+.exp-toggle { display:inline-block; background:#fff; border:2px solid var(--line); border-radius:999px;
+  padding:.4em 1.1em; font-size:.9rem; cursor:pointer; margin-top:4px; user-select:none; }
+.exp-toggle input { transform:scale(1.25); margin-right:.3em; accent-color:var(--unit-acc,#888); }
+.rail { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;
+  position:sticky; top:12px; }
+.rail li { display:flex; gap:10px; align-items:center; background:#fff; border:2px solid var(--line);
+  border-left:12px solid var(--acc); border-radius:14px; padding:8px 12px; cursor:pointer; transition:transform .12s, box-shadow .12s; }
+.rail li:hover { transform:translateX(3px); }
+.rail li.on { box-shadow:0 0 0 3px var(--acc); }
+.rail li i { font-style:normal; font-family:'Fredoka',sans-serif; font-weight:700; color:var(--acc); font-size:1.1rem; min-width:1.1em; }
+.rail li b { display:block; font-size:.92rem; line-height:1.2; }
+.rail li span { font-size:.76rem; color:#777; line-height:1.25; display:block; }
+.dpanels { min-width:0; }
+.dpanels .dpanel { display:none; background:#fff; border:2px solid var(--line); border-left:14px solid var(--acc);
+  border-radius:16px; padding:14px 18px 16px; box-shadow:0 3px 0 rgba(0,0,0,.06); }
+.dpanels .dpanel.on { display:block; }
+.dpanels .dpanel h3 { font-family:'Fredoka',sans-serif; margin:.1em 0 .4em; color:var(--acc); font-size:1.2rem; }
+.dpanel .st-time { font-size:.75rem; color:#fff; padding:.15em .8em; border-radius:999px; vertical-align:middle; }
+.aplan.expanded .rail { position:static; }
+.aplan.expanded .rail li { cursor:default; }
+.aplan.expanded .rail li.on { box-shadow:none; }
+.aplan.expanded .dpanels .dpanel { display:block; margin-bottom:14px; }
+.ctg-line { display:flex; gap:10px; align-items:baseline; background:rgba(255,255,255,.75);
+  border:1px solid rgba(220,38,38,.25); border-radius:10px; padding:7px 12px; margin:6px 0; }
+.ctg-label { flex:0 0 auto; font-weight:800; color:#b91c1c; font-size:.85rem;
+  background:rgba(220,38,38,.1); border-radius:6px; padding:.1em .5em; }
+.ctg-text { font-weight:600; color:#444; font-size:.93rem; line-height:1.4; }
+.ct-tag { display:inline-block; background:#dc2626; color:#fff; font-size:.7rem; font-weight:800;
+  letter-spacing:.4px; border-radius:6px; padding:.12em .55em; margin-right:.4em;
+  vertical-align:middle; white-space:nowrap; }
+.dpanel h3 .ct-tag, .rail li .ct-tag { margin-right:.3em; }
+.rail li span.ct-tag { color:#fff; }
+.acc-layout, .dpanel { scroll-margin-top:84px; }
+.aplan .sq-card { border:1.5px solid var(--acc); }
+.ctg-examples { margin-top:8px; }
+.ctg-egtitle { font-weight:800; color:#b91c1c; font-size:.88rem; margin:.5em 0 .2em; counter-reset:ctg; }
+.ctg-eg { font-size:.93rem; color:#444; padding:.18em 0 .18em 1.7em; position:relative; counter-increment:ctg; }
+.ctg-eg::before { content:counter(ctg) "."; position:absolute; left:.4em; color:#dc2626; font-weight:800; }
+.ph-embed { width:100%; height:560px; border:2px solid var(--line); border-radius:14px; background:#fff; display:block; }
+.story-img { max-height:48vh; max-width:100%; width:auto; border-radius:12px;
+  border:2px solid var(--acc); display:block; margin:0 auto; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="../index.html"><img class="logo" src="../assets/logo.png" alt="Bilingo logo"></a>
+  <a class="wordmark" href="../index.html">Bilingo Bonus Box<small>teaching materials hub</small></a>
+  <nav class="header-nav">
+    <a class="nav-pill" href="../index.html">🏠 Books</a>
+    <a class="nav-pill" href="../GE3.html">GE 3</a>
+    <a class="nav-pill active" href="../ge3new.html">GE 3 🆕</a>
+    <a class="nav-pill" href="../GE4.html">GE 4</a>
+    <a class="nav-pill" href="../GE7.html">GE 7</a>
+    <a class="nav-pill" href="../ge7new.html">GE 7 🆕</a>
+    <a class="nav-pill" href="../GE8.html">GE 8</a>
+    <a class="nav-pill" href="../ncc.html">NCC</a>
+    <a class="nav-pill" href="../phonics.html">🔤 Phonics</a>
+    <span class="theme-switch" title="Theme">
+      <button data-theme="day" title="Day theme">☀️</button>
+      <button data-theme="night" title="Night theme">🌙</button>
+      <button data-theme="bilingo" title="Bilingo rainbow theme">🌈</button>
+    </span>
+  </nav>
+</header>
+<main class="plan-wrap aplan" style="--unit-acc:#7c3aed"><h1><span class="code">GE3U5C19</span> — Large Animals<span class="unit-chip u5" style="--unit-acc:#7c3aed;background:#7c3aed">Unit 5 · Animals</span></h1><div class="mi-box"><span class="mi-tag">🎯 MAIN IDEA</span><p>Demonstrate an animal description: each student independently asks "What is a [bear]?" and answers "A [bear] is a large animal."</p></div><div class="glance"><div><div class="sb-tag" style="color:#16a34a">📚 Vocabulary</div><div class="chiprow"><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">bear</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">hippo</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">large</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">elephant</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">giraffe</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">animal</span></div><div class="sb-tag" style="color:#0891b2;margin-top:10px">🗣 Structures</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– What is a [bear]?</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– A [bear] is a large animal.</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– Review: Is a [duck] a [bird]? — Yes, it is.</div></div><div><div class="sb-tag" style="color:#0891b2">🧩 Grammar</div><p class="gramline" style="--acc:#0891b2"><b>🧩 What is a/an + animal? — A/An + animal is a large/small animal.</b></p><p class="gramline" style="--acc:#0891b2"><b>🧩 Review classification.</b></p><div class="sb-tag" style="margin-top:10px">🎲 Extra activity</div><div class="act"><span class="act-name">Large Animal Videos</span> <span class="kind-chip kind-offline">🏫 offline</span><div class="act-desc">watch the animal-size clips from the courseware folder; pause on each large animal and ask "What is it?"; students answer "A [giraffe] is a large animal."</div><a href="#" onclick="__selectStage(3);return false" style="font-weight:800;color:#8b5cf6">Other extra activities →</a></div></div></div><label class="exp-toggle"><input type="checkbox" id="expandAll"> <b>Expand everything</b></label><div class="acc-layout"><ol class="rail" id="rail"><li data-i="0" style="--acc:#f97316"><i>1</i><div><b>Greetings &amp; Warm-up</b><span>Review last lesson + warm-up song · 5–8 min</span></div></li><li data-i="1" style="--acc:#3b82f6"><i>2</i><div><b>Lead-in</b><span>Introduce today's topic · 5 min</span></div></li><li data-i="2" style="--acc:#16a34a"><i>3</i><div><b>Vocabulary &amp; Structures — Presenting New Content</b><span>Teach the new words + drill the target exchange · 15–20 min (both together)</span></div></li><li data-i="3" style="--acc:#8b5cf6"><i>4</i><div><b>Controlled Listening &amp; Oral Practice</b><span>Class book exercises + extra activities · 5–10 min</span></div></li><li data-i="4" style="--acc:#f43f5e"><i>5</i><div><b>Consolidation through Story</b><span>Story + picture questions · 10–15 min</span></div></li><li data-i="5" style="--acc:#d97706"><i>6</i><div><span class="ct-tag">🇨🇳 CT only</span><b>Homework Checking</b><span>Check last lesson's homework · 5–20 min (by level)</span></div></li><li data-i="6" style="--acc:#dc2626"><i>7</i><div><span class="ct-tag">🇨🇳 CT only</span><b>New Structures and Grammar</b><span>Formalize the structure · present grammar · exercises · 15–30 min (by difficulty)</span></div></li><li data-i="7" style="--acc:#7c3aed"><i>8</i><div><span class="ct-tag">🇨🇳 CT only</span><b>Story Review</b><span>Explain / translate difficult words &amp; structures · 10–15 min</span></div></li><li data-i="8" style="--acc:#0891b2"><i>9</i><div><span class="ct-tag">🇨🇳 CT only</span><b>Phonics</b><span>Oxford World Phonics — letter / letter combination · 15–30 min (by class level)</span></div></li><li data-i="9" style="--acc:#7c3aed"><i>10</i><div><b>Wrap-up &amp; Homework</b><span>Exit ticket + homework · 2 min</span></div></li></ol><div class="dpanels" id="dpanels"><article class="dpanel" data-i="0" style="--acc:#f97316;--bg:#ffedd5"><h3><span class="st-time" style="background:#f97316">5–8 min</span> 1 · Greetings &amp; Warm-up</h3><div class="goalbox" style="--acc:#f97316;--bg:#ffedd5"><b>🎯 Goal</b> Settle the class, review last lesson and wake everyone up.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>Greet the class and invite a few individual answers — good energy first.</li><li>Opening dictation: read 5–6 words (plus one short structure) from last lesson; students write them down.</li><li>Stand up: sing and dance a short warm-up song (video if you have it).</li><li>Attention routine to settle everyone: “Attention! Touch your head! Touch your nose! Sit down!”</li></ul></div><div class="subbox dash"><div class="sb-tag">🔁 Ways to review — pick one or two</div><ul class="how"><li>Review with the courseware — flip through last lesson's vocabulary pictures for a fast oral round (show pictures only, no text).</li><li>Have students make their own sentences with last lesson's vocabulary and/or structures.</li><li>Use one of last lesson's extra activities.</li></ul></div><div class="subbox" style="--acc:#f97316;--bg:#ffedd5"><div class="sb-tag">🔁 Review from GE3U5C18 — Birds</div><div class="chiprow"><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">duck</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">goose</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">fly</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">eagle</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">owl</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">parrot</span><span class="wchip" style="--acc:#7c3aed;--bg:#f8fafc">geese</span></div><div class="sline" style="--acc:#7c3aed;--bg:#f8fafc">Is a [duck] a [bird]?</div><div class="sline" style="--acc:#7c3aed;--bg:#f8fafc">Yes, it is. / No, it isn't.</div><div class="sline" style="--acc:#7c3aed;--bg:#f8fafc">Review: A [bee] is a [bug].</div></div></article><article class="dpanel" data-i="1" style="--acc:#3b82f6;--bg:#dbeafe"><h3><span class="st-time" style="background:#3b82f6">5 min</span> 2 · Lead-in</h3><div class="goalbox" style="--acc:#3b82f6;--bg:#dbeafe"><b>🎯 Goal</b> Introduce today's topic and create a need for the new words.</div><div class="li-grid"><div class="li-card same" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Title Slide Talk</span><p>Show the title slide and ask some detail questions.</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Review Bridge</span><p>Is a Bear a Bird?: review the last lesson — "Is a duck a bird? Yes, it is!" — then the teacher grows huge arms like a bear — "Is a bear a bird? Hmm... a bear is a...?"; take hints in any language from the students and land on "A bear is a large animal.".</p></div><div class="li-card" style="--acc:#3b82f6;--bg:#dbeafe"><span class="li-cat">Topical Discussion</span><p>Ask students about the biggest animal they know; accept Chinese names and translate them into English.</p></div></div></article><article class="dpanel" data-i="2" style="--acc:#16a34a;--bg:#dcfce7"><h3><span class="st-time" style="background:#16a34a">15–20 min (both together)</span> 3 · Vocabulary &amp; Structures — Presenting New Content</h3><div class="goalbox" style="--acc:#16a34a;--bg:#dcfce7"><b>🎯 Goal</b> Every word nailed for meaning, pronunciation and written form — and students understand the exchange and can say it accurately.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>Present each word with the courseware word screens or flashcards.</li><li>Meaning-check every word with 2–3 tiny questions (“A scientist — a person or a thing?”).</li><li>Drill in three waves: whole class → groups (rows / half-class) → individual students.</li><li>Give tricky words extra repetitions — clap the syllables (“fi-re-figh-ter”).</li><li>Show each word in writing; students read it aloud without the picture.</li><li>Optional: the courseware word-review game, if meaning is already solid.</li><li>Step 1 — meaning: show the Language Structure screen and establish what the exchange actually means.</li><li>Step 2 — drill the complete question and answer, ×3, pointing at real things each time.</li><li>Step 3 — substitution drill: show a picture prompt, students swap in the new words.</li><li>Name the grammar pattern only after students can say the exchange.</li><li>Everyone answers on mini-whiteboards first — “3, 2, 1, show me!” — before any pair work. No spectators 🙅.</li><li><span class="ct-tag">🇨🇳 CT only</span>Record a short video of the foreign teacher drilling today's words and structures with the students — for the class record and parent sharing.</li></ul></div><div class="st-grid" style="grid-template-columns:30% minmax(0,1fr)"><div><div class="subbox" style="--acc:#16a34a;--bg:#dcfce7"><div class="sb-tag">📚 Target vocabulary</div><div class="chiprow"><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">bear</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">hippo</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">large</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">elephant</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">giraffe</span><span class="wchip" style="--acc:#16a34a;--bg:#dcfce7">animal</span></div></div></div><div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– What is a [bear]?</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– A [bear] is a large animal.</div><div class="sline" style="--acc:#0891b2;--bg:#cffafe">– Review: Is a [duck] a [bird]? — Yes, it is.</div><div class="subbox" style="--acc:#0891b2;--bg:#cffafe"><div class="sb-tag">🧩 Grammar focus</div><p class="gramline" style="--acc:#0891b2"><b>🧩 What is a/an + animal? — A/An + animal is a large/small animal.</b></p><p class="gramline" style="--acc:#0891b2"><b>🧩 Review classification.</b></p></div></div></div></article><article class="dpanel" data-i="3" style="--acc:#8b5cf6;--bg:#ede9fe"><h3><span class="st-time" style="background:#8b5cf6">5–10 min</span> 4 · Controlled Listening &amp; Oral Practice</h3><div class="goalbox" style="--acc:#8b5cf6;--bg:#ede9fe"><b>🎯 Goal</b> Put the structure into use — controlled, guided, everyone speaks.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>Class Book Exercise (courseware): play the audio for each item; the class circles ✓ or ✗.</li><li>Use the speaking exercises only if students need extra support.</li><li>Move to this lesson's Extra Activities (below) — they drill today's exchange.</li><li>Remove the written hints: show a fresh picture, students produce the exchange.</li><li>Reverse the roles: students ask, you answer — then they ask each other.</li><li>Vary the cues so students must choose the right form on their own.</li><li>Correct briefly and let the student repair the sentence themselves.</li><li><span class="ct-tag">🇨🇳 CT only</span>Record one of the games or oral activities for the class record / parent sharing.</li></ul></div><div class="subbox" style="--acc:#8b5cf6;--bg:#ede9fe"><div class="sb-tag">🎲 Extra activities</div><div class="act"><span class="act-name">Large Animal Videos</span><span class="kind-chip kind-offline">🏫 offline</span><br>watch the animal-size clips from the courseware folder; pause on each large animal and ask "What is it?"; students answer "A [giraffe] is a large animal."</div><div class="act"><span class="act-name">Size Sort</span><span class="kind-chip kind-offline">🏫 offline</span><br>teams sort the unit's animal cards into large and small piles; each card is announced with "A [...] is a large/small animal." (completed in C20).</div><div class="act"><span class="act-name">Animal Riddles</span><span class="kind-chip kind-offline">🏫 offline</span><br>describe a large animal one feature at a time ("It is large. It has a long neck."); students guess and answer with the full sentence "A [giraffe] is a large animal."</div><div class="act"><span class="act-name">Draw and Guess</span><span class="kind-chip kind-offline">🏫 offline</span><br>students draw a large animal in secret; the class asks "Is it a [hippo]?"; the artist answers, then reveals the drawing and says "A [...] is a large animal."</div></div></article><article class="dpanel" data-i="4" style="--acc:#f43f5e;--bg:#ffe4e6"><h3><span class="st-time" style="background:#f43f5e">10–15 min</span> 5 · Consolidation through Story</h3><div class="goalbox" style="--acc:#f43f5e;--bg:#ffe4e6"><b>🎯 Goal</b> General understanding first, then spot the target language and build fluency.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>Play the page once for general understanding — main-idea and details questions only.</li><li>Listening and reading first: play the audio, students follow in the book — every student tracks the text with a finger.</li><li>Point out where today's target words and structures appear in the page.</li><li>Work through the picture questions below — push comprehension and critical thinking, not just yes/no answers.</li><li>Retell the story with support — picture cues for GE3–6, freer retelling in the students' own words for GE7–8.</li><li>Read it chorally with decreasing support — whole class, group by group or student by student.</li></ul></div><div class="subbox" style="--acc:#f43f5e;--bg:#ffe4e6"><div class="sb-tag">📖 Story — from the official course PDF</div><img class="story-img" src="../assets/stories/GE3U5C19.jpg" alt="Story — GE3U5C19" style="cursor:zoom-in" onclick="bilingoOpenPic('story-GE3U5C19',0)"><script>window.PICSETS=window.PICSETS||{};window.PICSETS["story-GE3U5C19"]=["../assets/stories/GE3U5C19.jpg"];</script></div><div class="subbox" style="--acc:#f43f5e;--bg:#ffe4e6"><div class="sb-tag">🖼 Story questions</div><div class="sq-grid"><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 1</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What animals can students see?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Have you seen bears? Do you like bears?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Where do bears live?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>What can we do if we see a bear in the forest?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 2</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the giraffe like to eat?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>Is a giraffe a large animal?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Why is the giraffe tall?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we keep a giraffe at home? Why?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 3</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the hippo like to do?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>What is the hippo like?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like hippos?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we swim where hippos live? Why?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 4</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the baby elephant do to Ola?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>What does Pili like to do?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like elephants? Why?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Is it ok to come so close to the animals in the zoo? Why?</li></ul></div><div class="sq-card g sq-whole" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Whole Story</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What large animals can we see in the story?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Where can we see these large animals?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like to go to the zoo?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we take large animals home? Why?</li></ul></div></div></div></article><article class="dpanel" data-i="5" style="--acc:#d97706;--bg:#fef3c7"><h3><span class="st-time" style="background:#d97706">5–20 min (by level)</span> 6 · <span class="ct-tag">🇨🇳 CT only</span> Homework Checking</h3><div class="goalbox" style="--acc:#d97706;--bg:#fef3c7"><b>🎯 Goal</b> Verify the homework was done and fix the common mistakes.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>检查上节课作业：逐个核对或小组互查（check last lesson's homework — individually or peer-check in groups）.</li><li>把共性错误写在黑板上，一起纠正（put the common mistakes on the board and correct them together）.</li></ul></div></article><article class="dpanel" data-i="6" style="--acc:#dc2626;--bg:#fee2e2"><h3><span class="st-time" style="background:#dc2626">15–30 min (by difficulty)</span> 7 · <span class="ct-tag">🇨🇳 CT only</span> New Structures and Grammar</h3><div class="goalbox" style="--acc:#dc2626;--bg:#fee2e2"><b>🎯 Goal</b> Bridge from the spoken exchange to the formal grammar pattern, then drill it with exercises.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>从句型过渡到语法：把句型说得更清楚、更正式（bridge from the spoken exchange to a clearer, more formal pattern — “good at + noun / -ing verb”, “will + base form”）.</li><li>口语先行：先用相关句型做口语练习，把学生带进语法场景（oral first — lead into the grammar scene with speaking）.</li><li>现象引入：给出几组句子，让学生自己找规律（show sentence pairs, students spot the pattern）.</li><li>规则归纳：中文三分钟，一针见血（sum up the rule in Chinese — 3 minutes, sharp）.</li><li>做语法练习题（grammar exercises — 单选、填空、语篇）.</li><li>口语输出：30 秒图片快造、采访同桌、句子接龙（oral output — picture prompts, interviews, sentence chains）.</li><li>回归课文：在故事里找出今天的语法句子并朗读（return to the story — find and read today's grammar sentences）.</li><li>使用语法 PPT（use the grammar PPT — 每课不同，内部资料，不在网站列出）.</li></ul></div><div class="subbox" style="--acc:#dc2626;--bg:#fee2e2"><div class="sb-tag">📌 This lesson 本课语法</div><p style="margin:6px 2px;font-weight:600;color:#7f1d1d">本课的语法详情暂未上传（grammar details for this lesson are not on the website yet）.</p></div></article><article class="dpanel" data-i="7" style="--acc:#7c3aed;--bg:#ede9fe"><h3><span class="st-time" style="background:#7c3aed">10–15 min</span> 8 · <span class="ct-tag">🇨🇳 CT only</span> Story Review</h3><div class="goalbox" style="--acc:#7c3aed;--bg:#ede9fe"><b>🎯 Goal</b> Make sure every student truly understood the story — especially the hard words and structures.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>用中文解释或翻译较难的单词和句型（explain or translate the more difficult words and structures in Chinese）.</li><li>细读理解：追问细节，确保每个情节学生都真懂（detailed comprehension — probe the details until every beat is truly clear）.</li><li>聚焦较难的结构和语法，结合故事原句讲解（focus on the more complicated structures and grammar, anchored to the story sentences）.</li><li>GE7、GE8 尤其要做——故事更长、语言更难（especially in GE7 and GE8 — longer stories, harder language）.</li><li>回到故事书原句，带学生再读一遍（go back to the book and re-read the key sentences together）.</li></ul></div><div class="subbox" style="--acc:#7c3aed;--bg:#ede9fe"><div class="sb-tag">📖 Story — for CT review</div><img class="story-img" src="../assets/stories/GE3U5C19.jpg" alt="Story — GE3U5C19" style="cursor:zoom-in" onclick="bilingoOpenPic('story-GE3U5C19',0)"><script>window.PICSETS=window.PICSETS||{};window.PICSETS["story-GE3U5C19"]=["../assets/stories/GE3U5C19.jpg"];</script></div><div class="subbox" style="--acc:#7c3aed;--bg:#ede9fe"><div class="sb-tag">🖼 Story questions — for CT review</div><p style="margin:.2em 0 .6em;font-size:.9rem;color:#555">中教也可以把故事环节的问题再复习一遍，或从下面挑较难的问题提问（CT can also review the questions from the story stage again — or pick the more difficult ones from below）.</p><div class="sq-grid"><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 1</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What animals can students see?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Have you seen bears? Do you like bears?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Where do bears live?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>What can we do if we see a bear in the forest?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 2</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the giraffe like to eat?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>Is a giraffe a large animal?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Why is the giraffe tall?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we keep a giraffe at home? Why?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 3</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the hippo like to do?</li><li><span class="tag-chip" style="background:#16a34a">Comprehension</span>What is the hippo like?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like hippos?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we swim where hippos live? Why?</li></ul></div><div class="sq-card g" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Picture 4</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What does the baby elephant do to Ola?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>What does Pili like to do?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like elephants? Why?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Is it ok to come so close to the animals in the zoo? Why?</li></ul></div><div class="sq-card g sq-whole" style="--acc:#f43f5e;--bg:#ffe4e6"><h4>🖼 Whole Story</h4><ul><li><span class="tag-chip" style="background:#3b82f6">Detail</span>What large animals can we see in the story?</li><li><span class="tag-chip" style="background:#8b5cf6">Inference</span>Where can we see these large animals?</li><li><span class="tag-chip" style="background:#f97316">Personal</span>Do you like to go to the zoo?</li><li><span class="tag-chip" style="background:#dc2626">Critical Thinking</span>Can we take large animals home? Why?</li></ul></div></div></div></article><article class="dpanel" data-i="8" style="--acc:#0891b2;--bg:#cffafe"><h3><span class="st-time" style="background:#0891b2">15–30 min (by class level)</span> 9 · <span class="ct-tag">🇨🇳 CT only</span> Phonics</h3><div class="goalbox" style="--acc:#0891b2;--bg:#cffafe"><b>🎯 Goal</b> Introduce and drill the target letter or letter combination.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>介绍新的字母或字母组合（introduce the new letter or letter combination）.</li><li>用课本或卡片操练（drill it using the book or the cards）.</li><li>玩拼读小游戏（play phonics games）.</li><li>用目标拼读读句子（read sentences with the target phonics）.</li></ul></div><div class="subbox dash"><div class="sb-tag">🔁 Every group is different · 每个班进度不同</div><ul class="how"><li>自拼进度和 GE 级别不挂钩——从 SE 升上来的班到 GE3 可能已经学到<b>牛津自拼 3</b>，从 GE4 才开始的新生班可能还要从<b>第 1 册</b>学起（phonics level is <b>not</b> tied to the GE level: groups that came up through SE may be on <b>Oxford Phonics 3</b> by GE3, while GE4 starters may still need <b>Book 1</b>）.按各班自己的进度教（teach each group at its own level）.</li></ul></div><iframe class="ph-embed" src="../phonics.html" title="Phonics picker" loading="lazy"></iframe><p style="margin:.5em 2px 0;font-size:.85rem"><a class="act-link" href="../phonics.html" target="_blank" rel="noopener">Open phonics full page ↗</a></p></article><article class="dpanel" data-i="9" style="--acc:#7c3aed;--bg:#f8fafc"><h3><span class="st-time" style="background:#7c3aed">2 min</span> 10 · Wrap-up &amp; Homework</h3><div class="goalbox" style="--acc:#7c3aed;--bg:#f8fafc"><b>🎯 Goal</b> Check every student and close the lesson cleanly.</div><div class="subbox dash"><div class="sb-tag">🔁 Same every lesson</div><ul class="how"><li>Exit ticket: every student says one sentence with today's structure before leaving.</li><li>Set the homework below — say it out loud, don't just point at the book.</li></ul></div><div class="subbox dash" style="--acc:#7c3aed;--bg:#f8fafc"><div class="sb-tag">🏠 Homework 1</div><div class="act">Using the teacher's example, record a dialogue with your parents or friends using a target structure.</div></div><div class="subbox dash" style="--acc:#7c3aed;--bg:#f8fafc"><div class="sb-tag">🏠 Homework 2</div><div class="act">Read the words, the dialogue and the story from the book. Extension 1: make your own sentences with the target vocabulary and record them for the teacher. Extension 2: read the story with expression and/or role play the story with your friends or parents.</div></div><div class="subbox" style="--acc:#7c3aed;--bg:#f8fafc"><div class="sb-tag">🏠 More homework</div><div class="act">Extension: draw your favourite large animal and record: "A [...] is a large animal."</div><div class="act">Extension: find one amazing fact about a large animal with your parents and share it in English.</div></div></article></div></div></main>
+<a class="feedback-fab" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">📝 Feedback</a>
+<footer class="site-footer">Made with 🧡 for Bilingo teachers · problems or ideas? Use the feedback button!</footer>
+<div class="fb-overlay" id="fbOverlay" role="dialog" aria-modal="true" aria-label="Feedback form" hidden>
+  <div class="fb-modal">
+    <div class="fb-bar">
+      <strong>📝 Feedback for the Bonus Box</strong>
+      <span class="fb-spacer"></span>
+      <a class="fb-ext" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">open in a new tab ↗</a>
+      <button class="fb-close" type="button" aria-label="Close feedback form">×</button>
+    </div>
+    <iframe class="fb-frame" data-src="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" title="Feedback form"></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  function upd(loop){
+    var view = loop.querySelector('.loop-view'); if (!view) return;
+    var horiz = loop.dataset.axis !== 'v';
+    var pos = horiz ? view.scrollLeft : view.scrollTop;
+    var max = horiz ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight;
+    var b = loop.querySelector('.loop-btn.b'), f = loop.querySelector('.loop-btn.f');
+    if (!b || !f) return;
+    if (max <= 4) { b.style.visibility = 'hidden'; f.style.visibility = 'hidden'; }
+    else {
+      b.style.visibility = pos <= 2 ? 'hidden' : 'visible';
+      f.style.visibility = pos >= max - 2 ? 'hidden' : 'visible';
+    }
+  }
+  var loops = Array.prototype.slice.call(document.querySelectorAll('.loop'));
+  function updAll(){ loops.forEach(upd); }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.loop-btn'); if (!btn) return;
+    var loop = btn.closest('.loop'); var view = loop.querySelector('.loop-view');
+    var horiz = loop.dataset.axis !== 'v';
+    var step = horiz ? Math.max(view.clientWidth*0.75, 220)
+                     : Math.max(view.clientHeight*0.7, 140);
+    var d = (btn.dataset.dir === '1' ? 1 : -1) * step;
+    if (horiz) view.scrollBy({left:d, behavior:'smooth'}); else view.scrollBy({top:d, behavior:'smooth'});
+  });
+  loops.forEach(function(loop){
+    var view = loop.querySelector('.loop-view'); if (!view) return;
+    view.addEventListener('scroll', function(){ upd(loop); }, {passive:true});
+    if (loop.dataset.axis !== 'v') {
+      view.addEventListener('wheel', function(e){
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); view.scrollLeft += e.deltaY; }
+      }, {passive:false});
+    }
+  });
+  requestAnimationFrame(updAll);
+  window.addEventListener('resize', updAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updAll);
+})();
+</script>
+<script>
+(function(){
+  var root = document.querySelector('.aplan');
+  var rail = document.getElementById('rail');
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.dpanel'));
+  var items = Array.prototype.slice.call(rail.children);
+  function select(i, user){
+    items.forEach(function(li,k){ li.classList.toggle('on', k===i); });
+    var expanded = root.classList.contains('expanded');
+    if (!expanded)
+      panels.forEach(function(p,k){ p.classList.toggle('on', k===i); });
+    if (!user) return;
+    items[i].scrollIntoView({block:'nearest', behavior:'smooth'});
+    if (expanded) {
+      panels[i].scrollIntoView({block:'start', behavior:'smooth'});
+    } else {
+      document.querySelector('.acc-layout').scrollIntoView({block:'start', behavior:'smooth'});
+    }
+  }
+  items.forEach(function(li,i){ li.addEventListener('click', function(){ select(i, true); }); });
+  window.__selectStage = function(i){ select(i, true); };
+  document.getElementById('expandAll').addEventListener('change', function(e){
+    root.classList.toggle('expanded', e.target.checked);
+    if (!e.target.checked) select(0);
+  });
+  select(0);
+})();
+</script>
+<div class="viewer" id="viewer">
+  <span class="v-count" id="viewer-count"></span>
+  <button class="v-close v-arrow" id="viewer-close" style="width:44px;height:44px">×</button>
+  <button class="v-arrow v-prev" id="viewer-prev" aria-label="Previous picture">◀</button>
+  <img id="viewer-img" alt="">
+  <button class="v-arrow v-next" id="viewer-next" aria-label="Next picture">▶</button>
+  <span class="v-name" id="viewer-name"></span>
+  <div class="v-zoom"><button type="button" id="viewer-zoomout" aria-label="Smaller">−</button><button type="button" id="viewer-zoomin" aria-label="Bigger">+</button></div>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>
