@@ -245,3 +245,33 @@
   ov.addEventListener('click', function (e) { if (e.target === ov) close() })
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
 })()
+
+/* ---- grouped series nav: GE series / NCC series expanders ---- */
+;(function () {
+  var nav = document.querySelector('.header-nav')
+  if (!nav) return
+  var groups = {
+    ge: nav.querySelector('[data-navgroup="ge"]'),
+    ncc: nav.querySelector('[data-navgroup="ncc"]')
+  }
+  function setGroup(name, open) {
+    var g = groups[name]
+    if (!g) return
+    g.hidden = !open
+    var btn = nav.querySelector('[data-navtoggle="' + name + '"]')
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
+  nav.querySelectorAll('[data-navtoggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-navtoggle')
+      var willOpen = groups[name] && groups[name].hidden
+      setGroup('ge', false)
+      setGroup('ncc', false)
+      if (willOpen) setGroup(name, true)
+    })
+  })
+  // auto-open the group that contains the current page
+  var active = nav.getAttribute('data-active') || ''
+  if (/^ge\d/.test(active)) setGroup('ge', true)
+  if (active === 'ncc') setGroup('ncc', true)
+})()

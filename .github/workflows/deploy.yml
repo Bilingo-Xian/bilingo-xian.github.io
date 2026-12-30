@@ -24,7 +24,7 @@ jobs:
         # which must NEVER be published. Only these files go online:
         run: |
           mkdir _site
-          cp index.html GE3.html GE4.html GE7.html GE8.html ncc.html phonics.html _site/
+          cp index.html GE3.html GE4.html GE5.html GE6.html GE7.html GE8.html ncc.html NCC1-1.html NCC1-2.html NCC1-3.html NCC1-4.html NCC1-5.html NCC1-6.html phonics.html _site/
           cp -r assets content tests ge3new ge4new ge7new ge8new _site/
       - uses: actions/upload-pages-artifact@v3
         with:

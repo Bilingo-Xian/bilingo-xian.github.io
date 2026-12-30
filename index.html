@@ -12,14 +12,13 @@
 <header class="site-header">
   <a href="index.html"><img class="logo" src="assets/logo.png" alt="Bilingo logo"></a>
   <a class="wordmark" href="index.html">Bilingo Bonus Box<small>teaching materials hub</small></a>
-  <nav class="header-nav">
+  <nav class="header-nav" data-active="home">
     <a class="nav-pill active" href="index.html">🏠 Books</a>
-    <a class="nav-pill" href="GE3.html">GE 3</a>
-    <a class="nav-pill" href="GE4.html">GE 4</a>
-    <a class="nav-pill" href="GE7.html">GE 7</a>
-    <a class="nav-pill" href="GE8.html">GE 8</a>
-    <a class="nav-pill" href="phonics.html">🔤 Phonics</a>
-    <a class="nav-pill" href="ncc.html">*NCC</a>
+    <button type="button" class="nav-pill nav-ge" data-navtoggle="ge" aria-expanded="false">GE series <span class="caret">▾</span></button>
+    <span class="nav-group" data-navgroup="ge" hidden><a class="nav-pill sub ge" href="GE3.html">GE 3</a><a class="nav-pill sub ge" href="GE4.html">GE 4</a><a class="nav-pill sub ge" href="GE5.html">GE 5</a><a class="nav-pill sub ge" href="GE6.html">GE 6</a><a class="nav-pill sub ge" href="GE7.html">GE 7</a><a class="nav-pill sub ge" href="GE8.html">GE 8</a></span>
+    <a class="nav-pill nav-phonics" href="phonics.html">🔤 Phonics</a>
+    <button type="button" class="nav-pill nav-ncc" data-navtoggle="ncc" aria-expanded="false">NCC series <span class="caret">▾</span></button>
+    <span class="nav-group" data-navgroup="ncc" hidden><a class="nav-pill sub ncc" href="NCC1-1.html">NCC 1-1</a><a class="nav-pill sub ncc" href="NCC1-2.html">NCC 1-2</a><a class="nav-pill sub ncc" href="NCC1-3.html">NCC 1-3</a><a class="nav-pill sub ncc" href="NCC1-4.html">NCC 1-4</a><a class="nav-pill sub ncc" href="NCC1-5.html">NCC 1-5</a><a class="nav-pill sub ncc" href="NCC1-6.html">NCC 1-6</a></span>
     <span class="theme-switch" title="Theme">
       <button data-theme="day" title="Day theme">☀️</button>
       <button data-theme="night" title="Night theme">🌙</button>
@@ -34,17 +33,25 @@
     <h1>Bilingo <span class="rainbow-text">Bonus Box</span></h1>
     <p>Bonus activities, games and teaching materials for Bilingo teachers</p>
   </section>
-  <section class="book-grid">
+  <h2 class="section-head">📗 GE Books</h2>
+  <section class="book-grid ge-books">
     <a class="book-tile ge3" href="GE3.html">
       <span class="chip live">✨ live now</span>
       <h2>GE 3</h2>
       <div class="stats">20 lesson plans (new format) · ~70 bonus activities ideas · 10 HTML interactives · 2 picture sets · 4 videos</div>
-    </a>
-    <div class="book-tile soon"><span class="chip dim">GE 2</span><h2>GE 2</h2><p class="soon-note">Coming someday maybe…</p></div><a class="book-tile ge4" href="GE4.html">
+    </a><a class="book-tile ge4" href="GE4.html">
       <span class="chip live">✨ live now</span>
       <h2>GE 4</h2>
       <div class="stats">All 5 units live · 20 lessons · 20 HTML interactives · 2 picture sets · 2 videos</div>
-    </a><div class="book-tile soon"><span class="chip dim">GE 5</span><h2>GE 5</h2><p class="soon-note">Coming someday maybe…</p></div><div class="book-tile soon"><span class="chip dim">GE 6</span><h2>GE 6</h2><p class="soon-note">Coming someday maybe…</p></div><a class="book-tile ge7" href="GE7.html">
+    </a><a class="book-tile ge5 soon" href="GE5.html">
+      <span class="chip dim">🚧 under construction</span>
+      <h2>GE 5</h2>
+      <p class="soon-note">Page prepared — materials are being reorganized. Coming soon.</p>
+    </a><a class="book-tile ge6 soon" href="GE6.html">
+      <span class="chip dim">🚧 under construction</span>
+      <h2>GE 6</h2>
+      <p class="soon-note">Page prepared — materials are being reorganized. Coming soon.</p>
+    </a><a class="book-tile ge7" href="GE7.html">
       <span class="chip live">✨ live now</span>
       <h2>GE 7</h2>
       <div class="stats">All 5 units live · 20 lessons · 19 HTML interactives · 2 printables · 1 reference chart</div>
@@ -54,7 +61,36 @@
       <div class="stats">All 5 units live · 20 lessons · 17 HTML interactives · 5 printables · 1 map · 5 pictures · 3 videos</div>
     </a>
   </section>
-  <p class="section-note">NCC and Think books — coming later, after the GE series.</p>
+  <h2 class="section-head">📘 NCC Books</h2>
+  <p class="section-note">Not finalized — work in progress. Bonus materials only; everything else stays in iCloud.</p>
+  <section class="book-grid ncc-books">
+    <a class="book-tile ncc-book" href="NCC1-1.html" style="border-color:#d97706">
+      <span class="chip ncc-chip">NCC1-1</span>
+      <h2>NCC1-1</h2>
+      <div class="stats">bonus materials only</div>
+    </a><a class="book-tile ncc-book" href="NCC1-2.html" style="border-color:#9333ea">
+      <span class="chip ncc-chip">NCC1-2</span>
+      <h2>NCC1-2</h2>
+      <div class="stats">bonus materials only</div>
+    </a><a class="book-tile ncc-book" href="NCC1-3.html" style="border-color:#16a34a">
+      <span class="chip ncc-chip">NCC1-3</span>
+      <h2>NCC1-3</h2>
+      <div class="stats">bonus materials only</div>
+    </a><a class="book-tile ncc-book" href="NCC1-4.html" style="border-color:#0d9488">
+      <span class="chip ncc-chip">NCC1-4</span>
+      <h2>NCC1-4</h2>
+      <div class="stats">bonus materials only</div>
+    </a><a class="book-tile ncc-book" href="NCC1-5.html" style="border-color:#2563eb">
+      <span class="chip ncc-chip">NCC1-5</span>
+      <h2>NCC1-5</h2>
+      <div class="stats">bonus materials only</div>
+    </a><a class="book-tile ncc-book" href="NCC1-6.html" style="border-color:#dc2626">
+      <span class="chip ncc-chip">NCC1-6</span>
+      <h2>NCC1-6</h2>
+      <div class="stats">bonus materials only</div>
+    </a>
+  </section>
+  <p class="section-note">Think books — coming later, after the GE series.</p>
 </main>
 <a class="feedback-fab" href="https://ocnogbu74bhy.feishu.cn/share/base/form/shrcnUSSqyGRYQlfKEdki4m8zV3" target="_blank" rel="noopener">📝 Feedback</a>
 <footer class="site-footer">Made with 🧡 for Bilingo teachers · problems or ideas? Use the feedback button!</footer>
