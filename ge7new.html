@@ -117,6 +117,18 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   box-shadow:0 2px 0 rgba(0,0,0,.18); }
 .game-btn:hover { filter:brightness(1.12); }
 .act-desc { font-size:.88rem; color:#555; line-height:1.4; margin:.25em 0 .15em; }
+/* numbered extra-activity list + DingTalk dotted box (same every lesson) */
+.act-list { margin:.4em 0 0; padding-left:1.5em; }
+.act-list li { margin:.5em 0; line-height:1.5; }
+.act-list .act-name { font-weight:800; }
+.ding-talk { margin:.35em 0 0; line-height:1.5; font-size:.92rem; }
+.ding-talk .dt-cn { display:block; color:#7c3aed; font-size:.85rem; margin-top:.2em; }
+/* lead-in pyramid: Title Slide Talk = wide cap on top, specials = 2-col base */
+.li-pyramid .li-top { display:flex; gap:12px; margin-bottom:12px; }
+.li-pyramid .li-top .li-card { flex:1; }
+.li-pyramid .li-base { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:700px){ .li-pyramid .li-base { grid-template-columns:1fr; } }
+.story-cap { text-align:center; font-size:.82rem; color:#8a8a8a; margin-top:6px; }
 
 .lab-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px,1fr)); gap:18px; margin-top:16px; }
 .lab-tile { display:block; text-decoration:none; color:var(--ink); background:#fff; border:2px solid var(--line);
@@ -139,7 +151,6 @@ a.act-link { color:#7c3aed; font-size:.85rem; font-weight:700; white-space:nowra
   <nav class="header-nav">
     <a class="nav-pill" href="index.html">🏠 Books</a>
     <a class="nav-pill" href="GE3.html">GE 3</a>
-    <a class="nav-pill" href="ge3new.html">GE 3 🆕</a>
     <a class="nav-pill" href="GE4.html">GE 4</a>
     <a class="nav-pill" href="GE7.html">GE 7</a>
     <a class="nav-pill active" href="ge7new.html">GE 7 🆕</a>
