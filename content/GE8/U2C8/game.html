@@ -345,7 +345,6 @@ $('#plusRounds').addEventListener('click',()=>{state.total=Math.min(14,state.tot
 $('#sameRecipeBtn').addEventListener('click',()=>startRecipe(state.recipe));$('#newRecipeBtn').addEventListener('click',()=>{sfx('click');showScreen('start')});
 $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';$('#soundBtn').title=soundOn?'Sound on':'Sound off';$('#soundBtn').setAttribute('aria-label',soundOn?'Turn sound off':'Turn sound on');if(soundOn)sfx('click')});
 </script>
-
 <!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
 <style>
   .bilingo-ui {

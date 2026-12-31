@@ -170,7 +170,7 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 
 <script>
 /* ================================================================
-   SOUND MIX — to add more sounds: drop the file into sounds/,
+   SOUND MIX — to add more sounds: drop the file into assets/sounds/,
    then add one line here (copy an existing one and change it).
    cat: 'v' = vehicle, 'a' = animal, 'o' = other
    e: emoji shown after the correct answer; OR img: 'file.png'
@@ -190,7 +190,7 @@ const SOUNDS=[
   {id:'computer',  cat:'o', e:'💻', dn:'a computer'},
   {id:'game',      cat:'o', e:'🎮', dn:'a game'},
   {id:'school',    cat:'o', e:'🏫', dn:'a school'},
-  {id:'whiteboard',cat:'o', img:'whiteboard.png', dn:'a whiteboard'}
+  {id:'whiteboard',cat:'o', img:'assets/whiteboard.png', dn:'a whiteboard'}
 ];
 const qp=new URLSearchParams(location.search);
 const DBG_SND=qp.get('s');       // debug: force this sound id
@@ -198,7 +198,7 @@ const DBG_PHASE=qp.get('phase'); // debug: jump to phase
 
 /* ============ AUDIO (effects synthesized; sounds played from files) ============ */
 let AC,soundOn=true;
-function initAudio(){if(!soundOn)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}}
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
 function tone(f,type,dur,vol=.25,del=0){
   if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=f;
@@ -212,7 +212,7 @@ function playCur(){
   if(!soundOn)return;
   try{
     if(curSnd){curSnd.pause();curSnd.currentTime=0}
-    curSnd=new Audio('sounds/'+cur.id+'.m4a');
+    curSnd=new Audio('assets/sounds/'+cur.id+'.m4a');
     curSnd.play().catch(()=>{});
   }catch(e){}
 }

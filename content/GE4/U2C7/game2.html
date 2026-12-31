@@ -184,14 +184,14 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
    ★★★ WHERE TO ADD MORE SOUNDS ★★★
    ----------------------------------------------------------------
    1) NEW THING: add one line to VEHICLES, ANIMALS or OTHERS below
-      (copy an existing line).  Its sound file goes into sounds/
+      (copy an existing line).  Its sound file goes into assets/sounds/
       named EXACTLY like its id:
-          id:'train'  ->  sounds/train.m4a   (or .mp3 / .wav)
+          id:'train'  ->  assets/sounds/train.m4a   (or .mp3 / .wav)
       Nothing else to change — buttons appear automatically.
 
    2) EXTRA RECORDINGS ("variants"): drop up to 2 more files next
       to the main one, numbered:
-          sounds/car.m4a    sounds/car2.m4a    sounds/car3.m4a
+          assets/sounds/car.m4a    assets/sounds/car2.m4a    assets/sounds/car3.m4a
       The game checks which of them exist and randomly picks ONE —
       separately for EVERY ROUND.  Replaying the speaker inside the
       same round repeats the SAME recording, so the blindfolded kid
@@ -210,7 +210,7 @@ const VEHICLES=[
   {id:'bus',   img:'assets/bus.jpg',   dn:'a bus'},
   {id:'boat',  img:'assets/boat.jpg',  dn:'a boat'},
   {id:'plane', img:'assets/plane.jpg', dn:'a plane'},
-  {id:'train', img:'assets/train.jpg', dn:'a train'}   // synth whistle+chuffs is only a fallback if sounds/train.* is missing
+  {id:'train', img:'assets/train.jpg', dn:'a train'}   // synth whistle+chuffs is only a fallback if assets/sounds/train.* is missing
 ];
 const ANIMALS=[
   {id:'bear',     e:'🐻', dn:'a bear'},
@@ -224,7 +224,7 @@ const OTHERS=[
   {id:'computer',   e:'💻', dn:'a computer'},
   {id:'game',       e:'🎮', dn:'a game'},
   {id:'school',     e:'🏫', dn:'a school'},
-  {id:'whiteboard', img:'whiteboard.png', dn:'a whiteboard'}
+  {id:'whiteboard', img:'assets/whiteboard.png', dn:'a whiteboard'}
 ];
 const ALL=[...VEHICLES,...ANIMALS,...OTHERS];
 const byId=id=>ALL.find(s=>s.id===id);
@@ -243,7 +243,7 @@ function loadSound(id){
   const entry={slots:[]};
   bank[id]=entry;
   for(let k=1;k<=3;k++){
-    const base='sounds/'+id+(k>1?k:'');
+    const base='assets/sounds/'+id+(k>1?k:'');
     const slot={el:new Audio(),ok:false,tried:0,urls:[base+'.m4a',base+'.mp3',base+'.wav'],url:''};
     slot.el.preload='auto';
     slot.el.addEventListener('canplaythrough',()=>{slot.ok=true},{once:true});
@@ -278,7 +278,7 @@ function playSound(id){
   slot.el.play().catch(()=>{});
   return slot;
 }
-/* built-in train (used only while sounds/train.* is missing) */
+/* built-in train (used only while assets/sounds/train.* is missing) */
 function synthTrain(){
   initAudio();if(!AC)return;
   [[622,0],[740,.03],[466,.06]].forEach(([f,d])=>{   // whistle chord, slow fall
@@ -307,7 +307,7 @@ function synthTrain(){
 
 /* ============ AUDIO FX (synth only) ============ */
 let AC,soundOn=true;
-function initAudio(){if(!soundOn)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}}
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
 function tone(f,type,dur,vol=.25,del=0){
   if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=f;

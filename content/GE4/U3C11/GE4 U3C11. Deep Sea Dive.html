@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Sea Dive (GE4 U3C11)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 12px 40px;overflow-x:hidden;color:#e8f6ff;
+  background:linear-gradient(160deg,#eaf4fb 0%,#d3e9f5 55%,#c9e4f2 100%);
+}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:720px;margin-bottom:10px;gap:10px}
+h1{font-size:clamp(1.15em,3.4vw,1.8em);font-weight:900;color:#0d3b56;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.togs{display:flex;gap:8px;align-items:center}
+.rc{background:#fff;padding:5px 16px;border-radius:20px;font-weight:800;font-size:.88em;color:#1273a8;box-shadow:0 3px 10px rgba(18,115,168,.18)}
+.tg{background:#fff;border:2px solid #c4deeb;border-radius:20px;padding:5px 13px;font-weight:900;cursor:pointer;user-select:none;color:#8fb3c6;transition:all .2s;font-size:.92em}
+.tg.on{color:#fff;border-color:#12a5c1;background:linear-gradient(135deg,#25c7e0,#1289c1);box-shadow:0 4px 14px rgba(37,199,224,.4)}
+.tg:hover{transform:scale(1.06)}
+
+/* ---------- underwater scene ---------- */
+.stage{width:100%;max-width:720px;position:relative}
+.sea{
+  width:100%;height:clamp(300px,48vh,440px);position:relative;overflow:hidden;
+  border-radius:30px;border:6px solid #fff;
+  box-shadow:0 24px 50px rgba(13,59,86,.3),inset 0 0 0 2px rgba(0,0,0,.04);
+  background:linear-gradient(180deg,#8fd3f4 0%,#3f9ad6 34%,#1667a8 68%,#0b3f6e 100%);
+}
+.ray{position:absolute;top:-12%;width:90px;height:130%;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 78%);
+  transform:skewX(-14deg);animation:raySway 7s ease-in-out infinite}
+.r1{left:14%}.r2{left:44%;animation-delay:1.8s;width:60px}.r3{left:74%;animation-delay:3.4s;width:110px}
+@keyframes raySway{0%,100%{transform:skewX(-14deg) translateX(0);opacity:.75}50%{transform:skewX(-10deg) translateX(26px);opacity:1}}
+.sand{position:absolute;left:0;right:0;bottom:0;height:15%;z-index:2;
+  background:linear-gradient(180deg,rgba(244,214,150,0) 0%,#eecd8a 38%,#d9ad63 100%);
+  border-radius:60% 60% 0 0/40% 40% 0 0}
+.weed{position:absolute;bottom:9%;width:14px;height:88px;z-index:2;border-radius:50% 50% 0 0;
+  background:linear-gradient(180deg,#2ea86e,#12724a);transform-origin:bottom center;
+  animation:weedSway 4s ease-in-out infinite}
+.w1{left:6%;height:76px}.w2{left:10%;height:104px;animation-delay:1.1s}.w3{right:8%;height:92px;animation-delay:.6s}.w4{right:13%;height:66px;animation-delay:1.7s}
+@keyframes weedSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+.bubble{position:absolute;bottom:6%;border-radius:50%;background:rgba(255,255,255,.34);
+  border:2px solid rgba(255,255,255,.5);z-index:3;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-108vh);opacity:0}}
+
+/* ---------- the mystery animal ---------- */
+.creature{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;
+  height:clamp(120px,22vh,190px);font-size:clamp(110px,20vh,180px);text-align:center;
+  animation:floaty 3.2s ease-in-out infinite;transition:filter .9s ease,opacity .5s ease,transform .5s ease}
+.creature img{display:block;height:100%;width:auto;margin:0 auto}
+@keyframes floaty{0%,100%{transform:translate(-50%,-50%) rotate(-2deg)}50%{transform:translate(-50%,-56%) rotate(2deg)}}
+.creature.mystery{filter:brightness(0) opacity(.88) drop-shadow(0 0 18px rgba(160,220,255,.55));animation:floaty 3.2s ease-in-out infinite, pulseGlow 1.6s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{opacity:.86}50%{opacity:.62}}
+.creature.revealed{animation:flipIn .8s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes flipIn{0%{transform:translate(-50%,-50%) scale(.4) rotateY(90deg);opacity:.4}
+  100%{transform:translate(-50%,-50%) scale(1) rotateY(0);opacity:1}}
+
+/* ---------- word chip ---------- */
+.wordchip{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;
+  background:rgba(255,255,255,.95);color:#0d3b56;font-weight:900;
+  font-size:clamp(1.05em,3vw,1.45em);padding:7px 24px;border-radius:50px;
+  box-shadow:0 8px 22px rgba(13,59,86,.4);animation:chipIn .45s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes chipIn{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+
+/* ---------- speech bubble ---------- */
+.bubble-speech{
+  width:100%;max-width:720px;background:#fff;border-radius:26px;padding:18px 24px;
+  margin-top:14px;box-shadow:0 14px 34px rgba(13,59,86,.18);
+  text-align:center;position:relative;min-height:76px;
+  display:flex;align-items:center;justify-content:center;color:#333;
+}
+.bubble-speech::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:13px solid #fff}
+.speech-text{font-size:clamp(1.15em,3.2vw,1.65em);font-weight:800;color:#333;animation:fadeInUp .4s ease;line-height:1.45}
+.speech-placeholder{font-size:clamp(.95em,2.6vw,1.15em);color:#9db4c0;font-style:italic;font-weight:700}
+.hl-q{color:#c2571b;background:#fdeee2;padding:0 6px;border-radius:8px}
+.hl-a{color:#1e7d32;background:#e7f6ea;padding:0 6px;border-radius:8px}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- buttons ---------- */
+.controls{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:64px}
+.btn{
+  padding:16px 46px;border:none;border-radius:50px;
+  font-size:clamp(1em,2.8vw,1.25em);font-weight:900;cursor:pointer;transition:all .2s;
+  font-family:'Nunito',sans-serif;color:#fff;animation:glow 1.8s ease-in-out infinite;
+}
+@keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.18)}50%{box-shadow:0 6px 30px rgba(0,0,0,.3)}}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:translateY(0) scale(.97)}
+.b-q{background:linear-gradient(135deg,#25c7e0,#1289c1)}
+.b-a{background:linear-gradient(135deg,#ab7bd6,#7a3bb5)}
+.b-n{background:linear-gradient(135deg,#42a5f5,#1565c0)}
+
+/* ---------- juice ---------- */
+.burst-bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);
+  border:2px solid rgba(255,255,255,.75);z-index:9;pointer-events:none;
+  animation:bubBurst .9s ease-out forwards}
+@keyframes bubBurst{0%{transform:translate(0,0) scale(.4);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.5);opacity:0}}
+.ink{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%)}
+.ink.go{animation:inkWash 1s ease-out forwards}
+@keyframes inkWash{0%{opacity:0;transform:scale(.2)}35%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
+.colorwave{position:absolute;left:50%;top:42%;width:340px;height:340px;z-index:4;pointer-events:none;
+  transform:translate(-50%,-50%);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,var(--cw,#ffd54f) 0%,rgba(255,255,255,0) 60%)}
+.colorwave.go{animation:inkWash 1.1s ease-out forwards}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:250}
+.flash.go{animation:flashFade .45s ease-out forwards}
+@keyframes flashFade{0%{opacity:.7}100%{opacity:0}}
+
+/* ---------- start overlay ---------- */
+.startov{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;gap:15px;
+  align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:22px;
+  background:linear-gradient(150deg,#1289c1,#0d5f8f 55%,#083a5c);color:#fff;font-weight:800}
+.startov .t{font-size:clamp(1.7em,6vw,3em);font-weight:900;text-shadow:0 3px 12px rgba(0,0,0,.3)}
+.startov .sub{font-size:clamp(1em,3vw,1.35em);opacity:.94}
+.howto{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);border-radius:22px;
+  padding:16px 22px;max-width:580px;text-align:left;font-size:clamp(.92em,2.6vw,1.08em);line-height:1.85}
+.howto li{margin-left:1.2em}
+.targets{background:rgba(255,255,255,.95);color:#0d3b56;border-radius:18px;padding:12px 26px;
+  font-size:clamp(.95em,2.7vw,1.12em);line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.targets .lab{font-size:.78em;font-weight:900;letter-spacing:2px;color:#8fb3c6;text-transform:uppercase}
+.targets b{color:#c2571b}.targets b.a2{color:#1e7d32}
+.startov .go{margin-top:4px;font-size:clamp(.95em,2.6vw,1.1em);animation:blinkGo 1.4s infinite}
+@keyframes blinkGo{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media (max-width:560px){
+  .sea{height:300px}
+  .creature{font-size:88px;height:100px}
+}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+
+<div class="startov" id="startOv">
+  <div class="t">🌊 Deep Sea Dive</div>
+  <div class="sub">What Color Is It?</div>
+  <ol class="howto">
+    <li>👫 Invite <b>two students</b> — one <b>Asks</b>, one <b>Answers</b>. (The class guesses too!)</li>
+    <li>👀 A mystery animal swims up — you can only see its <b>shadow</b>! The Asker asks: <i>"What color is the …?"</i></li>
+    <li>🎨 Everyone <b>guesses the color</b> out loud — press <b>Reveal Color</b> to check!</li>
+    <li>🔁 Everyone says the answer sentence, then press <b>Next Dive</b> and swap roles!</li>
+  </ol>
+  <div class="targets">
+    <div class="lab">🎯 Target structures</div>
+    <div>❓ <b>What color is the turtle?</b></div>
+    <div>✅ <span class="a2">The turtle is brown.</span></div>
+  </div>
+  <div class="go">👆 Tap anywhere to start!</div>
+</div>
+
+<div class="topbar">
+  <h1>🌊 Deep Sea Dive</h1>
+  <div class="togs">
+    <div class="rc" id="rc">Dive 1</div>
+    <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="sea" id="sea">
+    <div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div>
+    <div class="sand"></div>
+    <div class="weed w1"></div><div class="weed w2"></div><div class="weed w3"></div><div class="weed w4"></div>
+    <div class="colorwave" id="colorwave"></div>
+    <div class="ink" id="ink"></div>
+  </div>
+  <div class="wordchip" id="wordChip" style="display:none"></div>
+</div>
+
+<div class="bubble-speech">
+  <div class="speech-placeholder" id="speechContent">🗣️ Look! A mystery animal — ask the question...</div>
+</div>
+
+<div class="controls" id="controls"></div>
+
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-handle" title="Show controls" aria-label="Show controls">⚙️</button>
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+</div>
+
+<script>
+/* ================================================================
+   SEA CREATURES — fixed "true" colors per the lesson (C11):
+   brown / gray / gold / silver / dark / light (+ basic colors)
+   PNGs (conventions §6): seahorse, starfish, jellyfish, stingray
+   have no emoji (or too new) → generated whole-body PNGs.        */
+/* cf = CSS filter applied on reveal so the picture's color matches the answer text
+   (emoji glyphs have fixed colors; cf shifts them to the lesson's "true" color) */
+const CREATURES=[
+  {id:'turtle',   name:'turtle',   e:'🐢', color:'brown',      cc:'#8d6e63', cf:'sepia(.95) saturate(.9)'},
+  {id:'fish',     name:'fish',     e:'🐟', color:'orange',     cc:'#fb8c00', cf:'saturate(1.5) hue-rotate(-8deg)'},
+  {id:'shark',    name:'shark',    e:'🦈', color:'dark gray',  cc:'#546e7a', cf:'grayscale(.5) brightness(.72)'},
+  {id:'crab',     name:'crab',     e:'🦀', color:'silver',     cc:'#b0bec5', cf:'grayscale(.9) brightness(1.55)'},
+  {id:'octopus',  name:'octopus',  e:'🐙', color:'gold',       cc:'#ffc107', cf:'hue-rotate(105deg) saturate(1.4)'},
+  {id:'dolphin',  name:'dolphin',  e:'🐬', color:'light blue', cc:'#4fc3f7', cf:'brightness(1.25) saturate(1.6)'},
+  {id:'whale',    name:'whale',    e:'🐳', color:'dark blue',  cc:'#1565c0', cf:'brightness(.6) saturate(1.7)'},
+  {id:'duck',     name:'duck',     e:'🦆', color:'light brown',cc:'#bcaaa4', cf:'sepia(.85) brightness(1.15)'},
+  {id:'seahorse', name:'seahorse', img:'assets/seahorse.png', color:'yellow',     cc:'#ffd54f', cf:'saturate(1.25) brightness(1.05)'},
+  {id:'starfish', name:'starfish', img:'assets/starfish.png', color:'purple',     cc:'#ab47bc', cf:'hue-rotate(235deg) saturate(1.2)'},
+  {id:'jellyfish',name:'jellyfish',img:'assets/jellyfish.png',color:'pink',       cc:'#f48fb1', cf:'hue-rotate(65deg) saturate(1.3) brightness(1.1)'},
+  {id:'stingray', name:'stingray', img:'assets/stingray.png', color:'gray',       cc:'#90a4ae', cf:'grayscale(.55) brightness(1.05)'}
+];
+const byId=id=>CREATURES.find(c=>c.id===id);
+
+/* ============ WeightedPool (conventions §1B) ============ */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i]}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(CREATURES.map(c=>c.id));
+
+/* ============ STATE ============ */
+const $=id=>document.getElementById(id);
+const sea=$('sea'),wordChip=$('wordChip'),speech=$('speechContent'),
+      controls=$('controls'),rc=$('rc'),flash=$('flash'),ink=$('ink'),colorwave=$('colorwave');
+let round=0,soundOn=true,AC=null;
+let current=null;
+const qp=new URLSearchParams(location.search);
+
+/* ============ SOUND (synth — in this file, conventions §5) ============ */
+function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
+function tone(f,type,dur,vol,del){
+  if(!AC||!soundOn)return;const t0=AC.currentTime+(del||0);
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);
+}
+function playBubbleSfx(){initAudio();tone(500+Math.random()*400,'sine',.14,.09);tone(800+Math.random()*300,'sine',.1,.06,.08)}
+function playRevealSfx(){initAudio();tone(392,'triangle',.18,.1,0);tone(523,'triangle',.18,.1,.09);tone(659,'triangle',.22,.1,.18);tone(784,'triangle',.3,.12,.27)}
+function playDing(){initAudio();tone(880,'sine',.3,.1)}
+function playFanfare(){initAudio();[523,659,784,1047].forEach((f,i)=>tone(f,'triangle',.25,.08,i*.12))}
+document.getElementById('tgS').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);this.textContent=soundOn?'🔊':'🔇'};
+
+/* ============ AMBIENT BUBBLES ============ */
+function ambientBubbles(){
+  for(let i=0;i<7;i++){
+    const b=document.createElement('span');b.className='bubble';
+    const sz=6+Math.random()*16;
+    b.style.width=b.style.height=sz+'px';
+    b.style.left=Math.random()*94+3+'%';
+    b.style.animationDuration=5+Math.random()*6+'s';
+    b.style.animationDelay=Math.random()*6+'s';
+    sea.appendChild(b);
+  }
+}
+
+/* ============ JUICE ============ */
+const cvs=document.createElement('canvas');cvs.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:400';
+document.body.appendChild(cvs);const cx=cvs.getContext('2d');let pts=[],afr=null;
+function rCvs(){cvs.width=innerWidth;cvs.height=innerHeight}
+addEventListener('resize',rCvs);rCvs();
+function boom(x,y,n){
+  for(let i=0;i<(n||100);i++){const a=Math.random()*6.283,s=Math.random()*13+4;
+    pts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,
+      col:['#ffe66d','#4ecdc4','#45b7d1','#25c7e0','#ff9ff3','#7bed9f','#ffffff'][~~(Math.random()*7)],
+      sz:Math.random()*7+3,life:1,rot:Math.random()*360,rs:(Math.random()-.5)*14,
+      sh:Math.random()>.4?'r':'c'});}
+  if(!afr)aLoop();
+}
+function aLoop(){
+  cx.clearRect(0,0,cvs.width,cvs.height);
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];p.x+=p.vx;p.vy+=.18;p.y+=p.vy;p.vx*=.99;p.life-=.011;p.rot+=p.rs;
+    if(p.life<=0||p.y>cvs.height+30){pts.splice(i,1);continue}
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);cx.globalAlpha=Math.min(1,p.life*2.5);cx.fillStyle=p.col;
+    if(p.sh==='r')cx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*.6);
+    else{cx.beginPath();cx.arc(0,0,p.sz/2,0,6.283);cx.fill()}
+    cx.restore();}
+  if(pts.length)afr=requestAnimationFrame(aLoop);else{afr=null;cx.clearRect(0,0,cvs.width,cvs.height)}
+}
+function bubBurstAt(el){
+  const sr=sea.getBoundingClientRect(),r=el.getBoundingClientRect();
+  const cxp=r.left+r.width/2-sr.left,cyp=r.top+r.height/2-sr.top;
+  for(let i=0;i<14;i++){
+    const b=document.createElement('span');b.className='burst-bub';
+    const sz=8+Math.random()*20;
+    b.style.width=b.style.height=sz+'px';
+    b.style.left=cxp+'px';b.style.top=cyp+'px';
+    const a=Math.random()*6.283,d=60+Math.random()*110;
+    b.style.setProperty('--dx',Math.cos(a)*d+'px');
+    b.style.setProperty('--dy',Math.sin(a)*d+'px');
+    sea.appendChild(b);setTimeout(()=>b.remove(),950);
+  }
+}
+function screenFlash(){flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go')}
+
+/* ============ FLOW ============ */
+function creatureHTML(c){return c.img?'<img src="'+c.img+'" alt="'+c.name+'">':c.e}
+function newDive(){
+  round++;
+  rc.textContent='Dive '+round;
+  sea.querySelectorAll('.creature').forEach(el=>el.remove());
+  current=byId(pool.pick());
+
+  const el=document.createElement('div');
+  el.className='creature mystery';el.id='creature';
+  el.innerHTML=creatureHTML(current);
+  sea.appendChild(el);
+
+  wordChip.style.display='block';
+  wordChip.innerHTML=(current.e?current.e+' ':'')+current.name;
+  wordChip.style.animation='none';void wordChip.offsetWidth;wordChip.style.animation='';
+
+  speech.innerHTML='🗣️ A mystery animal! The word is <b>'+current.name+'</b> — ask the question...';
+  speech.className='speech-placeholder';
+  controls.innerHTML='<button class="btn b-q" onclick="revealQuestion()">❓ Reveal Question</button>';
+}
+function revealQuestion(){
+  playDing();
+  speech.className='speech-text';
+  speech.innerHTML='<span class="hl-q">What color is the '+current.name+'</span>?';
+  controls.innerHTML='<button class="btn b-a" onclick="revealColor()">🎨 Reveal Color</button>';
+  wordChip.style.display='none';
+}
+function revealColor(){
+  playRevealSfx();screenFlash();
+  const el=$('creature');
+  bubBurstAt(el);
+  colorwave.style.setProperty('--cw',current.cc);
+  colorwave.classList.remove('go');void colorwave.offsetWidth;colorwave.classList.add('go');
+  ink.classList.remove('go');void ink.offsetWidth;ink.classList.add('go');
+  el.classList.remove('mystery');el.classList.add('revealed');
+  if(current.cf)el.style.filter=current.cf;
+  setTimeout(()=>playFanfare(),350);
+  setTimeout(()=>{
+    boom(innerWidth*.3,innerHeight*.4,70);setTimeout(()=>boom(innerWidth*.7,innerHeight*.35,70),160);
+  },420);
+  speech.className='speech-text';
+  speech.innerHTML='The '+current.name+' is <span class="hl-a">'+current.color+'</span>.';
+  controls.innerHTML='<button class="btn b-n" onclick="nextDive()">🌊 Next Dive</button>';
+}
+function nextDive(){playBubbleSfx();newDive()}
+
+/* ============ START ============ */
+function startGame(){
+  const ov=$('startOv');if(ov)ov.remove();
+  initAudio();
+  ambientBubbles();
+  newDive();
+  if(qp.get('phase')==='question')revealQuestion();
+  else if(qp.get('phase')==='answer'){revealQuestion();setTimeout(revealColor,800)}
+}
+$('startOv').addEventListener('click',startGame,{once:true});
+if(qp.get('go'))startGame();
+</script>
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -137,13 +137,13 @@ h1,h2,.baloo{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
   <div class="cards">
     <div class="ccard when" id="cardT" onclick="peek('T')">
       <div class="lab">⏰ When?</div>
-      <img id="imgT" src="icons/t-tonight.png" alt="when">
+      <img id="imgT" src="assets/icons/t-tonight.png" alt="when">
       <div class="word" id="wT"></div>
       <div class="peek" id="pT">🔒 tap to peek</div>
     </div>
     <div class="ccard what" id="cardA" onclick="peek('A')">
       <div class="lab">🎯 What?</div>
-      <img id="imgA" src="icons/a-mooncake.png" alt="what">
+      <img id="imgA" src="assets/icons/a-mooncake.png" alt="what">
       <div class="word" id="wA"></div>
       <div class="peek" id="pA">🔒 tap to peek</div>
     </div>
@@ -162,32 +162,32 @@ function sndPop(){try{const c=_ac(),o=c.createOscillator(),g=c.createGain();o.ty
 function sndTick(){tone(700+Math.random()*500,'square',.04,.06)}
 
 const TIMES=[
-  {icon:'icons/t-tomorrow.png', text:'tomorrow'},
-  {icon:'icons/t-mon.png', text:'next Monday'},
-  {icon:'icons/t-tue.png', text:'next Tuesday'},
-  {icon:'icons/t-wed.png', text:'next Wednesday'},
-  {icon:'icons/t-thu.png', text:'next Thursday'},
-  {icon:'icons/t-fri.png', text:'next Friday'},
-  {icon:'icons/t-sat.png', text:'next Saturday'},
-  {icon:'icons/t-sun.png', text:'next Sunday'},
-  {icon:'icons/t-dragonboat.png', text:'on Dragon Boat Festival'},
-  {icon:'icons/t-springfestival.png', text:'on Spring Festival'},
-  {icon:'icons/t-midautumn.png', text:'on Mid-Autumn Festival'},
-  {icon:'icons/t-tonight.png', text:'tonight'},
+  {icon:'assets/icons/t-tomorrow.png', text:'tomorrow'},
+  {icon:'assets/icons/t-mon.png', text:'next Monday'},
+  {icon:'assets/icons/t-tue.png', text:'next Tuesday'},
+  {icon:'assets/icons/t-wed.png', text:'next Wednesday'},
+  {icon:'assets/icons/t-thu.png', text:'next Thursday'},
+  {icon:'assets/icons/t-fri.png', text:'next Friday'},
+  {icon:'assets/icons/t-sat.png', text:'next Saturday'},
+  {icon:'assets/icons/t-sun.png', text:'next Sunday'},
+  {icon:'assets/icons/t-dragonboat.png', text:'on Dragon Boat Festival'},
+  {icon:'assets/icons/t-springfestival.png', text:'on Spring Festival'},
+  {icon:'assets/icons/t-midautumn.png', text:'on Mid-Autumn Festival'},
+  {icon:'assets/icons/t-tonight.png', text:'tonight'},
 ];
 const ACTS=[
-  {icon:'icons/a-sticky-rice.png', text:'prepare sticky rice snacks'},
-  {icon:'icons/a-watch-race.png', text:'watch a Dragon Boat race'},
-  {icon:'icons/a-row-boat.png', text:'row in a dragon boat race'},
-  {icon:'icons/a-look-moon.png', text:'look at the moon'},
-  {icon:'icons/a-mooncake.png', text:'eat mooncakes'},
-  {icon:'icons/a-haircut.png', text:'get a haircut'},
-  {icon:'icons/a-red-envelope.png', text:'get red envelopes'},
-  {icon:'icons/a-rest.png', text:'have a rest'},
-  {icon:'icons/a-family.png', text:'celebrate with family'},
-  {icon:'icons/a-lanterns.png', text:'buy lanterns'},
-  {icon:'icons/a-movie.png', text:'watch a movie'},
-  {icon:'icons/a-grandparents.png', text:'visit my grandparents'},
+  {icon:'assets/icons/a-sticky-rice.png', text:'prepare sticky rice snacks'},
+  {icon:'assets/icons/a-watch-race.png', text:'watch a Dragon Boat race'},
+  {icon:'assets/icons/a-row-boat.png', text:'row in a dragon boat race'},
+  {icon:'assets/icons/a-look-moon.png', text:'look at the moon'},
+  {icon:'assets/icons/a-mooncake.png', text:'eat mooncakes'},
+  {icon:'assets/icons/a-haircut.png', text:'get a haircut'},
+  {icon:'assets/icons/a-red-envelope.png', text:'get red envelopes'},
+  {icon:'assets/icons/a-rest.png', text:'have a rest'},
+  {icon:'assets/icons/a-family.png', text:'celebrate with family'},
+  {icon:'assets/icons/a-lanterns.png', text:'buy lanterns'},
+  {icon:'assets/icons/a-movie.png', text:'watch a movie'},
+  {icon:'assets/icons/a-grandparents.png', text:'visit my grandparents'},
 ];
 
 let tIdx=0,aIdx=4,useWill=true,spinning=false,round=0,shownT=false,shownA=false,timers=[];
