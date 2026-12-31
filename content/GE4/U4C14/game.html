@@ -247,15 +247,25 @@ function physTick(){
         if(av-bv>0){
           const imp=(av-bv)*.5;
           a.vx-=imp*dx;a.vy-=imp*dy;b.vx+=imp*dx;b.vy+=imp*dy;
-          a.vrot+=(Math.random()-.5)*3;b.vrot+=(Math.random()-.5)*3;
+          const sp=Math.min(2,imp*.3);
+          a.vrot+=(Math.random()-.5)*sp;b.vrot+=(Math.random()-.5)*sp;
+          /* wake only on a REAL hit — mere touching contact used to keep
+             big piles vibrating and spinning forever */
+          if(imp>.8){a.rest=false;b.rest=false;}
+          /* resting contact: gently leaning items absorb the approach
+             instead of bouncing — stops gravity from pumping the pile */
+          else{
+            const an=a.vx*dx+a.vy*dy,bn=b.vx*dx+b.vy*dy,mean=(an+bn)/2;
+            a.vx+=(mean-an)*dx;a.vy+=(mean-an)*dy;
+            b.vx+=(mean-bn)*dx;b.vy+=(mean-bn)*dy;
+          }
         }
-        a.rest=b.rest=false;
       }
     }
     for(const it of items){
       if(it.rest)continue;
       busy=true;
-      it.vy+=.55;it.vx*=.995;it.vrot*=.985;
+      it.vy+=.55;it.vx*=.97;it.vrot*=.94;
       it.x+=it.vx;it.y+=it.vy;it.rot+=it.vrot;
       if(it.x<it.r){it.x=it.r;it.vx=Math.abs(it.vx)*.55}
       if(it.x>w-it.r){it.x=w-it.r;it.vx=-Math.abs(it.vx)*.55}
@@ -264,7 +274,12 @@ function physTick(){
         it.y=h-it.r;it.vy=-Math.abs(it.vy)*.45;it.vx*=.88;it.vrot*=.8;
         if(Math.abs(it.vy)<.9)it.vy=0;
       }
-      if(!it.vy&&Math.abs(it.vx)+Math.abs(it.vrot)<.4&&it.y>=h-it.r-2)settle(it);
+      if(Math.abs(it.vy)<1&&Math.abs(it.vx)<.35&&Math.abs(it.vrot)<.35)settle(it);
+      /* overcrowded boxes keep jostling forever — count calm frames and
+         force-sleep anything that stays slow, so the pile always settles */
+      const spd=Math.abs(it.vx)+Math.abs(it.vy)+Math.abs(it.vrot);
+      it.calm=spd<4?(it.calm||0)+1:0;
+      if(it.calm>22)settle(it);
       styleIt(it);
     }
   }
@@ -276,7 +291,10 @@ function spawnInPile(cat,src){
   img.src=src;
   pile.appendChild(img);
   const {w,h}=pileSize(cat);
-  const it={el:img,cat,r:19,
+  const n=piles[cat].length;
+  const r=Math.min(19,Math.max(11,Math.round(19*Math.sqrt(11/(n+2)))));
+  img.style.width=(r*2)+'px';
+  const it={el:img,cat,r,
     x:20+Math.random()*Math.max(10,w-40),y:8,
     vx:(Math.random()-.5)*5,vy:1,
     rot:(Math.random()-.5)*40,vrot:(Math.random()-.5)*14,rest:false};

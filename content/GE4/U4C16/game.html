@@ -120,6 +120,26 @@ h1{font-size:clamp(1.2em,3.6vw,1.9em);color:#4e342e;text-shadow:1px 2px 0 rgba(2
 .popup.show{animation:popInBig 1.2s ease forwards}
 @keyframes popInBig{0%{transform:translate(-50%,-50%) scale(0);opacity:0}20%{transform:translate(-50%,-50%) scale(1.3);opacity:1}40%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 
+/* ---------- GRID MODE: all foods on screen at once ---------- */
+.ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;width:100%;max-width:880px;margin:4px auto 10px}
+.gcard{position:relative;background:rgba(255,253,245,.92);border:3px solid #f9a8d4;border-radius:16px;
+  padding:8px 4px 9px;text-align:center;cursor:pointer;user-select:none;
+  transition:transform .15s,box-shadow .2s,opacity .3s}
+.gcard:hover{transform:scale(1.05)}
+.gcard .ge{font-size:clamp(1.9em,5vw,2.9em);line-height:1.15;filter:drop-shadow(0 4px 8px rgba(120,50,20,.25))}
+.gcard .gw{font-weight:900;font-size:clamp(.72em,2vw,.95em);color:#4e342e}
+.gcard.sel{border-color:#e64a19;box-shadow:0 0 0 4px rgba(230,74,25,.4);transform:scale(1.08)}
+.gcard.done{opacity:.4;pointer-events:none;transform:scale(.96)}
+.gcard.done .ge{filter:grayscale(.7)}
+.gcard.done::after{content:'✅';position:absolute;top:2px;right:5px;font-size:1.1em}
+@media(max-width:620px){.ggrid{grid-template-columns:repeat(4,1fr);gap:8px}}
+
+/* ---------- BOX TAP SHAKE ---------- */
+@keyframes boxShake{0%,100%{transform:translateX(0) rotate(0)}15%,45%,75%{transform:translateX(-9px) rotate(-2deg)}30%,60%,90%{transform:translateX(9px) rotate(2deg)}}
+.box.shake{animation:boxShake .5s ease;cursor:pointer}
+@keyframes jiggle{0%,100%{transform:rotate(var(--r)) translateY(0)}25%{transform:rotate(calc(var(--r) + 14deg)) translateY(-7px)}50%{transform:rotate(calc(var(--r) - 10deg)) translateY(2px)}75%{transform:rotate(calc(var(--r) + 6deg)) translateY(-4px)}}
+.box .pile span.jiggle{animation:jiggle .55s ease}
+
 /* ---------- START OVERLAY ---------- */
 .startov{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;gap:16px;
   align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:20px;
@@ -154,6 +174,7 @@ h1{font-size:clamp(1.2em,3.6vw,1.9em);color:#4e342e;text-shadow:1px 2px 0 rgba(2
   <div class="big">🍕🤢</div>
   <div class="t">Taste Test!</div>
   <div class="s">“How does your pizza taste?” — 🗣️ “It tastes yummy!”</div>
+  <div class="s" style="font-size:clamp(.85em,2.4vw,1.1em)">💡 Tap <b>▦ grid</b> (top bar) for <b>all 31 foods</b> at once — perfect for a fast review or team race! Tap a box to shake it!</div>
   <div class="hint">👆 Tap anywhere to start!</div>
 </div>
 
@@ -161,6 +182,7 @@ h1{font-size:clamp(1.2em,3.6vw,1.9em);color:#4e342e;text-shadow:1px 2px 0 rgba(2
   <h1>🍕 Taste Test</h1>
   <div class="togs">
     <div class="rc" id="rc">🍽️ Tasted: 0</div>
+    <div class="tg" id="tgGrid" title="Grid mode — all foods on screen at once">▦ grid</div>
     <div class="tg" id="tgReset" title="Clear the sort boxes and start fresh">🗑 reset</div>
     <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
   </div>
@@ -375,20 +397,23 @@ function newRound(){
   chipsEl.classList.add('hide');chipsEl.innerHTML='';
   setBtn('Ask the Question! 🎤',phaseQuestion);
 }
-function phaseQuestion(){
-  phase='question';sndReveal();
-  solidBanner('💬 <b>“'+qText(cur)+'”</b>','bigquestion');
-  setPrompt('🗣️ A student asks the question! Now pick a taste word! 👇');
-  // build the 4 taste chips
+function buildChips(onPick){
   chipsEl.innerHTML='';
   Object.keys(TASTES).forEach((t,i)=>{
     const b=document.createElement('button');
     b.className='chip';b.style.setProperty('--c',TASTES[t].color);
     b.style.animationDelay=(i*.09)+'s';
     b.innerHTML='<span class="e">'+TASTES[t].e+'</span><span class="w">'+t+'</span>';
-    b.onclick=()=>pickTaste(t,b);
+    b.onclick=()=>onPick(t,b);
     chipsEl.appendChild(b);
   });
+}
+function phaseQuestion(){
+  phase='question';sndReveal();
+  solidBanner('💬 <b>“'+qText(cur)+'”</b>','bigquestion');
+  setPrompt('🗣️ A student asks the question! Now pick a taste word! 👇');
+  // build the 4 taste chips
+  buildChips(pickTaste);
   chipsEl.classList.remove('hide');
   mainBtn.classList.add('hide');   // reveal button only appears AFTER a taste is picked
 }
@@ -451,10 +476,112 @@ function addToPile(taste,e){
   sp.style.setProperty('--r',(Math.random()*24-12)+'deg');
   s.appendChild(sp);
 }
+/* ============ BOX SHAKE (tap a box — everything inside jiggles) ============ */
+function shakeBox(box){
+  box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+  box.querySelectorAll('.pile span').forEach(sp=>{
+    sp.classList.remove('jiggle');void sp.offsetWidth;sp.classList.add('jiggle');
+  });
+}
+
+/* ============ GRID MODE (all 31 foods on screen at once) ============
+   Free-play review: tap a food → the question appears → pick a taste
+   word → the food flies into that box. Cards grey out with a ✅.
+   Great for a fast whole-class review or splitting the grid between
+   teams. */
+let gridMode=false,gridSel=null;
+const ggrid=document.createElement('div');
+ggrid.className='ggrid';ggrid.style.display='none';
+document.querySelector('.boxes').before(ggrid);
+function buildGrid(){
+  ggrid.innerHTML='';
+  FOODS.forEach(f=>{
+    const c=document.createElement('div');
+    c.className='gcard';
+    c.innerHTML='<div class="ge">'+f.e+'</div><div class="gw">'+f.w+'</div>';
+    c.addEventListener('click',()=>gridPick(c,f));
+    ggrid.appendChild(c);
+  });
+}
+function gridPick(card,f){
+  if(card.classList.contains('done'))return;
+  sndPop();
+  ggrid.querySelectorAll('.gcard').forEach(x=>x.classList.remove('sel'));
+  card.classList.add('sel');gridSel={card,f};
+  solidBanner('💬 <b>“'+qText(f)+'”</b>','bigquestion');
+  setPrompt('🗣️ A student asks the question! Now pick a taste word! 👇');
+  buildChips(gridPickTaste);
+  chipsEl.classList.remove('hide');
+  mainBtn.classList.add('hide');
+}
+function gridPickTaste(t,btn){
+  if(!gridSel)return;
+  const sel=gridSel;gridSel=null;
+  const {card,f}=sel;
+  sndPop();
+  chipsEl.querySelectorAll('.chip').forEach(c=>{c.classList.remove('sel');c.classList.add('off')});
+  btn.classList.remove('off');btn.classList.add('sel');
+  gridFly(card,f,t);
+  const verb=f.pl?'taste':'tastes';
+  setTimeout(()=>{
+    sndCorrect();sndCheer();
+    solidBanner('<div class="row">— '+qText(f)+'</div>'+
+                '<div class="row" style="animation-delay:.22s">— My '+f.w+' '+verb+' '+t+'!</div>');
+    popup(t.toUpperCase()+'! '+TASTES[t].e);
+    card.classList.remove('sel');card.classList.add('done');
+    chipsEl.classList.add('hide');
+    const done=ggrid.querySelectorAll('.gcard.done').length;
+    if(done>=FOODS.length){
+      setPrompt('👏 Big cheer for the class! 🏆');
+      setBtn('🔄 Taste Again!',()=>{sndNext();resetGrid()},'green');
+    }else{
+      setPrompt('👆 '+(FOODS.length-done)+' foods left — pick the next one!');
+    }
+  },520);
+}
+function gridFly(cardEl,f,taste){
+  const bx=boxEl[taste];
+  bx.classList.add('glow');setTimeout(()=>bx.classList.remove('glow'),1200);
+  const fr=cardEl.getBoundingClientRect(),br=bx.getBoundingClientRect();
+  const fl=document.createElement('div');
+  fl.className='flyer';fl.textContent=f.e;
+  fl.style.left=(fr.left+fr.width/2)+'px';
+  fl.style.top=(fr.top+fr.height/2)+'px';
+  fl.style.fontSize='2.6rem';
+  document.body.appendChild(fl);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    fl.style.left=(br.left+br.width/2)+'px';
+    fl.style.top=(br.top+br.height-30)+'px';
+    fl.style.fontSize='1.4rem';
+    fl.style.opacity='.95';
+  }));
+  setTimeout(()=>{fl.remove();addToPile(taste,f.e);sndPop();shakeBox(bx)},500);
+}
+function resetGrid(){
+  Object.keys(pileEl).forEach(t=>{pileEl[t].innerHTML='<span class="q">👆</span>'});
+  gridSel=null;buildGrid();
+  banner.className='banner';
+  banner.innerHTML='<div class="row">▦ <b>Grid mode!</b> Tap a food, ask the question, pick a taste!</div>';
+  setPrompt('👆 Tap any food to start!');
+  mainBtn.classList.add('hide');
+  chipsEl.classList.add('hide');
+}
+function setMode(g){
+  gridMode=g;gridSel=null;
+  $('tgGrid').classList.toggle('on',g);
+  ggrid.style.display=g?'grid':'none';
+  document.querySelector('.cardwrap').style.display=g?'none':'';
+  chipsEl.classList.add('hide');
+  if(g){resetGrid()}
+  else{newRound()}
+}
+
 function resetAll(){
   Object.keys(pileEl).forEach(t=>{pileEl[t].innerHTML='<span class="q">👆</span>'});
   used.clear();tasted=0;rcEl.textContent='🍽️ Tasted: 0';
-  sndNext();newRound();
+  sndNext();
+  if(gridMode){resetGrid()}
+  else{newRound()}
 }
 
 /* ============ WIRING ============ */
@@ -470,6 +597,10 @@ function resetAll(){
   };
 });
 $('tgReset').onclick=()=>{resetAll()};
+$('tgGrid').onclick=()=>{sndNext();setMode(!gridMode)};
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>{
+  if(b.querySelector('.pile span:not(.q)')){sndPop();shakeBox(b)}
+}));
 $('tgS').onclick=()=>{
   soundOn=!soundOn;
   $('tgS').classList.toggle('on',soundOn);
