@@ -179,7 +179,7 @@ button.nav-pill { cursor: pointer; font-family: inherit; }
 .book-tile:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 14px 30px -10px rgb(15 23 42 / .3); }
 .book-tile h2 { margin: 8px 0 4px; font-size: 2rem; font-weight: 700; color: inherit; }
 .book-tile .stats { font-weight: 700; font-size: .86rem; opacity: .92; margin-top: 10px; line-height: 1.5; }
-.book-tile.ge3 { background: linear-gradient(135deg, #fbbf24, #f97316 55%, #fb7185); }
+.book-grid.ge-books .book-tile:not(.soon) { background: linear-gradient(135deg, #fbbf24, #f97316 55%, #fb7185); }
 .book-grid.ge-books { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 760px) { .book-grid.ge-books { grid-template-columns: 1fr 1fr; } }
 .section-head { font-family: 'Fredoka', sans-serif; font-size: 1.35rem; margin: 38px 0 0; text-align: center; }
@@ -491,13 +491,9 @@ a.lesson-tile { text-decoration: none; }
 }
 .unit-tile.soon:hover { transform: none; }
 
-/* partially-live book tiles on the index page (GE4/GE7/GE8) — softer orange */
-.book-tile.ge4, .book-tile.ge7, .book-tile.ge8 {
-  background: linear-gradient(140deg, #fde3c2, #f7c287);
-  color: #9a3412;
-}
-.book-tile.ge4 .stats, .book-tile.ge7 .stats, .book-tile.ge8 .stats { color: rgb(154 52 18 / .85); }
-.book-tile .chip.partial { background: rgb(154 52 18 / .12); color: inherit; border: 1.5px solid rgb(154 52 18 / .35); }
+/* NCC book tiles: two rows of three, like the GE books */
+.book-grid.ncc-books { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .book-grid.ncc-books { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- NCC ---------- */
 .level-hero.ncc-hero { background: linear-gradient(135deg, #9aa7b5, #64748b); }

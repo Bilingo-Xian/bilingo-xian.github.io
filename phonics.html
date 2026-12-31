@@ -44,8 +44,37 @@
 .chiprow { display:flex; flex-wrap:wrap; gap:7px; margin:.4em 0; }
 .wchip { background:var(--bg,#f1f5f9); border:2px solid var(--acc); color:var(--ink);
   border-radius:999px; padding:.2em .9em; font-weight:700; font-size:.95rem; }
-.sline { background:var(--bg,#f1f5f9); border-left:8px solid var(--acc); border-radius:10px;
-  padding:.45em .9em; margin:.35em 0; font-weight:700; line-height:1.4; }
+/* title row: prev / centered title / next */
+.title-row { display:flex; align-items:center; gap:14px; margin:.5em 0 .2em; }
+.title-row h1 { flex:1; text-align:center; font-size:clamp(1.35rem,3.2vw,2.05rem);
+  margin:0; line-height:1.3; }
+.lesson-nav { display:inline-flex; align-items:center; max-width:230px; flex:none;
+  background:var(--nav-acc,#64748b); color:#fff; font-weight:800; font-size:.84rem;
+  text-decoration:none; padding:.5em 1.1em; border-radius:999px; line-height:1.2;
+  box-shadow:0 2px 0 rgba(0,0,0,.18); white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; transition:filter .15s, transform .15s; }
+.lesson-nav:hover { filter:brightness(1.12); transform:translateY(-1px); }
+.lesson-nav.placeholder { visibility:hidden; }
+@media (max-width:760px){
+  .lesson-nav { max-width:110px; font-size:.74rem; }
+  .title-row h1 { font-size:1.15rem; }
+}
+/* structure bullets: • for regular, * for extra, '…:' lines are sub-labels */
+.slist { list-style:none; margin:.35em 0; padding:0; }
+.slist li { position:relative; background:var(--bg,#f1f5f9); border-left:8px solid var(--acc);
+  border-radius:10px; padding:.45em .9em .45em 1.65em; margin:.35em 0;
+  font-weight:700; line-height:1.4; }
+.slist li::before { content:"2"; position:absolute; left:.62em; color:var(--acc);
+  font-weight:900; font-size:1.05em; }
+.slist li.ex { background:#fef9c3; }
+.slist li.ex::before { content:"*"; }
+.slist-label { font-weight:900; color:var(--acc); font-size:.86rem; margin:.55em 0 .1em;
+  text-transform:uppercase; letter-spacing:.04em; }
+/* secondary button (jump to the plan's extra activities) */
+.ghost-btn { display:inline-block; background:#fff; color:#7c3aed;
+  border:2px solid #7c3aed; font-weight:800; font-size:.88rem; text-decoration:none;
+  padding:.35em 1.15em; border-radius:999px; margin:.4em 0 .1em; }
+.ghost-btn:hover { background:#f5f3ff; }
 .gramline { font-size:.92rem; margin:.3em 0; line-height:1.45; }
 .gramline b { color:var(--acc); }
 
