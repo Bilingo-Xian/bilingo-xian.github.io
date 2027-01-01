@@ -1,0 +1,24 @@
+Photo credits — GE5 U2C6 "People and Their Dogs"
+All photos are real, found (not AI-generated), used under Creative Commons licenses.
+
+PEOPLE (Flickr, via Openverse)
+person-01  "peter . . ." by daystar297 — CC BY-NC 2.0 — flickr.com/photos/20587522@N00/4718065045
+person-02  "Beyond Hair Loss" by Neil. Moralee — CC BY-NC-ND 2.0 — flickr.com/photos/62586117@N05/16521924774
+person-03  "Gabrielle" by Rodrigo Berton — CC BY-NC 2.0 — flickr.com/photos/49047375@N06/9828007916
+person-04  "Pam060126" by visulogik — CC BY 2.0 — flickr.com/photos/55671677@N00/91405327
+person-05  "Happy & Blue" by zilverbat. — CC BY-NC 2.0 — flickr.com/photos/25228175@N08/4957107984
+person-06  blonde woman at picnic, Brno — by Debarshi Ray — CC-licensed via Openverse
+person-07  Karamojong woman smiling — by Rod Waddington — CC BY-SA 2.0
+person-08  Wollayta woman smiling — by Rod Waddington — CC BY-SA 2.0
+person-09  "Happy Planet 2" by Patrick Doheny — CC BY 2.0 — flickr.com/photos/14132971@N05/1449135684
+person-10  "larry1.jpg" by ericmcgregor — CC BY 2.0 — flickr.com/photos/15817797@N00/341645773
+person-11  "Portrait of indian boy" by Nithi clicks — CC BY 2.0 — flickr.com/photos/47850033@N08/15920980069
+person-12  "A SMILE" by whologwhy — CC BY 2.0 — flickr.com/photos/60417477@N00/5116382090
+
+DOGS (Dog CEO API — dog.ceo, free-to-use dataset)
+dog-01  schnauzer-miniature   dog-07  samoyed
+dog-02  mexicanhairless       dog-08  labrador (black)
+dog-03  setter-irish          dog-09  frise-bichon
+dog-04  poodle-standard       dog-10  bulldog-english
+dog-05  komondor              dog-11  beagle
+dog-06  retriever-golden      dog-12  pomeranian

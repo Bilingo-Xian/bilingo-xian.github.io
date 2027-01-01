@@ -1,0 +1,1052 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favourite Animal - Dialogue</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa, #f3e5f5, #fff3e0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .instruction {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 12px;
+            text-align: center;
+            min-height: 30px;
+            font-weight: 500;
+            padding: 0 10px;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .step-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.6);
+            border: 2px solid #ccc;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: #4caf50;
+            border-color: #388e3c;
+            transform: scale(1.3);
+        }
+
+        .step-dot.done {
+            background: #a5d6a7;
+            border-color: #66bb6a;
+        }
+
+        /* Biome Filter Tabs */
+        .biome-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 12px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .biome-tab {
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid #ddd;
+            background: rgba(255,255,255,0.7);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .biome-tab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .biome-tab.active {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            box-shadow: 0 0 0 2px #a5d6a7;
+        }
+
+        .biome-tab.tab-desert { border-color: #ffcc80; }
+        .biome-tab.tab-desert.active { background: #fff8e1; border-color: #ff9800; box-shadow: 0 0 0 2px #ffcc80; }
+        .biome-tab.tab-forest { border-color: #a5d6a7; }
+        .biome-tab.tab-forest.active { background: #e8f5e9; border-color: #4caf50; box-shadow: 0 0 0 2px #a5d6a7; }
+        .biome-tab.tab-jungle { border-color: #80cbc4; }
+        .biome-tab.tab-jungle.active { background: #e0f2f1; border-color: #009688; box-shadow: 0 0 0 2px #80cbc4; }
+        .biome-tab.tab-lake { border-color: #90caf9; }
+        .biome-tab.tab-lake.active { background: #e3f2fd; border-color: #2196f3; box-shadow: 0 0 0 2px #90caf9; }
+        .biome-tab.tab-river { border-color: #81d4fa; }
+        .biome-tab.tab-river.active { background: #e1f5fe; border-color: #03a9f4; box-shadow: 0 0 0 2px #81d4fa; }
+        .biome-tab.tab-mountain { border-color: #bcaaa4; }
+        .biome-tab.tab-mountain.active { background: #efebe9; border-color: #795548; box-shadow: 0 0 0 2px #bcaaa4; }
+        .biome-tab.tab-ocean { border-color: #9fa8da; }
+        .biome-tab.tab-ocean.active { background: #e8eaf6; border-color: #3f51b5; box-shadow: 0 0 0 2px #9fa8da; }
+        .biome-tab.tab-farm { border-color: #fff176; }
+        .biome-tab.tab-farm.active { background: #fffde7; border-color: #fbc02d; box-shadow: 0 0 0 2px #fff176; }
+
+        /* Animal Grid */
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-width: 680px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .animal-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            .biome-tab {
+                padding: 5px 9px;
+                font-size: 0.78rem;
+            }
+        }
+
+        .animal-card {
+            background: rgba(255,255,255,0.85);
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 8px 4px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+            min-height: 78px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animal-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .animal-card.selected {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            box-shadow: 0 0 0 3px #a5d6a7;
+        }
+
+        .animal-card.hidden-card {
+            display: none;
+        }
+
+        .animal-card .emoji {
+            font-size: 2.2rem;
+            animation: shake 2.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        .animal-card .name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin-top: 3px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(1px, -1px) rotate(0.5deg); }
+            40% { transform: translate(-1px, 1px) rotate(-0.5deg); }
+            60% { transform: translate(1px, 0px) rotate(0.3deg); }
+            80% { transform: translate(-1px, -1px) rotate(-0.3deg); }
+        }
+
+        /* Adjective Section */
+        .adj-section {
+            display: none;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .adj-section.visible {
+            display: block;
+        }
+
+        .chosen-display {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+        }
+
+        .adj-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .adj-btn {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid #e0e0e0;
+            border-radius: 22px;
+            padding: 9px 16px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .adj-btn:hover {
+            transform: scale(1.06);
+            border-color: #aaa;
+        }
+
+        .adj-btn.selected {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            box-shadow: 0 0 0 2px #a5d6a7;
+        }
+
+        .adj-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .sentence-preview {
+            background: rgba(255,255,255,0.9);
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin: 10px auto;
+            font-size: 1.2rem;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ccc;
+            max-width: 600px;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-green { background: #4caf50; color: white; }
+        .btn-blue { background: #2196f3; color: white; }
+        .btn-grey { background: #757575; color: white; }
+
+        .hidden { display: none !important; }
+
+        /* === FINAL PAGE === */
+        .final-page {
+            display: none;
+            max-width: 750px;
+            width: 100%;
+        }
+
+        .final-page.visible {
+            display: block;
+        }
+
+        .animal-boxes-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .final-animal-box {
+            flex: 1;
+            border-radius: 18px;
+            padding: 14px;
+            min-height: 130px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .final-animal-box .box-deco {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 6px;
+            opacity: 0.2;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .final-animal-box .student-label {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: rgba(0,0,0,0.4);
+            text-transform: uppercase;
+        }
+
+        .final-animal-box .big-emoji {
+            font-size: 3.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .final-animal-box.box-left .big-emoji {
+            animation: wander1 4s ease-in-out infinite;
+        }
+
+        .final-animal-box.box-right .big-emoji {
+            animation: wander2 5s ease-in-out infinite;
+        }
+
+        @keyframes wander1 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(12px, -6px) rotate(8deg); }
+            50% { transform: translate(-8px, -10px) rotate(-5deg); }
+            75% { transform: translate(-12px, 4px) rotate(5deg); }
+        }
+
+        @keyframes wander2 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-10px, -8px) rotate(-6deg); }
+            40% { transform: translate(8px, -4px) rotate(4deg); }
+            60% { transform: translate(14px, 6px) rotate(10deg); }
+            80% { transform: translate(-6px, 8px) rotate(-8deg); }
+        }
+
+        .final-animal-box .animal-name-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(0,0,0,0.6);
+            margin-top: 4px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Biome colors */
+        .biome-desert { background: linear-gradient(135deg, #fff8e1, #ffe0b2); border: 3px solid #ffcc80; }
+        .biome-forest { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border: 3px solid #a5d6a7; }
+        .biome-jungle { background: linear-gradient(135deg, #e0f2f1, #b2dfdb); border: 3px solid #80cbc4; }
+        .biome-lake { background: linear-gradient(135deg, #e3f2fd, #bbdefb); border: 3px solid #90caf9; }
+        .biome-river { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); border: 3px solid #81d4fa; }
+        .biome-mountain { background: linear-gradient(135deg, #efebe9, #d7ccc8); border: 3px solid #bcaaa4; }
+        .biome-ocean { background: linear-gradient(135deg, #e8eaf6, #c5cae9); border: 3px solid #9fa8da; }
+        .biome-farm { background: linear-gradient(135deg, #fffde7, #fff9c4); border: 3px solid #fff176; }
+
+        /* Dialogue */
+        .dialogue-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px;
+        }
+
+        .dialogue-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .dialogue-row.left {
+            justify-content: flex-start;
+        }
+
+        .dialogue-row.right {
+            justify-content: flex-end;
+        }
+
+        .bubble-wrapper {
+            max-width: 75%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bubble-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .bubble {
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-size: 1.05rem;
+            line-height: 1.4;
+            position: relative;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dialogue-row.left .bubble {
+            background: #e3f2fd;
+            border: 2px solid #90caf9;
+            border-bottom-left-radius: 4px;
+            color: #1565c0;
+        }
+
+        .dialogue-row.right .bubble {
+            background: #fce4ec;
+            border: 2px solid #f48fb1;
+            border-bottom-right-radius: 4px;
+            color: #c62828;
+        }
+
+        .bubble-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            padding-left: 4px;
+        }
+
+        .dialogue-row.left .bubble-label {
+            color: #1976d2;
+        }
+
+        .dialogue-row.right .bubble-label {
+            color: #e91e63;
+            text-align: right;
+            padding-right: 4px;
+        }
+
+        .bubble .hidden-text {
+            display: none;
+        }
+
+        .bubble .tap-hint {
+            color: #aaa;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        .bubble.revealed .hidden-text {
+            display: inline;
+        }
+
+        .bubble.revealed .tap-hint {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .animal-boxes-row {
+                gap: 8px;
+            }
+            .final-animal-box {
+                min-height: 110px;
+                padding: 10px;
+            }
+            .final-animal-box .big-emoji {
+                font-size: 2.8rem;
+            }
+            .bubble {
+                font-size: 0.95rem;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>My Favourite Animal</h1>
+
+    <div class="step-indicator">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+        <div class="step-dot" id="dot4"></div>
+        <div class="step-dot" id="dot5"></div>
+    </div>
+
+    <div class="instruction" id="instruction">Student 1 — Pick your favourite animal!</div>
+
+    <!-- Biome Filters -->
+    <div class="biome-filters" id="biomeFilters"></div>
+
+    <!-- Animal Grid -->
+    <div class="animal-grid" id="animalGrid"></div>
+
+    <!-- Adjective Section -->
+    <div class="adj-section" id="adjSection">
+        <div class="chosen-display" id="chosenEmoji"></div>
+        <div class="adj-grid" id="adjGrid"></div>
+        <div class="sentence-preview" id="sentencePreview">Because ... is ...</div>
+    </div>
+
+    <!-- Final Page -->
+    <div class="final-page" id="finalPage">
+        <div class="animal-boxes-row" id="animalBoxesRow"></div>
+        <div class="dialogue-container" id="dialogueContainer"></div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row" id="btnRow">
+        <button class="btn btn-green hidden" id="btnNext">Next →</button>
+        <button class="btn btn-grey hidden" id="btnReset">↺ Start Over</button>
+    </div>
+
+    <script>
+        // === DATA ===
+        const animalList = [
+            { name: "gecko", emoji: "🦎", biomes: ["desert"], primaryBiome: "desert" },
+            { name: "lizard", emoji: "🦎", biomes: ["desert", "jungle", "forest"], primaryBiome: "desert" },
+            { name: "snake", emoji: "🐍", biomes: ["desert", "jungle", "forest", "grassland"], primaryBiome: "desert" },
+            { name: "spider", emoji: "🕷️", biomes: ["desert", "forest", "jungle"], primaryBiome: "desert" },
+
+            { name: "deer", emoji: "🦌", biomes: ["forest", "mountain"], primaryBiome: "forest" },
+            { name: "fox", emoji: "🦊", biomes: ["forest", "mountain"], primaryBiome: "forest" },
+            { name: "wolf", emoji: "🐺", biomes: ["forest", "mountain"], primaryBiome: "forest" },
+            { name: "bat", emoji: "🦇", biomes: ["forest", "mountain", "jungle"], primaryBiome: "forest" },
+
+            { name: "gorilla", emoji: "🦍", biomes: ["jungle"], primaryBiome: "jungle" },
+            { name: "butterfly", emoji: "🦋", biomes: ["jungle", "forest", "farm"], primaryBiome: "jungle" },
+            { name: "bug", emoji: "🐛", biomes: ["jungle", "forest", "farm", "lake", "river"], primaryBiome: "jungle" },
+
+            { name: "crocodile", emoji: "🐊", biomes: ["lake", "river"], primaryBiome: "lake" },
+
+            { name: "eel", emoji: "🐟", biomes: ["river", "ocean"], primaryBiome: "river" },
+
+            { name: "bear", emoji: "🐻", biomes: ["mountain", "forest"], primaryBiome: "mountain" },
+            { name: "goat", emoji: "🐐", biomes: ["mountain", "farm"], primaryBiome: "mountain" },
+
+            { name: "octopus", emoji: "🐙", biomes: ["ocean"], primaryBiome: "ocean" },
+            { name: "whale", emoji: "🐋", biomes: ["ocean"], primaryBiome: "ocean" },
+
+            { name: "sheep", emoji: "🐑", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "turkey", emoji: "🦃", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "cow", emoji: "🐄", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "pig", emoji: "🐷", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "cat", emoji: "🐱", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "dog", emoji: "🐶", biomes: ["farm"], primaryBiome: "farm" },
+            { name: "chicken", emoji: "🐔", biomes: ["farm"], primaryBiome: "farm" },
+        ];
+
+        const biomeOrder = ["desert", "forest", "jungle", "lake", "river", "mountain", "ocean", "farm"];
+
+        const biomeLabels = {
+            desert: "🏜️ Desert",
+            forest: "🌲 Forest",
+            jungle: "🌴 Jungle",
+            lake: "💧 Lake",
+            river: "🌊 River",
+            mountain: "⛰️ Mountain",
+            ocean: "🐚 Ocean",
+            farm: "🌾 Farm",
+        };
+
+        const biomeDeco = {
+            desert: "🏜️☀️🌵🦂☀️🏜️🌵",
+            forest: "🌲🌳🍂🍄🌿🍃🌲",
+            jungle: "🌴🌺🦜🌿🪻🌴🌺",
+            lake: "🌿🪷💧🐸🌊🪷💧",
+            river: "🌊🪨💧🐸🌿🌊💧",
+            mountain: "⛰️🏔️❄️🪨🌬️⛰️❄️",
+            ocean: "🌊🐚🪸💧🦑🌊🐚",
+            farm: "🌾🌻🏡☀️🌽🥕🌾",
+        };
+
+        const adjectives = [
+            { word: "fast", emoji: "🏃" },
+            { word: "cute", emoji: "🥰" },
+            { word: "big", emoji: "💪" },
+            { word: "small", emoji: "🐜" },
+            { word: "strong", emoji: "🏋️" },
+            { word: "beautiful", emoji: "✨" },
+            { word: "smart", emoji: "🧠" },
+            { word: "cool", emoji: "😎" },
+            { word: "friendly", emoji: "🤗" },
+            { word: "funny", emoji: "😂" },
+            { word: "colourful", emoji: "🌈" },
+            { word: "loud", emoji: "📢" },
+        ];
+
+        // === STATE ===
+        let step = 1;
+        let s1Animal = null;
+        let s1Adjs = [];
+        let s2Animal = null;
+        let s2Adjs = [];
+        let activeFilter = "all";
+
+        // === ELEMENTS ===
+        const animalGrid = document.getElementById('animalGrid');
+        const biomeFilters = document.getElementById('biomeFilters');
+        const adjSection = document.getElementById('adjSection');
+        const adjGrid = document.getElementById('adjGrid');
+        const finalPage = document.getElementById('finalPage');
+        const instruction = document.getElementById('instruction');
+        const sentencePreview = document.getElementById('sentencePreview');
+        const chosenEmoji = document.getElementById('chosenEmoji');
+        const btnNext = document.getElementById('btnNext');
+        const btnReset = document.getElementById('btnReset');
+        const dots = [
+            document.getElementById('dot1'),
+            document.getElementById('dot2'),
+            document.getElementById('dot3'),
+            document.getElementById('dot4'),
+            document.getElementById('dot5'),
+        ];
+
+        function updateDots(current) {
+            dots.forEach((d, i) => {
+                d.classList.remove('active', 'done');
+                if (i < current - 1) d.classList.add('done');
+                if (i === current - 1) d.classList.add('active');
+            });
+        }
+
+        // === BUILD BIOME FILTERS ===
+        function buildBiomeFilters() {
+            biomeFilters.innerHTML = '';
+
+            const allTab = document.createElement('div');
+            allTab.className = 'biome-tab active';
+            allTab.textContent = '🌍 All';
+            allTab.dataset.biome = 'all';
+            allTab.addEventListener('click', () => setFilter('all'));
+            biomeFilters.appendChild(allTab);
+
+            biomeOrder.forEach(biome => {
+                const tab = document.createElement('div');
+                tab.className = `biome-tab tab-${biome}`;
+                tab.textContent = biomeLabels[biome];
+                tab.dataset.biome = biome;
+                tab.addEventListener('click', () => setFilter(biome));
+                biomeFilters.appendChild(tab);
+            });
+        }
+
+        function setFilter(biome) {
+            activeFilter = biome;
+            document.querySelectorAll('.biome-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.biome-tab[data-biome="${biome}"]`).classList.add('active');
+            filterAnimals();
+        }
+
+        function filterAnimals() {
+            document.querySelectorAll('.animal-card').forEach(card => {
+                const biomes = JSON.parse(card.dataset.biomes);
+                if (activeFilter === 'all' || biomes.includes(activeFilter)) {
+                    card.classList.remove('hidden-card');
+                } else {
+                    card.classList.add('hidden-card');
+                }
+            });
+        }
+
+        // === BUILD ANIMAL GRID ===
+        function buildAnimalGrid() {
+            animalGrid.innerHTML = '';
+            animalList.forEach(animal => {
+                const card = document.createElement('div');
+                card.className = 'animal-card';
+                card.dataset.name = animal.name;
+                card.dataset.emoji = animal.emoji;
+                card.dataset.biomes = JSON.stringify(animal.biomes);
+                card.dataset.primaryBiome = animal.primaryBiome;
+
+                card.innerHTML = `
+                    <span class="emoji">${animal.emoji}</span>
+                    <span class="name">${animal.name}</span>
+                `;
+
+                card.addEventListener('click', () => handleAnimalClick(card));
+                animalGrid.appendChild(card);
+            });
+        }
+
+        // === BUILD ADJECTIVES ===
+        function buildAdjectives() {
+            adjGrid.innerHTML = '';
+            adjectives.forEach(adj => {
+                const btn = document.createElement('div');
+                btn.className = 'adj-btn';
+                btn.dataset.word = adj.word;
+                btn.textContent = `${adj.emoji} ${adj.word}`;
+                btn.addEventListener('click', () => handleAdjClick(btn));
+                adjGrid.appendChild(btn);
+            });
+        }
+
+        // === HANDLERS ===
+        function handleAnimalClick(card) {
+            if (step === 1 || step === 3) {
+                document.querySelectorAll('.animal-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                const selected = { name: card.dataset.name, emoji: card.dataset.emoji, primaryBiome: card.dataset.primaryBiome };
+                if (step === 1) s1Animal = selected;
+                else s2Animal = selected;
+                btnNext.classList.remove('hidden');
+            }
+        }
+
+        function handleAdjClick(btn) {
+            const word = btn.dataset.word;
+            const currentAdjs = step === 2 ? s1Adjs : s2Adjs;
+
+            if (btn.classList.contains('selected')) {
+                btn.classList.remove('selected');
+                const idx = currentAdjs.indexOf(word);
+                if (idx > -1) currentAdjs.splice(idx, 1);
+            } else {
+                if (currentAdjs.length >= 4) return;
+                btn.classList.add('selected');
+                currentAdjs.push(word);
+            }
+
+            if (step === 2) s1Adjs = currentAdjs;
+            else s2Adjs = currentAdjs;
+
+            updateSentencePreview();
+            updateAdjDisabled();
+
+            if (currentAdjs.length > 0) {
+                btnNext.classList.remove('hidden');
+            } else {
+                btnNext.classList.add('hidden');
+            }
+        }
+
+        function formatAdjs(adjs) {
+            if (adjs.length === 0) return "...";
+            if (adjs.length === 1) return adjs[0];
+            if (adjs.length === 2) return adjs[0] + " and " + adjs[1];
+            return adjs.slice(0, -1).join(", ") + ", and " + adjs[adjs.length - 1];
+        }
+
+        function updateSentencePreview() {
+            const animal = step === 2 ? s1Animal : s2Animal;
+            const adjs = step === 2 ? s1Adjs : s2Adjs;
+            if (!animal) return;
+            const adjText = formatAdjs(adjs);
+            sentencePreview.textContent = `Because the ${animal.name} is ${adjText}.`;
+        }
+
+        function updateAdjDisabled() {
+            const currentAdjs = step === 2 ? s1Adjs : s2Adjs;
+            document.querySelectorAll('.adj-btn').forEach(btn => {
+                if (currentAdjs.length >= 4 && !btn.classList.contains('selected')) {
+                    btn.classList.add('disabled');
+                } else {
+                    btn.classList.remove('disabled');
+                }
+            });
+        }
+
+        // === NAVIGATION ===
+        btnNext.addEventListener('click', () => {
+            if (step === 1) {
+                step = 2;
+                updateDots(2);
+                instruction.textContent = `Student 1 — Why do you like the ${s1Animal.name}? Pick 1–4 words!`;
+                animalGrid.style.display = 'none';
+                biomeFilters.style.display = 'none';
+                adjSection.classList.add('visible');
+                chosenEmoji.textContent = s1Animal.emoji;
+                sentencePreview.textContent = `Because the ${s1Animal.name} is ...`;
+                btnNext.classList.add('hidden');
+                buildAdjectives();
+            } else if (step === 2) {
+                step = 3;
+                updateDots(3);
+                instruction.textContent = "Student 2 — Pick your favourite animal!";
+                adjSection.classList.remove('visible');
+                animalGrid.style.display = 'grid';
+                biomeFilters.style.display = 'flex';
+                btnNext.classList.add('hidden');
+                document.querySelectorAll('.animal-card').forEach(c => c.classList.remove('selected'));
+                activeFilter = 'all';
+                document.querySelectorAll('.biome-tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.biome-tab[data-biome="all"]').classList.add('active');
+                filterAnimals();
+            } else if (step === 3) {
+                step = 4;
+                updateDots(4);
+                instruction.textContent = `Student 2 — Why do you like the ${s2Animal.name}? Pick 1–4 words!`;
+                animalGrid.style.display = 'none';
+                biomeFilters.style.display = 'none';
+                adjSection.classList.add('visible');
+                chosenEmoji.textContent = s2Animal.emoji;
+                sentencePreview.textContent = `Because the ${s2Animal.name} is ...`;
+                btnNext.classList.add('hidden');
+                buildAdjectives();
+            } else if (step === 4) {
+                step = 5;
+                updateDots(5);
+                showFinalPage();
+            }
+        });
+
+        // === FINAL PAGE ===
+        function showFinalPage() {
+            instruction.textContent = "Tap each bubble to reveal the dialogue!";
+            adjSection.classList.remove('visible');
+            animalGrid.style.display = 'none';
+            biomeFilters.style.display = 'none';
+            finalPage.classList.add('visible');
+            btnNext.classList.add('hidden');
+            btnReset.classList.remove('hidden');
+
+            buildFinalBoxes();
+            buildDialogue();
+        }
+
+        function buildFinalBoxes() {
+            const row = document.getElementById('animalBoxesRow');
+            row.innerHTML = '';
+
+            [{ animal: s1Animal, label: "Student 1", side: "left" }, { animal: s2Animal, label: "Student 2", side: "right" }].forEach(item => {
+                const box = document.createElement('div');
+                box.className = `final-animal-box biome-${item.animal.primaryBiome} box-${item.side}`;
+
+                const deco = biomeDeco[item.animal.primaryBiome] || "";
+                box.innerHTML = `
+                    <div class="box-deco">${deco.repeat(2)}</div>
+                    <span class="student-label">${item.label}</span>
+                    <span class="big-emoji">${item.animal.emoji}</span>
+                    <span class="animal-name-label">${item.animal.name}</span>
+                `;
+                row.appendChild(box);
+            });
+        }
+
+        function buildDialogue() {
+            const container = document.getElementById('dialogueContainer');
+            container.innerHTML = '';
+
+            const s1AdjText = formatAdjs(s1Adjs);
+            const s2AdjText = formatAdjs(s2Adjs);
+
+            const lines = [
+                { side: "left", speaker: "Student 1", text: "What's your favourite animal?" },
+                { side: "right", speaker: "Student 2", text: `My favourite animal is the ${s2Animal.name}.` },
+                { side: "left", speaker: "Student 1", text: "Why?" },
+                { side: "right", speaker: "Student 2", text: `Because the ${s2Animal.name} is ${s2AdjText}. What's your favourite animal?` },
+                { side: "left", speaker: "Student 1", text: `My favourite animal is the ${s1Animal.name}.` },
+                { side: "right", speaker: "Student 2", text: "Why?" },
+                { side: "left", speaker: "Student 1", text: `Because the ${s1Animal.name} is ${s1AdjText}.` },
+            ];
+
+            lines.forEach((line, i) => {
+                const row = document.createElement('div');
+                row.className = `dialogue-row ${line.side}`;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bubble-wrapper';
+
+                const label = document.createElement('div');
+                label.className = 'bubble-label';
+                label.textContent = line.speaker;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.innerHTML = `<span class="tap-hint">tap to reveal</span><span class="hidden-text">${line.text}</span>`;
+
+                bubble.addEventListener('click', () => {
+                    bubble.classList.toggle('revealed');
+                });
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(bubble);
+                row.appendChild(wrapper);
+                container.appendChild(row);
+            });
+        }
+
+        // === RESET ===
+        btnReset.addEventListener('click', () => {
+            step = 1;
+            s1Animal = null;
+            s1Adjs = [];
+            s2Animal = null;
+            s2Adjs = [];
+            activeFilter = 'all';
+            updateDots(1);
+            instruction.textContent = "Student 1 — Pick your favourite animal!";
+            animalGrid.style.display = 'grid';
+            biomeFilters.style.display = 'flex';
+            adjSection.classList.remove('visible');
+            finalPage.classList.remove('visible');
+            btnNext.classList.add('hidden');
+            btnReset.classList.add('hidden');
+            buildAnimalGrid();
+            buildBiomeFilters();
+        });
+
+        // === INIT ===
+        buildBiomeFilters();
+        buildAnimalGrid();
+    </script>
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

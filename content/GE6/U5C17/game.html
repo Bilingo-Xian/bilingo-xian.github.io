@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Before &amp; After Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+        }
+
+        .nav-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .nav-dot.active, .nav-dot:hover {
+            background: #ffd700;
+            border-color: #ffd700;
+            color: #333;
+            transform: scale(1.2);
+        }
+
+        .slides-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-number {
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .instructions {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* === LAYOUT: Buttons on RIGHT === */
+        .layout-right {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* === LAYOUT: Buttons on LEFT === */
+        .layout-left {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* === LAYOUT: Buttons BELOW === */
+        .layout-below {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .image-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Side panel (for left/right layouts) */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 200px;
+            padding: 30px 10px;
+            min-height: 300px;
+        }
+
+        /* Buttons row (for below layout) */
+        .buttons-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-before, .btn-after {
+            padding: 18px 35px;
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            font-weight: 900;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            min-width: 160px;
+        }
+
+        .btn-before {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 6px 20px rgba(238, 90, 36, 0.4);
+        }
+
+        .btn-before:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(238, 90, 36, 0.6);
+        }
+
+        .btn-after {
+            background: linear-gradient(135deg, #4834d4, #686de0);
+            color: white;
+            box-shadow: 0 6px 20px rgba(72, 52, 212, 0.4);
+        }
+
+        .btn-after:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(72, 52, 212, 0.6);
+        }
+
+        .btn-before:active, .btn-after:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Sentence reveal */
+        .sentence-box {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sentence-box.visible {
+            max-height: 200px;
+            opacity: 1;
+            padding: 15px 20px;
+            margin-top: 10px;
+        }
+
+        .sentence-box .sentence {
+            font-size: clamp(0.85rem, 2vw, 1.2rem);
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .sentence .highlight-before {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        .sentence .highlight-after {
+            background: linear-gradient(135deg, #4834d4, #686de0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        .sentence-box .sentence-alt {
+            font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+            color: #777;
+            text-align: center;
+            border-top: 1px dashed #ddd;
+            padding-top: 8px;
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .layout-right,
+            .layout-left {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                flex-direction: row;
+                gap: 20px;
+                min-height: auto;
+                padding: 10px;
+            }
+
+            .btn-before, .btn-after {
+                padding: 14px 25px;
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🕐 Before &amp; After 🕐</h1>
+    <p>Look at the pictures, then press the buttons to see the sentences!</p>
+</div>
+
+<div class="nav-bar">
+    <div class="nav-dot active" onclick="goToSlide(0)">1</div>
+    <div class="nav-dot" onclick="goToSlide(1)">2</div>
+    <div class="nav-dot" onclick="goToSlide(2)">3</div>
+    <div class="nav-dot" onclick="goToSlide(3)">4</div>
+    <div class="nav-dot" onclick="goToSlide(4)">5</div>
+    <div class="nav-dot" onclick="goToSlide(5)">6</div>
+    <div class="nav-dot" onclick="goToSlide(6)">7</div>
+</div>
+
+<div class="slides-container">
+
+    <!-- SLIDE 1: Turn off lights — buttons RIGHT -->
+    <div class="slide active" id="slide-0">
+        <div class="slide-number">1 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-right">
+            <div class="image-container">
+                <img src="assets/turn off lights before you go to bed.jpg" alt="Turn off lights / Go to bed">
+            </div>
+            <div class="side-panel">
+                <button class="btn-before" onclick="reveal(0, 'before')">BEFORE</button>
+                <div class="sentence-box" id="sentence-0-before">
+                    <div class="sentence">Turn off the lights <span class="highlight-before">before</span> you go to bed.</div>
+                </div>
+                <button class="btn-after" onclick="reveal(0, 'after')">AFTER</button>
+                <div class="sentence-box" id="sentence-0-after">
+                    <div class="sentence">Go to bed <span class="highlight-after">after</span> you turn off the lights.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: Line up — buttons LEFT -->
+    <div class="slide" id="slide-1">
+        <div class="slide-number">2 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-left">
+            <div class="side-panel">
+                <button class="btn-before" onclick="reveal(1, 'before')">BEFORE</button>
+                <div class="sentence-box" id="sentence-1-before">
+                    <div class="sentence">Line up <span class="highlight-before">before</span> you get on the train.</div>
+                </div>
+                <button class="btn-after" onclick="reveal(1, 'after')">AFTER</button>
+                <div class="sentence-box" id="sentence-1-after">
+                    <div class="sentence">Get on the train <span class="highlight-after">after</span> you line up.</div>
+                </div>
+            </div>
+            <div class="image-container">
+                <img src="assets/line up before you get on the train.jpg" alt="Line up / Get on the train">
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: Buy a ticket — buttons RIGHT -->
+    <div class="slide" id="slide-2">
+        <div class="slide-number">3 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-right">
+            <div class="image-container">
+                <img src="assets/buy a ticket before you watch a movie.jpg" alt="Buy a ticket / Watch a movie">
+            </div>
+            <div class="side-panel">
+                <button class="btn-before" onclick="reveal(2, 'before')">BEFORE</button>
+                <div class="sentence-box" id="sentence-2-before">
+                    <div class="sentence">Buy a ticket <span class="highlight-before">before</span> you watch a movie.</div>
+                </div>
+                <button class="btn-after" onclick="reveal(2, 'after')">AFTER</button>
+                <div class="sentence-box" id="sentence-2-after">
+                    <div class="sentence">Watch a movie <span class="highlight-after">after</span> you buy a ticket.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: Wash hands (was slide 6) — buttons BELOW -->
+    <div class="slide" id="slide-3">
+        <div class="slide-number">4 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-below">
+            <div class="image-container">
+                <img src="assets/wash you hands before you have a meal.jpeg" alt="Wash hands / Have a meal">
+            </div>
+            <div class="buttons-row">
+                <button class="btn-before" onclick="reveal(3, 'before')">BEFORE</button>
+                <button class="btn-after" onclick="reveal(3, 'after')">AFTER</button>
+            </div>
+            <div class="sentence-box" id="sentence-3-before">
+                <div class="sentence">Wash your hands <span class="highlight-before">before</span> you have a meal.</div>
+            </div>
+            <div class="sentence-box" id="sentence-3-after">
+                <div class="sentence">Have a meal <span class="highlight-after">after</span> you wash your hands.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: Put on clothes (was slide 4) — buttons RIGHT -->
+    <div class="slide" id="slide-4">
+        <div class="slide-number">5 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-right">
+            <div class="image-container">
+                <img src="assets/put on your clothes before you go out.jpg" alt="Put on clothes / Go out">
+            </div>
+            <div class="side-panel">
+                <button class="btn-before" onclick="reveal(4, 'before')">BEFORE</button>
+                <div class="sentence-box" id="sentence-4-before">
+                    <div class="sentence">Put on your clothes <span class="highlight-before">before</span> you go out.</div>
+                </div>
+                <button class="btn-after" onclick="reveal(4, 'after')">AFTER</button>
+                <div class="sentence-box" id="sentence-4-after">
+                    <div class="sentence">Go out <span class="highlight-after">after</span> you put on your clothes.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Do homework (was slide 5) — buttons LEFT -->
+    <div class="slide" id="slide-5">
+        <div class="slide-number">6 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-left">
+            <div class="side-panel">
+                <button class="btn-before" onclick="reveal(5, 'before')">BEFORE</button>
+                <div class="sentence-box" id="sentence-5-before">
+                    <div class="sentence">Do your homework <span class="highlight-before">before</span> you play football.</div>
+                </div>
+                <button class="btn-after" onclick="reveal(5, 'after')">AFTER</button>
+                <div class="sentence-box" id="sentence-5-after">
+                    <div class="sentence">Play football <span class="highlight-after">after</span> you do your homework.</div>
+                </div>
+            </div>
+            <div class="image-container">
+                <img src="assets/do you homework before you play football.jpg" alt="Do homework / Play football">
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Brush teeth — buttons BELOW -->
+    <div class="slide" id="slide-6">
+        <div class="slide-number">7 / 7</div>
+        <div class="instructions">👆 Press a button to reveal the sentence!</div>
+        <div class="layout-below">
+            <div class="image-container">
+                <img src="assets/brush teeth before you go to bed.jpg" alt="Brush teeth / Go to bed">
+            </div>
+            <div class="buttons-row">
+                <button class="btn-before" onclick="reveal(6, 'before')">BEFORE</button>
+                <button class="btn-after" onclick="reveal(6, 'after')">AFTER</button>
+            </div>
+            <div class="sentence-box" id="sentence-6-before">
+                <div class="sentence">Brush your teeth <span class="highlight-before">before</span> you go to bed.</div>
+            </div>
+            <div class="sentence-box" id="sentence-6-after">
+                <div class="sentence">Go to bed <span class="highlight-after">after</span> you brush your teeth.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = 7;
+
+    function goToSlide(index) {
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('active'));
+
+        document.getElementById(`slide-${index}`).classList.add('active');
+        document.querySelectorAll('.nav-dot')[index].classList.add('active');
+        currentSlide = index;
+
+        // Hide all sentences when switching slides
+        document.querySelectorAll('.sentence-box').forEach(box => box.classList.remove('visible'));
+    }
+
+    function reveal(slideIndex, type) {
+        const box = document.getElementById(`sentence-${slideIndex}-${type}`);
+        if (box.classList.contains('visible')) {
+            box.classList.remove('visible');
+        } else {
+            box.classList.add('visible');
+        }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            goToSlide((currentSlide + 1) % totalSlides);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+        }
+    });
+
+    // Swipe support
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+    document.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) goToSlide((currentSlide + 1) % totalSlides);
+            else goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+        }
+    });
+</script>
+
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

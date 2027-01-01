@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U2C6 · People and Their Dogs</title>
+<style>
+  :root{--ink:#3a2a20;--cream:#fff7ec;--pink:#ff5d8f;--blue:#3fa7ff;--green:#2e9e5b;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  html,body{height:100%;overflow:hidden;background:var(--cream);font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;}
+  #app{display:flex;flex-direction:column;height:100vh;padding:8px;gap:6px;}
+
+  /* ---------- topbar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex:none;}
+  #topbar .title{font-size:clamp(15px,2.4vh,24px);font-weight:900;color:var(--ink);line-height:1.05;}
+  #topbar .title .sub{display:block;font-size:clamp(9px,1.3vh,12px);letter-spacing:2px;color:#b09080;}
+  #counter{margin-left:auto;font-size:clamp(14px,2.2vh,22px);font-weight:900;background:#fff;
+    border:3px solid var(--ink);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(13px,2vh,19px);color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- stage ---------- */
+  #stage{position:relative;flex:1;min-height:0;border:5px solid var(--ink);border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#bfe6ff 0%,#e8f7ff 55%,#b5e39a 55.2%,#9bd685 100%);
+    box-shadow:0 6px 0 rgba(58,42,32,.2);}
+  .card{position:absolute;background:#fff;border:4px solid var(--ink);border-radius:16px;overflow:visible;
+    box-shadow:0 5px 0 rgba(58,42,32,.3);cursor:pointer;touch-action:none;
+    transition:left .7s cubic-bezier(.3,1.2,.4,1),top .7s cubic-bezier(.3,1.2,.4,1),width .6s,height .6s,opacity .4s;}
+  .card img{width:100%;height:100%;object-fit:cover;border-radius:11px;pointer-events:none;}
+  .card .badge{position:absolute;top:-12px;left:-12px;width:34px;height:34px;border-radius:50%;
+    background:var(--pink);color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff;box-shadow:0 2px 0 rgba(58,42,32,.3);pointer-events:none;}
+  .card.dog .badge{background:var(--blue);font-size:17px;left:auto;right:-12px;}
+  .card.picked{animation:cardpulse 1s ease-in-out infinite;border-color:var(--pink);z-index:30;}
+  .card.dog.picked{border-color:var(--blue);}
+  @keyframes cardpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .card.lifted{z-index:60;transition:none;filter:brightness(1.08) drop-shadow(0 12px 10px rgba(0,0,0,.35));}
+  .card.shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .card.gone{pointer-events:none;}
+  .card.popup{z-index:55;}
+
+  /* wall (matched pairs, top center strip) */
+  #wall{position:absolute;top:1.5%;left:50%;transform:translateX(-50%);height:12%;max-width:96%;
+    border:3px dashed rgba(58,42,32,.35);border-radius:16px;background:rgba(255,255,255,.35);
+    display:none;gap:6px;padding:8px 12px;z-index:5;}
+  #wall .wtitle{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;
+    border:3px solid var(--ink);border-radius:999px;font-size:13px;font-weight:900;padding:1px 10px;white-space:nowrap;}
+  .wpair{height:100%;display:flex;gap:3px;align-items:center;justify-content:center;}
+  .wpair .mini{height:100%;aspect-ratio:3/4;background:#fff;border:3px solid var(--ink);border-radius:8px;overflow:hidden;}
+  .wpair .mini img{width:100%;height:100%;object-fit:cover;}
+
+  /* match popup */
+  #spotlight{position:absolute;inset:0;background:rgba(58,42,32,.38);opacity:0;pointer-events:none;
+    transition:opacity .45s;z-index:40;}
+  #spotlight.on{opacity:1;}
+  #popframe{position:absolute;background:#fffaf2;border:5px solid var(--ink);border-radius:26px;
+    box-shadow:0 14px 0 rgba(58,42,32,.35);opacity:0;pointer-events:none;transition:opacity .4s;z-index:45;}
+  #popframe.on{opacity:1;}
+  .heart{position:absolute;font-size:clamp(28px,6vh,54px);z-index:56;opacity:0;pointer-events:none;
+    transition:opacity .4s,left .7s,top .7s;transform:translate(-50%,-50%);}
+
+  #idlehint{position:absolute;left:18%;right:18%;top:38%;height:24%;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:clamp(18px,3.4vh,34px);font-weight:900;color:#7a6a5c;pointer-events:none;line-height:1.35;}
+
+  /* ---------- chips & banners ---------- */
+  #chiprow{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;min-height:6.5vh;}
+  .chip{visibility:hidden;font-size:clamp(14px,2.5vh,24px);font-weight:900;background:#fff;border:4px solid var(--ink);
+    border-radius:999px;padding:4px 18px;box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  .chip.on{visibility:visible;animation:chippop .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes chippop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;border-radius:16px;padding:4px 20px;}
+  #abanner.on{visibility:visible;animation:chippop .35s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{background:#fff8e6;border:4px solid #f0b429;}
+  #abanner.win{background:#e6ffe6;border-color:var(--green);}
+  .hl{color:#d6336c;}
+
+  /* ---------- buttons ---------- */
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(16px,2.7vh,28px);color:#fff;
+    border:4px solid var(--ink);border-radius:18px;padding:8px 26px;box-shadow:0 5px 0 rgba(58,42,32,.35);
+    display:flex;flex-direction:column;align-items:center;line-height:1.1;}
+  .gbtn small{font-size:clamp(10px,1.5vh,15px);opacity:.85;font-weight:700;}
+  .gbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  #btnrow{display:flex;gap:12px;align-items:center;justify-content:center;flex:none;min-height:7vh;}
+  #rbtn{background:linear-gradient(180deg,#ffd23f,#f0a429);}
+  #rbtn.used{filter:grayscale(.7);opacity:.6;pointer-events:none;}
+  #nbtn{background:linear-gradient(180deg,#7ee787,#2e9e5b);display:none;}
+  #nbtn.pulse{animation:npulse 1s ease-in-out infinite;}
+  @keyframes npulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+  /* ---------- overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 35%,#fff8ec,#ffe3ef);}
+  #overlay .panel{text-align:center;max-width:900px;padding:30px;}
+  #overlay h1{font-size:clamp(26px,5vh,44px);color:var(--ink);margin-bottom:6px;}
+  #overlay p{font-size:clamp(15px,2.6vh,24px);color:#7a6a5c;font-weight:700;margin-bottom:18px;line-height:1.45;}
+  #overlay .howto{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 20px;
+    font-size:clamp(13px,2.2vh,20px);font-weight:700;color:#7a6a5c;margin:0 auto 16px;max-width:660px;line-height:1.5;}
+  #choosegrid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .choosebtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(19px,3.2vh,30px);color:#fff;
+    border:4px solid var(--ink);border-radius:20px;padding:12px 22px;box-shadow:0 6px 0 rgba(58,42,32,.35);
+    display:flex;flex-direction:column;align-items:center;line-height:1.2;}
+  .choosebtn small{font-size:clamp(11px,1.7vh,16px);opacity:.92;font-weight:700;}
+  .choosebtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  .choosebtn[data-n="4"]{background:linear-gradient(180deg,#7ee787,#2e9e5b);}
+  .choosebtn[data-n="5"]{background:linear-gradient(180deg,#6ec6ff,#3fa7ff);}
+  .choosebtn[data-n="10"]{background:linear-gradient(180deg,#ffb75d,#f08c1e);}
+  .choosebtn[data-n="20"]{background:linear-gradient(180deg,#ff8fbf,#ff5d8f);}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">🐶 People and Their Dogs<span class="sub">GE5 · U2C6 · MATCH + DESCRIBE</span></div>
+    <div id="counter">🐾 0/4</div>
+    <button class="tbtn" id="newbtn">🔄 New game</button>
+    <button class="tbtn" id="helpbtn">❓</button>
+    <button class="tbtn" id="soundbtn">🔊</button>
+  </div>
+  <div id="stage">
+    <div id="wall"><div class="wtitle">matched! 🐾</div></div>
+    <div id="idlehint">👈 people &nbsp;·&nbsp; dogs 👉<br>Tap a person, then tap their dog!<br>Who looks like their dog? 😄</div>
+    <div id="spotlight"></div>
+    <div id="popframe"></div>
+    <div class="heart">❤️</div>
+  </div>
+  <div id="chiprow">
+    <div class="chip" id="chip1">👦 he or 👧 she?</div>
+    <div class="chip" id="chip2">old or young?</div>
+    <div class="chip" id="chip3">long, short, curly…?</div>
+  </div>
+  <div id="abanner"></div>
+  <div id="btnrow">
+    <button id="rbtn" class="gbtn">💬 Show the sentence<small>after they describe!</small></button>
+    <button id="nbtn" class="gbtn">➡️ Next pair<small>or press Space</small></button>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>🐶 People and Their Dogs 🐶</h1>
+    <p>Every dog looks like its person! Match them — then describe the person.<br>
+    <b>Her hair is long and red! He is bald — and his dog has no hair too!</b></p>
+    <div class="howto">👈 People on the left, dogs on the right 👉<br>
+    Tap a person, then tap the dog that matches (or drag one onto the other).<br>
+    💬 After each match — the class describes the person, then you reveal the sentence.</div>
+    <div id="choosegrid">
+      <button class="choosebtn" data-n="4">😊 4 pairs<small>to match at a time</small></button>
+      <button class="choosebtn" data-n="5">🙂 5 pairs<small>to match at a time</small></button>
+      <button class="choosebtn" data-n="10">😅 10 pairs<small>to match at a time</small></button>
+      <button class="choosebtn" data-n="20">🤪 20 pairs<small>to match at a time</small></button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ==================== DATA ==================== */
+const PAIRS=[
+  {id:1,  him:false, desc:"It's a woman. Her hair is blonde and curly — and her dog is curly and fluffy too! ☁️"},
+  {id:2,  him:false, desc:"It's a woman. Her hair is short and blonde. Her dog is white and fluffy! 🐩"},
+  {id:3,  him:false, desc:"It's an old woman. Her hair is white — her dog is white and round like a little cloud! ☁️"},
+  {id:4,  him:false, desc:"It's a woman. Her hair is long, black and straight — look, her dog has long black hair too! 🖤"},
+  {id:5,  him:true,  desc:"It's a man. His hair is black and straight. His dog is black too — and they both look very serious! 😐"},
+  {id:6,  him:false, desc:"It's a woman. Her hair is long and black. Her dog is white with black spots! ⚫"},
+  {id:7,  him:true,  desc:"It's a man. He has a big brown beard — his dog is brown and shaggy too! 🧔"},
+  {id:8,  him:true,  desc:"It's a strong man. His hair is very, very short. His dog is strong too! 💪"},
+  {id:9,  him:true,  desc:"It's an old man. He is bald — he has no hair! And look, his dog is all white! 🦲"},
+  {id:10, him:false, desc:"It's a woman. Her hair is long and red — her dog has long red hair too! 🦊"},
+  {id:11, him:true,  desc:"It's a man. His hair is short and grey. His dog is black and has BIG ears! 👂"},
+  {id:12, him:false, desc:"It's a woman. She is a runner — look at her number! Her dog can run fast too! 🏃‍♀️"},
+  {id:13, him:true,  desc:"It's a man. He has a dark beard — his dog has a beard too! 🧔"},
+  {id:14, him:true,  desc:"It's a man. He is wearing a black hat. His dog is black and strong! 🐕"},
+  {id:15, him:true,  desc:"It's a boy. His hair is long and messy — his dog's hair is messy too! 🤪"},
+  {id:16, him:false, desc:"It's a woman. Her hair is long and orange — and look at her tongue! Her dog has a blue tongue too! 👅"},
+  {id:17, him:true,  desc:"It's a man. His hair is short and black. His dog is thin and quick! 🐕‍🦺"},
+  {id:18, him:false, desc:"It's a woman. Her hair is short, black and straight — her dog is black and smooth too! 🖤"},
+  {id:19, him:true,  desc:"It's a man. He is bald — he has no hair at all! His dog looks grumpy, just like him! 😤"},
+  {id:20, him:false, desc:"It's a woman. Her hair is long and curly — her dog has long curly hair too! 🌀"}
+];
+
+/* ==================== SOUND ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sBoing(){tone(500,.3,"sine",.16,0,120);tone(300,.25,"sine",.12,.12,90);}
+function sDing(){tone(987.77,.16,"triangle",.16);tone(1318.5,.24,"triangle",.16,.1);}
+function sBark(){tone(420,.09,"sawtooth",.2,0,160);tone(380,.12,"sawtooth",.2,.14,130);}
+function sFanfare(){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,.22,"triangle",.18,i*.1));}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:Math.random()-.5});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),wall=$("wall"),heart=document.querySelector(".heart");
+let started=false,busy=false,N=4,gamePairs=[],matched=0;
+let personEls={},dogEls={},slots={};
+let pickedEl=null,pickedPair=null,curPair=null,phase="idle"; /* idle | matched | revealed | done */
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* columns layout: people LEFT, dogs RIGHT. N<=6: one column per side; N>6: two columns per side */
+function colLayout(){
+  const cols=N>6?2:1, rowsN=Math.ceil(N/cols);
+  const sr=stage.getBoundingClientRect(), ratio=sr.width/sr.height;
+  const maxH=(96-(rowsN-1)*1.8)/rowsN;
+  let W=Math.min(cols===1?13.5:11, maxH*3/(4*ratio));
+  let H=W*4/3*ratio;
+  if(H>maxH){H=maxH;W=H*3/(4*ratio);}
+  return {cols,rowsN,W,H,gap:1.8};
+}
+
+/* ==================== BUILD ==================== */
+function buildGame(){
+  Object.values(personEls).forEach(e=>e.remove());Object.values(dogEls).forEach(e=>e.remove());
+  wall.querySelectorAll(".wpair").forEach(e=>e.remove());
+  personEls={};dogEls={};matched=0;pickedEl=null;pickedPair=null;curPair=null;phase="idle";
+  heart.style.opacity=0;heart.style.left="50%";heart.style.top="40%";
+  $("spotlight").classList.remove("on");$("popframe").classList.remove("on");
+  $("idlehint").style.display="flex";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  ["chip1","chip2","chip3"].forEach(id=>$(id).classList.remove("on"));
+  $("rbtn").classList.remove("used");$("rbtn").style.display="";$("nbtn").style.display="none";$("nbtn").classList.remove("pulse");
+  $("counter").textContent="🐾 0/"+N;
+  gamePairs=shuffle([...PAIRS]).slice(0,N);
+  const people=shuffle([...gamePairs]),dogs=shuffle([...gamePairs]);
+  const L=colLayout();
+  const colH=L.rowsN*L.H+(L.rowsN-1)*L.gap, y0=(100-colH)/2;
+  const px=(side,c)=> side==="L" ? 1.5+c*(L.W+1.2) : 98.5-L.W-c*(L.W+1.2);
+  people.forEach((p,i)=>{
+    const c=Math.floor(i/L.rowsN), r=i%L.rowsN;
+    const d=document.createElement("div");d.className="card person";d.dataset.pair=p.id;
+    d.style.width=L.W+"%";d.style.height=L.H+"%";
+    d.style.left=px("L",c)+"%";d.style.top=(y0+r*(L.H+L.gap))+"%";
+    d.innerHTML=`<img src="assets/dogs2/pair${String(p.id).padStart(2,"0")}-person.jpg" alt="person"><div class="badge">${i+1}</div>`;
+    stage.appendChild(d);personEls[p.id]=d;
+  });
+  dogs.forEach((p,i)=>{
+    const c=Math.floor(i/L.rowsN), r=i%L.rowsN;
+    const d=document.createElement("div");d.className="card dog";d.dataset.pair=p.id;
+    d.style.width=L.W+"%";d.style.height=L.H+"%";
+    d.style.left=px("R",c)+"%";d.style.top=(y0+r*(L.H+L.gap))+"%";
+    d.innerHTML=`<img src="assets/dogs2/pair${String(p.id).padStart(2,"0")}-dog.jpg" alt="dog"><div class="badge">🐾</div>`;
+    stage.appendChild(d);dogEls[p.id]=d;
+  });
+}
+
+/* ==================== MATCH FLOW ==================== */
+function judge(pel,del){
+  if(busy||phase!=="idle")return;
+  if(pel.dataset.pair===del.dataset.pair){doMatch(pel,del);}
+  else{
+    sBoing();pel.classList.add("shake");del.classList.add("shake");
+    setTimeout(()=>{pel.classList.remove("shake");del.classList.remove("shake");},500);
+    unpick();
+  }
+}
+function unpick(){if(pickedEl)pickedEl.classList.remove("picked");pickedEl=null;pickedPair=null;}
+function doMatch(pel,del){
+  busy=true;phase="matched";curPair=PAIRS.find(p=>p.id==pel.dataset.pair);
+  unpick();sBark();sYes();
+  pel.classList.remove("shake");del.classList.remove("shake");
+  pel.classList.add("gone");del.classList.add("gone");
+  pel.classList.add("popup");del.classList.add("popup");
+  $("idlehint").style.display="none";
+  /* POPUP: dim the field, show the pair big in a frame on top of everything */
+  $("spotlight").classList.add("on");
+  const pf=$("popframe");
+  pf.style.left="27%";pf.style.top="22%";pf.style.width="46%";pf.style.height="56%";
+  pf.classList.add("on");
+  const W=13.5,H=36,top=30;
+  pel.style.width=W+"%";pel.style.height=H+"%";
+  del.style.width=W+"%";del.style.height=H+"%";
+  pel.style.left="30.5%";pel.style.top=top+"%";
+  del.style.left="56%";del.style.top=top+"%";
+  heart.style.left="50%";heart.style.top=(top+H/2)+"%";
+  setTimeout(()=>{heart.style.opacity=1;burst(50);},500);
+  matched++;$("counter").textContent="🐾 "+matched+"/"+N;
+  $("abanner").innerHTML="<span>🎉 It's a match! They look alike! <span class='hl'>Describe "+(curPair.him?"him":"her")+"!</span></span>";
+  $("abanner").classList.add("on");
+  ["chip1","chip2","chip3"].forEach((id,i)=>setTimeout(()=>{$(id).classList.add("on");sPop(i+1);},700+i*350));
+  $("rbtn").classList.remove("used");
+  setTimeout(()=>{busy=false;},800);
+}
+$("rbtn").addEventListener("click",()=>{
+  if(!started||phase!=="matched"||busy)return;
+  phase="revealed";sDing();burst(40);
+  $("abanner").innerHTML="<span>🗣️ <span class='hl'>"+curPair.desc+"</span></span>";
+  $("abanner").classList.add("win");
+  $("rbtn").classList.add("used");
+  $("nbtn").style.display="flex";$("nbtn").classList.add("pulse");
+});
+$("nbtn").addEventListener("click",nextAfterReveal);
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if(phase==="revealed"&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();nextAfterReveal();}
+});
+function wallAdd(pair){
+  wall.style.display="flex";
+  wall.style.height=(N>8?8.5:12)+"%";
+  const wp=document.createElement("div");wp.className="wpair";
+  wp.innerHTML=`<div class="mini"><img src="assets/dogs2/pair${String(pair.id).padStart(2,"0")}-person.jpg"></div>`+
+               `<div class="mini"><img src="assets/dogs2/pair${String(pair.id).padStart(2,"0")}-dog.jpg"></div>`;
+  wall.appendChild(wp);
+}
+function nextAfterReveal(){
+  if(phase!=="revealed"||busy)return;
+  busy=true;$("nbtn").style.display="none";$("nbtn").classList.remove("pulse");
+  const pel=personEls[curPair.id],del=dogEls[curPair.id];
+  /* close the popup, archive the pair in the top wall */
+  $("spotlight").classList.remove("on");$("popframe").classList.remove("on");
+  heart.style.opacity=0;
+  wallAdd(curPair);
+  pel.style.opacity=0;del.style.opacity=0;
+  setTimeout(()=>{pel.remove();del.remove();delete personEls[curPair.id];delete dogEls[curPair.id];},450);
+  ["chip1","chip2","chip3"].forEach(id=>$(id).classList.remove("on"));
+  if(matched>=N){
+    $("abanner").innerHTML="<span>🏆 Everyone found their dog! Great describing! 🐶🎉</span>";
+    $("abanner").classList.add("on","win");
+    sFanfare();burst(220);
+    setTimeout(()=>{sFanfare();burst(160);},1100);
+    $("rbtn").style.display="none";
+    phase="done";
+  }else{
+    $("abanner").innerHTML="<span>Who's next? 👆 Tap a person, then tap their dog!</span>";
+    $("abanner").classList.remove("win");
+    $("idlehint").style.display="flex";
+    phase="idle";
+  }
+  $("rbtn").classList.remove("used");
+  setTimeout(()=>{busy=false;},500);
+}
+
+/* ==================== TAP + DRAG (both directions!) ==================== */
+let lifting=false,liftMoved=false,liftOff=[0,0],liftEl=null,liftStart=[0,0];
+const DRAG_PX=6;
+stage.addEventListener("pointerdown",e=>{
+  if(!started||busy||phase!=="idle")return;
+  const card=e.target.closest&&e.target.closest(".card");
+  if(!card||card.classList.contains("gone"))return;
+  /* a card of the OTHER kind was picked first -> judge immediately */
+  if(pickedEl){
+    const pickedIsPerson=pickedEl.classList.contains("person"), cardIsPerson=card.classList.contains("person");
+    if(pickedIsPerson!==cardIsPerson){
+      const pel=pickedIsPerson?pickedEl:card, del=pickedIsPerson?card:pickedEl;
+      judge(pel,del);return;
+    }
+  }
+  /* otherwise start a potential drag / tap-pick */
+  liftEl=card;lifting=true;liftMoved=false;
+  liftStart=[e.clientX,e.clientY];
+  const r=card.getBoundingClientRect();
+  liftOff=[e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+});
+addEventListener("pointermove",e=>{
+  if(!lifting||!liftEl)return;
+  if(!liftMoved){
+    if(Math.hypot(e.clientX-liftStart[0],e.clientY-liftStart[1])<DRAG_PX)return;
+    liftMoved=true;liftEl.classList.add("lifted");
+  }
+  const sr=stage.getBoundingClientRect();
+  const cx=e.clientX-liftOff[0],cy=e.clientY-liftOff[1];
+  liftEl.style.left=((cx-sr.left)/sr.width*100-parseFloat(liftEl.style.width)/2)+"%";
+  liftEl.style.top=((cy-sr.top)/sr.height*100-parseFloat(liftEl.style.height)/2)+"%";
+});
+addEventListener("pointerup",e=>{
+  if(!lifting||!liftEl)return;
+  lifting=false;
+  const el=liftEl;liftEl=null;
+  el.classList.remove("lifted");
+  if(liftMoved){
+    /* dropped: did it land on a card of the other kind? */
+    const t=document.elementFromPoint(e.clientX,e.clientY);
+    const other=t&&t.closest?t.closest(".card"):null;
+    const home=slots[el.classList.contains("person")?"p"+el.dataset.pair:"d"+el.dataset.pair];
+    const ok=other&&!other.classList.contains("gone")&&other!==el&&
+      (other.classList.contains("person")!==el.classList.contains("person"));
+    el.style.left=home.l;el.style.top=home.t;
+    if(ok){
+      const pel=el.classList.contains("person")?el:other, del=el.classList.contains("person")?other:el;
+      judge(pel,del);
+    }else sPop(0);
+  }else{
+    /* a tap — pick this card (or unpick / switch) */
+    if(pickedEl===el){unpick();}
+    else{unpick();pickedEl=el;pickedPair=el.dataset.pair;el.classList.add("picked");sPop(1);}
+  }
+});
+/* remember home slots for drag return */
+function rememberSlots(){
+  slots={};
+  Object.entries(personEls).forEach(([id,el])=>slots["p"+id]={l:el.style.left,t:el.style.top});
+  Object.entries(dogEls).forEach(([id,el])=>slots["d"+id]={l:el.style.left,t:el.style.top});
+}
+
+/* ==================== START ==================== */
+function beginGame(n){
+  N=n;$("overlay").style.display="none";
+  ac();started=true;
+  buildGame();rememberSlots();
+}
+document.querySelectorAll(".choosebtn").forEach(b=>b.addEventListener("click",()=>{
+  sPop(2);beginGame(parseInt(b.dataset.n));
+}));
+$("newbtn").addEventListener("click",()=>{
+  if(!started)return;sPop(0);
+  $("overlay").style.display="flex";
+  document.querySelector("#overlay h1").textContent="🐶 New game? Pick the pairs! 🐶";
+});
+$("helpbtn").addEventListener("click",()=>{
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&started)$("overlay").style.display="none";});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  const n=parseInt(new URLSearchParams(location.search).get("n")||"4");
+  beginGame(n);
+  if(d==="match"){setTimeout(()=>{const p=gamePairs[0];judge(personEls[p.id],dogEls[p.id]);},700);}
+  if(d==="finale"){setTimeout(()=>{matched=N;$("counter").textContent="🐾 "+N+"/"+N;
+    Object.values(personEls).forEach(e=>e.style.display="none");
+    Object.values(dogEls).forEach(e=>e.style.display="none");
+    $("idlehint").style.display="none";
+    wall.style.display="flex";wall.style.height=(N>8?8.5:12)+"%";
+    gamePairs.forEach(p=>wallAdd(p));
+    $("abanner").innerHTML="<span>🏆 Everyone found their dog! Great describing! 🐶🎉</span>";
+    $("abanner").classList.add("on","win");phase="done";},700);}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

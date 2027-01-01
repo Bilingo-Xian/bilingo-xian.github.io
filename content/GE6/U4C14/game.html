@@ -1,0 +1,1358 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Build-A-Farm: Prepositions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #87CEEB;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* === REVIEW QUIZ PAGE === */
+        #review-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            padding: 12px;
+            overflow-y: auto;
+        }
+        #review-page h1 {
+            font-size: clamp(0.9rem, 3.2vw, 1.4rem);
+            color: #333;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        #review-progress {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        #skip-quiz-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border: 2px solid #999;
+            border-radius: 20px;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 50;
+        }
+        #review-scene {
+            position: relative;
+            width: min(88vw, 340px);
+            height: min(38vh, 240px);
+            background: #f8f6f2;
+            border-radius: 16px;
+            border: 3px solid #ddd;
+            overflow: hidden;
+        }
+        .quiz-box {
+            position: absolute;
+            width: 90px;
+            height: 68px;
+            background: #8B4513;
+            border: 4px solid #5C2E0A;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+        #quiz-box1 { z-index: 5; }
+        #quiz-box2 { z-index: 5; }
+        #quiz-animal {
+            position: absolute;
+            font-size: 2.4rem;
+            z-index: 10;
+            line-height: 1;
+            transition: none;
+        }
+
+        #reveal-sentence {
+            margin-top: 8px;
+            width: min(88vw, 340px);
+            text-align: center;
+        }
+        #reveal-btn {
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            background: #f9f9f9;
+            color: #666;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        #reveal-btn:hover { background: #eee; }
+        #reveal-btn.revealed {
+            background: #E8F8F0;
+            border-color: #2ECC71;
+            color: #333;
+        }
+        #sentence-text {
+            display: none;
+            margin-top: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #2D4739;
+            padding: 8px 12px;
+            background: #E8F8F0;
+            border-radius: 8px;
+            border: 2px solid #2ECC71;
+        }
+
+        #quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+            width: min(88vw, 340px);
+        }
+        .quiz-option {
+            padding: 13px 6px;
+            font-size: clamp(0.82rem, 2.4vw, 1rem);
+            border: 3px solid #457B9D;
+            border-radius: 12px;
+            background: white;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .quiz-option:hover { background: #E8F4FD; }
+        .quiz-option:active { transform: scale(0.95); }
+        .quiz-option.correct {
+            background: #2ECC71;
+            border-color: #27AE60;
+            color: white;
+        }
+        .quiz-option.wrong {
+            background: #E74C3C;
+            border-color: #C0392B;
+            color: white;
+        }
+        .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+
+        #quiz-feedback {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            min-height: 1.5em;
+            text-align: center;
+        }
+        #quiz-next-btn {
+            margin-top: 6px;
+            padding: 11px 26px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            background: #457B9D;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        #start-game-btn {
+            margin-top: 10px;
+            padding: 13px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            background: #2D6A4F;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(45,106,79,0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(45,106,79,0); }
+        }
+
+        /* === GAME PAGE === */
+        #game-page {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+        #instruction-bar {
+            background: #2D4739;
+            color: white;
+            text-align: center;
+            padding: 10px 15px;
+            font-size: clamp(0.9rem, 2.8vw, 1.15rem);
+            font-weight: bold;
+            z-index: 100;
+            min-height: 42px;
+        }
+        .prep-highlight {
+            color: #FFD700;
+            background: rgba(255,215,0,0.2);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        #game-info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 12px;
+            position: absolute;
+            top: 0;
+            left: 0; right: 0;
+            z-index: 99;
+        }
+        #step-counter, #score-display {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        #farm-scene {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        #sky {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 30%;
+            background: linear-gradient(180deg, #87CEEB 0%, #B8E4F0 100%);
+        }
+        #sun {
+            position: absolute;
+            top: 8%;
+            right: 10%;
+            font-size: 2.5rem;
+            cursor: pointer;
+            z-index: 2;
+            transition: transform 0.1s;
+        }
+        #sun.spinning {
+            animation: sunSpin 2s ease-out;
+        }
+        @keyframes sunSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(720deg); }
+        }
+        .cloud {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.85;
+            z-index: 1;
+        }
+        .cloud:nth-child(1) { top: 6%; animation: drift1 40s linear infinite; font-size: 2.3rem; }
+        .cloud:nth-child(2) { top: 16%; animation: drift2 55s linear infinite; font-size: 1.6rem; opacity: 0.6; }
+        .cloud:nth-child(3) { top: 11%; animation: drift3 48s linear infinite; font-size: 1.8rem; opacity: 0.7; }
+        @keyframes drift1 { 0% { left: -12%; } 100% { left: 108%; } }
+        @keyframes drift2 { 0% { left: -18%; } 100% { left: 112%; } }
+        @keyframes drift3 { 0% { left: 108%; } 100% { left: -18%; } }
+
+        #ground {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 68%;
+            background: linear-gradient(180deg, #5a9e4b 0%, #4A7C3F 30%, #3d6b34 100%);
+        }
+
+        /* Cornfield - three bands */
+        .cornfield-row {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            height: 5.5%;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1px;
+            z-index: 3;
+            overflow: hidden;
+        }
+        #cornfield-row1 { top: 30%; }
+        #cornfield-row2 { top: 36%; }
+        #cornfield-row3 { top: 42%; }
+        .corn-stalk {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: cornSway 3s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        .corn-stalk:nth-child(even) { animation-delay: -1.5s; }
+        .corn-stalk:nth-child(3n) { animation-delay: -0.7s; }
+        @keyframes cornSway {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg); }
+        }
+        .corn-top { font-size: 0.8rem; }
+        .corn-stem { width: 2px; height: 12px; background: #2d8a2d; border-radius: 1px; }
+
+        /* Farm structures */
+        .farm-structure { position: absolute; z-index: 10; }
+
+        #barn-structure {
+            bottom: 24%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 110px;
+        }
+        .barn-body {
+            width: 100%;
+            height: 75px;
+            background: #C0392B;
+            border: 3px solid #922B21;
+            position: absolute;
+            bottom: 0;
+            border-radius: 3px;
+        }
+        .barn-door {
+            width: 32px;
+            height: 44px;
+            background: #3d1a08;
+            border-radius: 32px 32px 0 0;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .barn-roof {
+            width: 0;
+            height: 0;
+            border-left: 67px solid transparent;
+            border-right: 67px solid transparent;
+            border-bottom: 38px solid #922B21;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        #tractor-structure {
+            bottom: 10%;
+            left: 6%;
+            font-size: 4.5rem;
+            z-index: 10;
+        }
+
+        #hay-structure {
+            bottom: 14%;
+            right: 10%;
+            z-index: 10;
+        }
+        .hay-stack {
+            width: 65px;
+            height: 50px;
+            position: relative;
+        }
+        .hay-stack::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 5px;
+            right: 5px;
+            height: 32px;
+            background: #DAA520;
+            border-radius: 3px;
+            border: 2px solid #B8860B;
+        }
+        .hay-stack::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background: #DAA520;
+            border-radius: 50% 50% 0 0;
+            border: 2px solid #B8860B;
+            border-bottom: none;
+        }
+        .hay-lines {
+            position: absolute;
+            bottom: 5px; left: 10px; right: 10px; height: 20px;
+            display: flex; flex-direction: column; justify-content: space-around;
+            z-index: 1;
+        }
+        .hay-line { height: 2px; background: #B8860B; border-radius: 1px; }
+
+        /* Fence */
+        #fence {
+            position: absolute;
+            bottom: 4%;
+            left: 0; right: 0;
+            height: 22px;
+            z-index: 4;
+        }
+        .fence-section {
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 100%;
+        }
+        .fence-post {
+            position: absolute;
+            width: 5px;
+            height: 20px;
+            background: #8B6914;
+            border-radius: 2px 2px 0 0;
+            bottom: 0;
+        }
+        .fence-rail-top {
+            position: absolute;
+            top: 2px; left: 0; right: 0;
+            height: 4px; background: #A0782C; border-radius: 2px;
+        }
+        .fence-rail-bottom {
+            position: absolute;
+            top: 11px; left: 0; right: 0;
+            height: 4px; background: #A0782C; border-radius: 2px;
+        }
+
+        /* Drop zones */
+        .drop-zone {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            border: 2.5px dashed rgba(150, 150, 150, 0.45);
+            border-radius: 10px;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(200,200,200,0.06);
+            transition: border-color 0.3s, background 0.3s, transform 0.2s;
+        }
+        .drop-zone.highlight {
+            border-color: #2ECC71;
+            background: rgba(46, 204, 113, 0.25);
+            transform: scale(1.1);
+        }
+        .drop-zone.filled {
+            border-color: transparent;
+            background: transparent;
+            animation: none;
+        }
+        .placed-emoji {
+            line-height: 1;
+            display: inline-block;
+        }
+        .placed-emoji.pop-in {
+            animation: popIn 0.4s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0) scaleX(-1); }
+            60% { transform: scale(1.3) scaleX(-1); }
+            100% { transform: scale(1) scaleX(-1); }
+        }
+        .placed-emoji.idle-animate {
+            animation: idleWander 4s ease-in-out infinite;
+        }
+        @keyframes idleWander {
+            0%, 100% { transform: translateX(0) scaleX(-1); }
+            25% { transform: translateX(5px) scaleX(-1); }
+            50% { transform: translateX(5px) scaleX(1); }
+            75% { transform: translateX(-3px) scaleX(1); }
+        }
+        .placed-emoji.idle-animate2 {
+            animation: idleShake 3s ease-in-out infinite;
+        }
+        @keyframes idleShake {
+            0%, 100% { transform: rotate(0deg) translateX(0) scaleX(-1); }
+            15% { transform: rotate(-3deg) translateX(-3px) scaleX(-1); }
+            30% { transform: rotate(3deg) translateX(3px) scaleX(-1); }
+            50% { transform: rotate(0deg) translateX(2px) scaleX(1); }
+            70% { transform: rotate(-2deg) translateX(-2px) scaleX(1); }
+            85% { transform: rotate(0deg) translateX(0) scaleX(-1); }
+        }
+        .placed-emoji.idle-animate3 {
+            animation: idleBounce 2.5s ease-in-out infinite;
+        }
+        @keyframes idleBounce {
+            0%, 100% { transform: translateY(0) scaleX(-1); }
+            25% { transform: translateY(-4px) scaleX(-1); }
+            50% { transform: translateY(0) scaleX(1); }
+            75% { transform: translateY(-3px) scaleX(1); }
+        }
+        .placed-emoji.shrink-in {
+            animation: shrinkIn 1.2s ease forwards;
+        }
+        @keyframes shrinkIn {
+            0% { transform: scale(1) scaleX(-1); opacity: 1; }
+            100% { transform: scale(0.2) scaleX(-1); opacity: 0; }
+        }
+        .placed-emoji.slide-down {
+            animation: slideDown 1s ease forwards;
+        }
+        @keyframes slideDown {
+            0% { transform: translateY(0) scaleX(-1); opacity: 1; }
+            100% { transform: translateY(25px) scaleX(-1); opacity: 0; }
+        }
+
+        /* Animal tray */
+        #animal-tray {
+            background: #F5E6D3;
+            border-top: 3px solid #D4A574;
+            padding: 8px 6px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            z-index: 100;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+        .animal-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #ddd;
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+            font-size: 1.6rem;
+        }
+        .animal-item:active {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: grabbing;
+        }
+        .animal-item.used {
+            opacity: 0.2;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        /* Drag ghost */
+        #drag-ghost {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        /* Screen shake */
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            10% { transform: translateX(-6px); }
+            20% { transform: translateX(6px); }
+            30% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            50% { transform: translateX(-3px); }
+            60% { transform: translateX(3px); }
+            70% { transform: translateX(-2px); }
+            80% { transform: translateX(2px); }
+        }
+        .shake-screen {
+            animation: screenShake 0.5s ease;
+        }
+
+        /* Completion overlay */
+        #completion-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 10000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        #completion-overlay h2 { color: white; font-size: 1.8rem; }
+        #completion-overlay p { color: #eee; font-size: 1.1rem; }
+        #restart-btn {
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            background: #FFD700;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+    </style>
+</head>
+<body>
+
+<!-- REVIEW QUIZ PAGE -->
+<div id="review-page">
+    <button id="skip-quiz-btn" onclick="startGame()">Skip to Farm →</button>
+    <h1>📍 Where is the animal? — Prepositions Quiz</h1>
+    <div id="review-progress">Question 1 / 9</div>
+    <div id="review-scene">
+        <div class="quiz-box" id="quiz-box1">BOX</div>
+        <div class="quiz-box" id="quiz-box2">BOX</div>
+        <div id="quiz-animal">🐓</div>
+    </div>
+    <div id="reveal-sentence">
+        <button id="reveal-btn" onclick="revealSentence()">👁️ Show sentence</button>
+        <div id="sentence-text"></div>
+    </div>
+    <div id="quiz-options"></div>
+    <div id="quiz-feedback"></div>
+    <button id="quiz-next-btn" onclick="nextQuizQuestion()">Next ➡️</button>
+    <button id="start-game-btn" onclick="startGame()">🌾 Build the Farm! 🌾</button>
+</div>
+
+<!-- GAME PAGE -->
+<div id="game-page">
+    <div id="instruction-bar">Loading...</div>
+    <div id="farm-scene">
+        <div id="game-info-bar">
+            <div id="step-counter">Step 1/10</div>
+            <div id="score-display">⭐ 0/10</div>
+        </div>
+        <div id="sky">
+            <div class="cloud">☁️</div>
+            <div class="cloud">☁️</div>
+            <div class="cloud">☁️</div>
+            <div id="sun" onclick="spinSun()">☀️</div>
+        </div>
+        <div class="cornfield-row" id="cornfield-row1"></div>
+        <div class="cornfield-row" id="cornfield-row2"></div>
+        <div class="cornfield-row" id="cornfield-row3"></div>
+        <div id="ground"></div>
+        <div id="fence"></div>
+
+        <div class="farm-structure" id="barn-structure">
+            <div class="barn-roof"></div>
+            <div class="barn-body">
+                <div class="barn-door"></div>
+            </div>
+        </div>
+        <div class="farm-structure" id="tractor-structure">🚜</div>
+        <div class="farm-structure" id="hay-structure">
+            <div class="hay-stack">
+                <div class="hay-lines">
+                    <div class="hay-line"></div>
+                    <div class="hay-line"></div>
+                    <div class="hay-line"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="animal-tray"></div>
+</div>
+
+<div id="drag-ghost"></div>
+
+<div id="completion-overlay">
+    <h2>🎉 Farm Complete! 🎉</h2>
+    <p id="final-score"></p>
+    <button id="restart-btn" onclick="restartAll()">Play Again 🔄</button>
+</div>
+
+<script>
+// ============ QUIZ SECTION ============
+const quizData = [
+    { position: 'on', emoji: '🐓', sentence: 'The rooster is ON the box.', options: ['on', 'in', 'under', 'next to'], answer: 'on' },
+    { position: 'in', emoji: '🐖', sentence: 'The pig is IN the box.', options: ['on', 'in', 'under', 'behind'], answer: 'in' },
+    { position: 'under', emoji: '🦆', sentence: 'The duck is UNDER the box.', options: ['under', 'on', 'in', 'behind'], answer: 'under' },
+    { position: 'next_to', emoji: '🐎', sentence: 'The horse is NEXT TO the box.', options: ['between', 'next to', 'under', 'in front of'], answer: 'next to' },
+    { position: 'between', emoji: '🐑', sentence: 'The sheep is BETWEEN two boxes.', options: ['next to', 'in', 'between', 'in front of'], answer: 'between' },
+    { position: 'in_front_of', emoji: '🐄', sentence: 'The cow is IN FRONT OF the box.', options: ['in front of', 'behind', 'under', 'in'], answer: 'in front of' },
+    { position: 'behind', emoji: '🐐', sentence: 'The goat is BEHIND the box.', options: ['in front of', 'behind', 'in', 'next to'], answer: 'behind' },
+    { position: 'on_the_left', emoji: '🐥', sentence: 'The chick is ON THE LEFT of the box.', options: ['on the left', 'on the right', 'behind', 'under'], answer: 'on the left' },
+    { position: 'on_the_right', emoji: '🦃', sentence: 'The turkey is ON THE RIGHT of the box.', options: ['on the left', 'on the right', 'in front of', 'between'], answer: 'on the right' }
+];
+
+let quizQuestions = [];
+let currentQuiz = 0;
+let quizScore = 0;
+
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function initQuiz() {
+    quizQuestions = shuffleArray(quizData);
+    currentQuiz = 0;
+    quizScore = 0;
+    loadQuizQuestion();
+}
+
+function revealSentence() {
+    const btn = document.getElementById('reveal-btn');
+    const text = document.getElementById('sentence-text');
+    if (text.style.display === 'block') {
+        text.style.display = 'none';
+        btn.classList.remove('revealed');
+        btn.textContent = '👁️ Show sentence';
+    } else {
+        text.style.display = 'block';
+        btn.classList.add('revealed');
+        btn.textContent = '👁️ Hide sentence';
+    }
+}
+
+function setupQuizScene(q) {
+    const scene = document.getElementById('review-scene');
+    const box1 = document.getElementById('quiz-box1');
+    const box2 = document.getElementById('quiz-box2');
+    const animal = document.getElementById('quiz-animal');
+
+    const sceneW = scene.offsetWidth;
+    const sceneH = scene.offsetHeight;
+    const boxW = 90, boxH = 68;
+    const cx = sceneW / 2;
+    const cy = sceneH / 2;
+
+    box1.style.cssText = `position:absolute; width:${boxW}px; height:${boxH}px; z-index:5;`;
+    box2.style.cssText = `position:absolute; width:${boxW}px; height:${boxH}px; display:none; z-index:5;`;
+    animal.style.cssText = 'position:absolute; font-size:2.4rem; z-index:10; line-height:1; transition:none; overflow:visible;';
+    animal.className = '';
+    animal.textContent = q.emoji;
+    animal.style.clipPath = '';
+    animal.style.opacity = '1';
+
+    box1.style.left = (cx - boxW / 2) + 'px';
+    box1.style.top = (cy - boxH / 2) + 'px';
+
+    const animalSize = 38;
+
+    // Set sentence
+    document.getElementById('sentence-text').textContent = q.sentence;
+    document.getElementById('sentence-text').style.display = 'none';
+    document.getElementById('reveal-btn').classList.remove('revealed');
+    document.getElementById('reveal-btn').textContent = '👁️ Show sentence';
+
+    switch (q.position) {
+        case 'on':
+            animal.style.left = (cx - animalSize / 2) + 'px';
+            animal.style.top = (cy - boxH / 2 - animalSize + 4) + 'px';
+            break;
+        case 'in':
+            // Start above the box, then slide down into it slowly
+            animal.style.left = (cx - animalSize / 2) + 'px';
+            animal.style.top = (cy - boxH / 2 - animalSize - 30) + 'px';
+            animal.style.zIndex = '10';
+            setTimeout(() => {
+                animal.style.transition = 'top 2.4s ease-in';
+                animal.style.top = (cy - animalSize / 2 + 8) + 'px';
+                // After moving into box, clip bottom half
+                setTimeout(() => {
+                    animal.style.zIndex = '4';
+                    animal.style.transition = 'clip-path 0.8s ease';
+                    animal.style.clipPath = 'inset(0 0 45% 0)';
+                }, 1800);
+            }, 500);
+            break;
+        case 'under':
+            animal.style.left = (cx - animalSize / 2) + 'px';
+            animal.style.top = (cy + boxH / 2 + 6) + 'px';
+            break;
+        case 'next_to':
+            animal.style.left = (cx + boxW / 2 + 12) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 10) + 'px';
+            break;
+        case 'between':
+            const gap = 55;
+            box1.style.left = (cx - boxW - gap / 2) + 'px';
+            box1.style.top = (cy - boxH / 2) + 'px';
+            box2.style.display = 'flex';
+            box2.style.left = (cx + gap / 2) + 'px';
+            box2.style.top = (cy - boxH / 2) + 'px';
+            animal.style.left = (cx - animalSize / 2) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 5) + 'px';
+            break;
+        case 'in_front_of':
+            animal.style.left = (cx - animalSize / 2) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 5) + 'px';
+            animal.style.zIndex = '10';
+            animal.style.fontSize = '3rem';
+            break;
+        case 'behind':
+            // Goat starts fully visible far to the right, then moves left behind box
+            // As it moves behind, it gets clipped gradually
+            animal.style.zIndex = '2';
+            animal.style.left = (cx + boxW / 2 + animalSize + 30) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 3) + 'px';
+            animal.style.clipPath = 'none';
+            animal.style.opacity = '1';
+            
+            const finalLeftBehind = cx + boxW / 2 - animalSize * 0.4;
+            setTimeout(() => {
+                animal.style.transition = 'left 2.5s ease-in-out, clip-path 2.5s ease-in-out';
+                animal.style.left = finalLeftBehind + 'px';
+                animal.style.clipPath = 'inset(0 0 0 55%)';
+            }, 600);
+            break;
+        case 'on_the_left':
+            animal.style.left = (cx - boxW / 2 - animalSize - 18) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 10) + 'px';
+            break;
+        case 'on_the_right':
+            animal.style.left = (cx + boxW / 2 + 18) + 'px';
+            animal.style.top = (cy - animalSize / 2 + 10) + 'px';
+            break;
+    }
+}
+
+function loadQuizQuestion() {
+    if (currentQuiz >= quizQuestions.length) {
+        document.getElementById('quiz-feedback').innerHTML = `✅ Quiz complete! Score: ${quizScore}/${quizQuestions.length}`;
+        document.getElementById('quiz-next-btn').style.display = 'none';
+        document.getElementById('start-game-btn').style.display = 'block';
+        document.getElementById('quiz-options').innerHTML = '';
+        document.getElementById('reveal-sentence').style.display = 'none';
+        return;
+    }
+
+    const q = quizQuestions[currentQuiz];
+    document.getElementById('review-progress').textContent = `Question ${currentQuiz + 1} / ${quizQuestions.length}`;
+    document.getElementById('quiz-feedback').textContent = '';
+    document.getElementById('quiz-next-btn').style.display = 'none';
+    document.getElementById('reveal-sentence').style.display = 'block';
+
+    requestAnimationFrame(() => setupQuizScene(q));
+
+    const optDiv = document.getElementById('quiz-options');
+    optDiv.innerHTML = '';
+    const shuffled = shuffleArray(q.options);
+    shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.onclick = () => handleQuizAnswer(btn, opt, q.answer);
+        optDiv.appendChild(btn);
+    });
+}
+
+function handleQuizAnswer(btn, selected, correct) {
+    const options = document.querySelectorAll('.quiz-option');
+    options.forEach(o => o.classList.add('disabled'));
+
+    if (selected === correct) {
+        btn.classList.add('correct');
+        document.getElementById('quiz-feedback').innerHTML = `<span style="color:#2ECC71">✅ Correct! It's "${correct}"!</span>`;
+        quizScore++;
+    } else {
+        btn.classList.add('wrong');
+        document.getElementById('quiz-feedback').innerHTML = `<span style="color:#E74C3C">❌ Not quite. It's "${correct}"!</span>`;
+    }
+    document.getElementById('quiz-next-btn').style.display = 'block';
+}
+
+function nextQuizQuestion() {
+    currentQuiz++;
+    loadQuizQuestion();
+}
+
+// ============ GAME SECTION ============
+const allGameSteps = [
+    { animal: 'rooster', emoji: '🐓', prep: 'ON', target: 'barn_on', description: 'Put the rooster <span class="prep-highlight">ON</span> the barn.', size: '1.9rem', specialAnim: null },
+    { animal: 'horse', emoji: '🐎', prep: 'NEXT TO', target: 'tractor_next', description: 'Put the horse <span class="prep-highlight">NEXT TO</span> the tractor.', size: '2.5rem', specialAnim: null },
+    { animal: 'pig', emoji: '🐖', prep: 'IN FRONT OF', target: 'barn_front', description: 'Put the pig <span class="prep-highlight">IN FRONT OF</span> the barn.', size: '2.2rem', specialAnim: null },
+    { animal: 'duck', emoji: '🦆', prep: 'UNDER', target: 'tractor_under', description: 'Put the duck <span class="prep-highlight">UNDER</span> the tractor.', size: '1.3rem', specialAnim: 'shrink' },
+    { animal: 'sheep', emoji: '🐑', prep: 'ON THE RIGHT', target: 'barn_right', description: 'Put the sheep <span class="prep-highlight">ON THE RIGHT</span> of the barn.', size: '2.1rem', specialAnim: null },
+    { animal: 'chick', emoji: '🐥', prep: 'BEHIND', target: 'hay_behind', description: 'Put the chick <span class="prep-highlight">BEHIND</span> the hay.', size: '1.7rem', specialAnim: 'hide' },
+    { animal: 'cow', emoji: '🐄', prep: 'ON THE LEFT', target: 'barn_left', description: 'Put the cow <span class="prep-highlight">ON THE LEFT</span> of the barn.', size: '2.5rem', specialAnim: null },
+    { animal: 'goat', emoji: '🐐', prep: 'IN', target: 'barn_in', description: 'Put the goat <span class="prep-highlight">IN</span> the barn.', size: '2rem', specialAnim: 'enter_barn' },
+    { animal: 'turkey', emoji: '🦃', prep: 'BETWEEN', target: 'between_barn_hay', description: 'Put the turkey <span class="prep-highlight">BETWEEN</span> the barn and the hay.', size: '2rem', specialAnim: null },
+    { animal: 'farmer', emoji: '👨‍🌾', prep: 'ON', target: 'tractor_on', description: 'Put the farmer <span class="prep-highlight">ON</span> the tractor.', size: '1.7rem', specialAnim: 'on_tractor' },
+];
+
+let gameSteps = [];
+let trayOrder = [];
+let currentStep = 0;
+let gameScore = 0;
+let isDragging = false;
+let dragAnimal = null;
+
+function startGame() {
+    document.getElementById('review-page').style.display = 'none';
+    document.getElementById('game-page').style.display = 'flex';
+    gameSteps = shuffleArray(allGameSteps);
+    trayOrder = shuffleArray(allGameSteps);
+    currentStep = 0;
+    gameScore = 0;
+    requestAnimationFrame(() => {
+        setupFarm();
+        loadGameStep();
+    });
+}
+
+function setupCornRows() {
+    ['cornfield-row1', 'cornfield-row2', 'cornfield-row3'].forEach(id => {
+        const row = document.getElementById(id);
+        row.innerHTML = '';
+        const cols = Math.floor(row.offsetWidth / 13) || 30;
+        for (let c = 0; c < cols; c++) {
+            const stalk = document.createElement('div');
+            stalk.className = 'corn-stalk';
+            stalk.style.animationDelay = (Math.random() * 3) + 's';
+            stalk.innerHTML = `<div class="corn-top">🌽</div><div class="corn-stem"></div>`;
+            row.appendChild(stalk);
+        }
+    });
+}
+
+function setupFence() {
+    const fence = document.getElementById('fence');
+    fence.innerHTML = '';
+    const section = document.createElement('div');
+    section.className = 'fence-section';
+    section.innerHTML = '<div class="fence-rail-top"></div><div class="fence-rail-bottom"></div>';
+    const w = window.innerWidth;
+    for (let x = 5; x < w; x += 18) {
+        const post = document.createElement('div');
+        post.className = 'fence-post';
+        post.style.left = x + 'px';
+        section.appendChild(post);
+    }
+    fence.appendChild(section);
+}
+
+function setupFarm() {
+    const scene = document.getElementById('farm-scene');
+    document.querySelectorAll('.drop-zone').forEach(z => z.remove());
+    setupCornRows();
+    setupFence();
+
+    requestAnimationFrame(() => {
+        const sceneRect = scene.getBoundingClientRect();
+        const barnEl = document.getElementById('barn-structure');
+        const tractorEl = document.getElementById('tractor-structure');
+        const hayEl = document.getElementById('hay-structure');
+        const barnRect = barnEl.getBoundingClientRect();
+        const tractorRect = tractorEl.getBoundingClientRect();
+        const hayRect = hayEl.getBoundingClientRect();
+
+        const relX = (absX) => ((absX - sceneRect.left) / sceneRect.width * 100);
+        const relY = (absY) => ((absY - sceneRect.top) / sceneRect.height * 100);
+
+        const zones = [
+            // ON the barn (top)
+            { id: 'barn_on', x: relX(barnRect.left + barnRect.width/2 - 26), y: relY(barnRect.top - 46) },
+            // LEFT of barn
+            { id: 'barn_left', x: relX(barnRect.left - 62), y: relY(barnRect.top + barnRect.height/2 - 20) },
+            // RIGHT of barn
+            { id: 'barn_right', x: relX(barnRect.right + 10), y: relY(barnRect.top + barnRect.height/2 - 20) },
+            // IN FRONT of barn
+            { id: 'barn_front', x: relX(barnRect.left + barnRect.width/2 - 26), y: relY(barnRect.bottom + 8) },
+            // IN the barn
+            { id: 'barn_in', x: relX(barnRect.left + barnRect.width/2 - 26), y: relY(barnRect.top + barnRect.height/2 + 8) },
+            // NEXT TO tractor
+            { id: 'tractor_next', x: relX(tractorRect.right + 8), y: relY(tractorRect.top + tractorRect.height/2 - 26) },
+            // UNDER tractor
+            { id: 'tractor_under', x: relX(tractorRect.left + tractorRect.width/2 - 18), y: relY(tractorRect.bottom - 8) },
+            // ON tractor
+            { id: 'tractor_on', x: relX(tractorRect.left + tractorRect.width/2 - 14), y: relY(tractorRect.top - 28) },
+            // BEHIND hay - positioned higher above the hay so the slide-down makes sense
+            { id: 'hay_behind', x: relX(hayRect.left + hayRect.width/2 - 22), y: relY(hayRect.top - 38) },
+            // BETWEEN barn and hay
+            { id: 'between_barn_hay', x: relX((barnRect.right + hayRect.left) / 2 - 26), y: relY((barnRect.bottom + hayRect.top) / 2 + 10) },
+        ];
+
+        zones.forEach(z => {
+            const div = document.createElement('div');
+            div.className = 'drop-zone';
+            div.id = 'zone-' + z.id;
+            div.style.left = z.x + '%';
+            div.style.top = z.y + '%';
+            scene.appendChild(div);
+        });
+
+        // Setup animal tray with separate random order
+        const tray = document.getElementById('animal-tray');
+        tray.innerHTML = '';
+        trayOrder.forEach(step => {
+            const item = document.createElement('div');
+            item.className = 'animal-item';
+            item.id = 'animal-' + step.animal;
+            item.dataset.animal = step.animal;
+            item.dataset.emoji = step.emoji;
+            item.textContent = step.emoji;
+            tray.appendChild(item);
+        });
+
+        setupDragEvents();
+    });
+}
+
+function loadGameStep() {
+    if (currentStep >= gameSteps.length) {
+        showCompletion();
+        return;
+    }
+
+    const step = gameSteps[currentStep];
+    document.getElementById('instruction-bar').innerHTML = step.description;
+    document.getElementById('step-counter').textContent = `Step ${currentStep + 1}/${gameSteps.length}`;
+    document.getElementById('score-display').textContent = `⭐ ${gameScore}/${gameSteps.length}`;
+}
+
+function setupDragEvents() {
+    const tray = document.getElementById('animal-tray');
+    tray.addEventListener('touchstart', handleDragStart, { passive: false });
+    document.addEventListener('touchmove', handleDragMove, { passive: false });
+    document.addEventListener('touchend', handleDragEnd);
+    tray.addEventListener('mousedown', handleMouseStart);
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseEnd);
+}
+
+function handleDragStart(e) {
+    const item = e.target.closest('.animal-item');
+    if (!item || item.classList.contains('used')) return;
+    e.preventDefault();
+    startDrag(item, e.touches[0].clientX, e.touches[0].clientY);
+}
+function handleDragMove(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+}
+function handleDragEnd(e) {
+    if (!isDragging) return;
+    endDrag(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+}
+function handleMouseStart(e) {
+    const item = e.target.closest('.animal-item');
+    if (!item || item.classList.contains('used')) return;
+    e.preventDefault();
+    startDrag(item, e.clientX, e.clientY);
+}
+function handleMouseMove(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    moveDrag(e.clientX, e.clientY);
+}
+function handleMouseEnd(e) {
+    if (!isDragging) return;
+    endDrag(e.clientX, e.clientY);
+}
+
+function startDrag(item, x, y) {
+    isDragging = true;
+    dragAnimal = item.dataset.animal;
+    const ghost = document.getElementById('drag-ghost');
+    ghost.textContent = item.dataset.emoji;
+    ghost.style.display = 'block';
+    ghost.style.left = x + 'px';
+    ghost.style.top = y + 'px';
+    item.style.opacity = '0.4';
+}
+
+function moveDrag(x, y) {
+    const ghost = document.getElementById('drag-ghost');
+    ghost.style.left = x + 'px';
+    ghost.style.top = y + 'px';
+
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+        if (zone.classList.contains('filled')) return;
+        const rect = zone.getBoundingClientRect();
+        const inZone = x >= rect.left - 20 && x <= rect.right + 20 && y >= rect.top - 20 && y <= rect.bottom + 20;
+        zone.classList.toggle('highlight', inZone);
+    });
+}
+
+function endDrag(x, y) {
+    isDragging = false;
+    const ghost = document.getElementById('drag-ghost');
+    ghost.style.display = 'none';
+
+    document.querySelectorAll('.animal-item').forEach(a => {
+        if (!a.classList.contains('used')) a.style.opacity = '';
+    });
+
+    if (currentStep >= gameSteps.length) return;
+
+    const step = gameSteps[currentStep];
+
+    // Check if dropped on ANY zone
+    let droppedOnZone = null;
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+        if (zone.classList.contains('filled')) return;
+        const rect = zone.getBoundingClientRect();
+        if (x >= rect.left - 20 && x <= rect.right + 20 && y >= rect.top - 20 && y <= rect.bottom + 20) {
+            droppedOnZone = zone;
+        }
+    });
+
+    document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('highlight'));
+
+    if (droppedOnZone) {
+        const targetZone = document.getElementById('zone-' + step.target);
+        if (droppedOnZone === targetZone && dragAnimal === step.animal) {
+            // Correct!
+            placeAnimal(targetZone, step);
+            gameScore++;
+        } else {
+            // Wrong - shake and return
+            shakeScreen();
+        }
+    }
+
+    dragAnimal = null;
+}
+
+function placeAnimal(zone, step) {
+    zone.classList.add('filled');
+    zone.classList.remove('highlight');
+
+    const emojiSpan = document.createElement('span');
+    emojiSpan.className = 'placed-emoji pop-in';
+    emojiSpan.textContent = step.emoji;
+    emojiSpan.style.fontSize = step.size;
+    emojiSpan.style.display = 'inline-block';
+    emojiSpan.style.transform = 'scaleX(-1)';
+
+    zone.innerHTML = '';
+    zone.appendChild(emojiSpan);
+
+    createParticles(zone);
+
+    // Special animations
+    if (step.specialAnim === 'enter_barn') {
+        // Goat shrinks and disappears into barn
+        setTimeout(() => {
+            emojiSpan.classList.remove('pop-in');
+            emojiSpan.classList.add('shrink-in');
+        }, 600);
+    } else if (step.specialAnim === 'hide') {
+        // Chick slides down behind hay
+        setTimeout(() => {
+            emojiSpan.classList.remove('pop-in');
+            emojiSpan.classList.add('slide-down');
+        }, 600);
+    } else if (step.specialAnim === 'shrink') {
+        // Duck stays small under tractor
+        emojiSpan.style.fontSize = step.size;
+        setTimeout(() => {
+            emojiSpan.classList.remove('pop-in');
+            emojiSpan.classList.add('idle-animate3');
+        }, 500);
+    } else if (step.specialAnim === 'on_tractor') {
+        emojiSpan.style.transform = 'scaleX(1)';
+    } else {
+        // Normal idle animation
+        setTimeout(() => {
+            emojiSpan.classList.remove('pop-in');
+            const anims = ['idle-animate', 'idle-animate2', 'idle-animate3'];
+            const pick = anims[Math.floor(Math.random() * anims.length)];
+            emojiSpan.classList.add(pick);
+            emojiSpan.style.animationDelay = (Math.random() * 2) + 's';
+        }, 500);
+    }
+
+    const animalItem = document.getElementById('animal-' + step.animal);
+    if (animalItem) animalItem.classList.add('used');
+
+    currentStep++;
+    setTimeout(() => loadGameStep(), 600);
+}
+
+function shakeScreen() {
+    const scene = document.getElementById('farm-scene');
+    scene.classList.add('shake-screen');
+    setTimeout(() => scene.classList.remove('shake-screen'), 500);
+}
+
+function createParticles(element) {
+    const rect = element.getBoundingClientRect();
+    const scene = document.getElementById('farm-scene');
+    const sceneRect = scene.getBoundingClientRect();
+    const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96E6A1', '#FF9FF3'];
+
+    for (let i = 0; i < 10; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = (rect.left - sceneRect.left + rect.width / 2) + 'px';
+        p.style.top = (rect.top - sceneRect.top + rect.height / 2) + 'px';
+        const angle = (Math.PI * 2 * i) / 10;
+        const dist = 25 + Math.random() * 25;
+        scene.appendChild(p);
+        p.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0)`, opacity: 0 }
+        ], { duration: 600, easing: 'ease-out' });
+        setTimeout(() => p.remove(), 650);
+    }
+}
+
+function spinSun() {
+    const sun = document.getElementById('sun');
+    sun.classList.remove('spinning');
+    void sun.offsetWidth;
+    sun.classList.add('spinning');
+    setTimeout(() => sun.classList.remove('spinning'), 2000);
+}
+
+function showCompletion() {
+    document.getElementById('final-score').textContent = `You scored ${gameScore}/${gameSteps.length}! ⭐`;
+    document.getElementById('completion-overlay').style.display = 'flex';
+}
+
+function restartAll() {
+    document.getElementById('completion-overlay').style.display = 'none';
+    document.getElementById('game-page').style.display = 'none';
+    document.getElementById('review-page').style.display = 'flex';
+    document.getElementById('start-game-btn').style.display = 'none';
+    document.getElementById('reveal-sentence').style.display = 'block';
+    initQuiz();
+}
+
+// Initialize
+initQuiz();
+</script>
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

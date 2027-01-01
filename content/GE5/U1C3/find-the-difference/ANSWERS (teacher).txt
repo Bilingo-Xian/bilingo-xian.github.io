@@ -1,0 +1,43 @@
+Find the Difference — answer key (GE5 U1C3)
+Target: “How many … are there?” → “There is one … / There are … .”
+Sentences: “In picture A there are two T-shirts. In picture B there are three T-shirts!”
+
+NOTE: counts below were checked against the actual pictures.
+Items marked (same) are traps — they do NOT change.
+
+────────────────────────────────────────────
+PAIR 1 · Snack table  (new-pair1-a / new-pair1-b)
+                 A      B
+  cupcakes       2  →   3
+  dumplings      4  →   2
+  muffins        1  →   3
+  nuts           5  →   3
+  pancakes       2  →   4   (stack)
+  pies           1  →   2
+  sandwiches     3  →   2
+  sausages       2  =   2   (same — trap!)
+
+PAIR 2 · Wardrobe  (new-pair2-a / new-pair2-b)
+                 A      B
+  T-shirts       2  →   3
+  jackets        2  →   1
+  dresses        2  →   1
+  sweaters       2  →   3   (folded, on the shelf)
+  caps           2  →   1   (on the door hooks)
+  scarves        1  →   2   (on the door hooks)
+  shirt          1  =   1   (same — trap!)
+  coat           1  =   1   (same — trap!)
+  skirt          1  =   1   (same — trap!)
+  shorts         2  =   2   (same — trap!)
+  jeans          1  =   1   (same — trap!)
+  boots          1  =   1   pair (same — trap!)
+
+PAIR 3 · School desk  (new-pair3-a / new-pair3-b)
+                 A      B
+  notebooks      2  →   1
+  paint boxes    1  →   2
+  sharpeners     2  →   1
+  sticker sheets 2  →   3
+  chalk          3  →   1
+  schoolbags     1  →   2
+  paper          1  =   1   sheet (same — trap!)

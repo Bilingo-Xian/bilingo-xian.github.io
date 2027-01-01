@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U4C14 · Weird Places — where is it?</title>
+<style>
+  :root{--ink:#3a2a20;--green:#2e9e5b;--orange:#e07b1a;--teal:#0e7490;--gold:#f5b301;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",sans-serif;background:#fdf0dc;}
+  #app{display:flex;flex-direction:column;height:100vh;padding:8px;gap:6px;}
+
+  #topbar{display:flex;align-items:center;gap:10px;flex:none;}
+  #topbar .title{font-size:clamp(15px,2.4vh,24px);font-weight:900;color:var(--ink);line-height:1.05;}
+  #topbar .title .sub{display:block;font-size:clamp(9px,1.3vh,12px);letter-spacing:2px;color:#c09a5f;}
+  #counter{margin-left:auto;font-size:clamp(14px,2.2vh,22px);font-weight:900;background:#fff;
+    border:3px solid var(--ink);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(13px,2vh,19px);color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- scene board ---------- */
+  #board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:10px;}
+  .scene{position:relative;background:#fff;border:4px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer;
+    box-shadow:0 5px 0 rgba(58,42,32,.2);display:flex;flex-direction:column;align-items:center;padding:4px;}
+  .scene:active{transform:translateY(2px);box-shadow:none;}
+  .scene .pic{flex:1;min-height:0;width:100%;overflow:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#eee;}
+  .scene .pic img{width:100%;height:100%;object-fit:cover;}
+  .scene .tag{font-size:clamp(10px,1.6vh,15px);font-weight:900;color:#c09a5f;letter-spacing:1px;padding:2px 0;}
+  .scene .done{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;
+    font-weight:900;font-size:20px;display:none;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);z-index:3;}
+  .scene.visited .done{display:flex;animation:chippop .3s;}
+  .scene.visited{background:#e9f9ef;}
+  @keyframes chippop{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  /* ---------- big picture popup ---------- */
+  #pop{position:fixed;inset:0;z-index:800;display:none;align-items:center;justify-content:center;background:rgba(40,30,20,.62);}
+  #pop.open{display:flex;}
+  #pop .cardpop{position:relative;width:min(94vw,1100px);height:92vh;background:linear-gradient(180deg,#fffdf6,#ffefd2);
+    border:5px solid var(--ink);border-radius:26px;box-shadow:0 10px 0 rgba(0,0,0,.3);
+    display:flex;flex-direction:column;align-items:center;padding:12px 18px;gap:8px;}
+  #pop .pimg{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  #pop .pimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;border:4px solid #eadfc8;background:#fff;}
+  #pq{font-size:clamp(20px,3.6vh,36px);font-weight:900;color:var(--orange);text-align:center;}
+  #pa{display:none;font-size:clamp(20px,3.6vh,36px);font-weight:900;color:var(--green);text-align:center;}
+  #pa.on{display:block;animation:chippop .35s cubic-bezier(.2,1.6,.4,1);}
+  .prow{display:flex;gap:12px;align-items:center;padding-bottom:4px;flex-wrap:wrap;justify-content:center;}
+  #revealbtn{font-size:clamp(16px,3vh,28px);padding:6px 24px;background:#e9f9ef;border-color:var(--green);color:var(--green);}
+  #pclose{position:absolute;top:8px;right:10px;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(40,30,20,.58);}
+  #overlay .sheet{max-width:920px;width:94%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:18px 26px;box-shadow:0 10px 0 rgba(0,0,0,.3);max-height:94vh;overflow:auto;}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:var(--orange);}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#c09a5f;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff8e1;border:3px solid #e8c85a;border-radius:18px;padding:8px 16px;}
+  #overlay .rline{font-size:clamp(12px,1.8vh,16px);font-weight:800;margin-top:4px;text-align:center;}
+  #startbtn{display:block;margin:14px auto 0;font-size:clamp(18px,3vh,28px);padding:8px 34px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">🤪 Weird Places!<span class="sub">GE5 · U4C14 · WHERE IS IT?</span></div>
+    <div id="counter">0 / 8 ✓</div>
+    <button class="tbtn" id="helpbtn">❓</button>
+  </div>
+  <div id="board"></div>
+</div>
+
+<div id="pop"><div class="cardpop">
+  <button class="tbtn" id="pclose">✖</button>
+  <div class="pimg"><img id="pimg" alt="weird scene"></div>
+  <div id="pq"></div>
+  <div id="pa"></div>
+  <div class="prow"><button class="tbtn" id="revealbtn">🗣️ Reveal the sentence!</button></div>
+</div></div>
+
+<div id="overlay">
+  <div class="sheet">
+    <h1>🤪 Objects in <span class="mag">Weird Places!</span></h1>
+    <div class="unit">GE5 · UNIT 4 CLASS 14 · WHERE IS IT? · PREPOSITIONS</div>
+    <div class="story">Oh no! Someone put EVERYTHING in the wrong place! 🙈<br>
+      An umbrella in the fridge?! A telephone in the bathtub?! So silly!<br>
+      Look at each picture and say where the thing is!</div>
+    <div class="howto">
+      <ol>
+        <li>👆 Tap a silly picture.</li>
+        <li>🗣️ Ask: “<b>Where is it?</b>” (or “<b>Where are they?</b>”) — friends answer.</li>
+        <li>✅ Press <b>Reveal the sentence!</b> and read it together.</li>
+        <li>😂 Find all 8 weird things!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a6d1f;text-align:center;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">🗣️ “Where is it? — It's <b>on the shelf</b>.”</div>
+      <div class="rline">“Where are they? — They're <b>on the dog</b>!”</div>
+    </div>
+    <button class="tbtn" id="startbtn">🤪 Look at the mess!</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ==================== DATA ==================== */
+const SCENES=[
+  {img:"weird-01.jpg",q:"Where is the umbrella?",  a:"It's in the fridge! 🌂🧊"},
+  {img:"weird-02.jpg",q:"Where are the glasses?",  a:"They're on the dog! 👓🐶"},
+  {img:"weird-03.jpg",q:"Where is the telephone?", a:"It's in the bathtub! ☎️🛁"},
+  {img:"weird-04.jpg",q:"Where is the towel?",     a:"It's on the TV! 🏖️📺"},
+  {img:"weird-05.jpg",q:"Where is the soap?",      a:"It's on the shelf, next to the cupcakes! 🧼🧁"},
+  {img:"weird-06.jpg",q:"Where is the sandwich?",  a:"It's on the shelf, next to the books! 🥪📚"},
+  {img:"weird-07.jpg",q:"Where is the cupcake?",   a:"It's on the dog! 🧁🐶"},
+  {img:"weird-08.jpg",q:"Where is the schoolbag?", a:"It's under the table! 🎒🐱"},
+];
+
+/* ==================== STATE ==================== */
+let started=false, cur=-1;
+const visited=new Set();
+
+/* ==================== BOARD ==================== */
+(function build(){
+  const b=$("board");
+  SCENES.forEach((s,i)=>{
+    const d=document.createElement("div");
+    d.className="scene card";
+    d.innerHTML=`<div class="pic"><img src="assets/weird/${s.img}" alt="weird scene ${i+1}"></div><div class="tag">🤪 PICTURE ${i+1}</div><div class="done">✓</div>`;
+    d.addEventListener("click",()=>openPop(i));
+    b.appendChild(d);
+  });
+})();
+function openPop(i){
+  cur=i;const s=SCENES[i];
+  $("pimg").src="assets/weird/"+s.img;
+  $("pq").textContent="❓ "+s.q;
+  const pa=$("pa");pa.classList.remove("on");pa.innerHTML="";
+  $("revealbtn").style.display="";
+  $("pop").classList.add("open");
+}
+$("revealbtn").addEventListener("click",()=>{
+  if(cur<0)return;
+  const pa=$("pa");
+  pa.textContent="✅ "+SCENES[cur].a;
+  pa.classList.remove("on");void pa.offsetWidth;pa.classList.add("on");
+  $("revealbtn").style.display="none";
+  visited.add(cur);
+  document.querySelectorAll(".scene")[cur].classList.add("visited");
+  $("counter").textContent=`${visited.size} / ${SCENES.length} ✓`;
+  if(visited.size===SCENES.length)setTimeout(()=>{$("pq").textContent="🏆 Everything is found! What a messy house!";},400);
+});
+$("pclose").addEventListener("click",()=>$("pop").classList.remove("open"));
+$("pop").addEventListener("click",e=>{if(e.target.id==="pop")$("pop").classList.remove("open");});
+
+/* ==================== START ==================== */
+function beginGame(){$("overlay").style.display="none";started=true;}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")beginGame();});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  if(d==="pop"){setTimeout(()=>{openPop(1);setTimeout(()=>$("revealbtn").click(),600);},400);}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

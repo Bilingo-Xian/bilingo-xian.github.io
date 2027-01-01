@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U4C15 · Tidy Up! — Put the … in/on/under …!</title>
+<style>
+  :root{
+    --ink:#3a2a20; --gold:#ffd23f; --good:#2e9e5b;
+    --skyblue:#3f8fe8; --berry:#d6406e; --caramel:#c97b2d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(180deg,#a5e6c8 0%,#d2f5e4 55%,#8fd3ff 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:5px;padding:8px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#a08070;letter-spacing:1px;}
+  #scenes{display:flex;gap:6px;}
+  .scenebtn{font-size:clamp(15px,2.4vh,22px);background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:2px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(58,42,32,.25);
+    display:flex;flex-direction:column;align-items:center;line-height:1.1;font-family:inherit;}
+  .scenebtn .scount{font-size:9px;font-weight:900;color:#a08070;}
+  .scenebtn.active{background:var(--gold);}
+  .scenebtn.alldone{background:#b9f0cd;}
+  .scenebtn.alldone .scount{color:var(--good);}
+  #rounds{margin-left:auto;font-size:clamp(12px,1.8vh,16px);font-weight:900;background:#eafaf0;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(58,42,32,.25);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- stage ---------- */
+  #stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+  #stage{flex:none;position:relative;border:5px solid var(--ink);border-radius:22px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(58,42,32,.25);background:#bfe8ff;touch-action:none;}
+  #sceneimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+  /* the messy objects — all draggable, no hints (conventions §17) */
+  .obj{position:absolute;z-index:20;background-size:contain;background-repeat:no-repeat;
+    background-position:center bottom;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));cursor:grab;
+    transition:left .4s cubic-bezier(.3,.9,.4,1), bottom .4s cubic-bezier(.3,.9,.4,1), transform .2s, opacity .3s;}
+  .obj.picked{z-index:50;transform:scale(1.12) rotate(-3deg);
+    filter:drop-shadow(0 12px 9px rgba(0,0,0,.35));}
+  .obj.lifted{transition:none;z-index:60;filter:drop-shadow(0 14px 10px rgba(0,0,0,.35));
+    transform:scale(1.15) rotate(-3deg);cursor:grabbing;}
+  .obj.done{pointer-events:none;animation:none;}
+  .obj.vanish{transform:scale(.15);opacity:0;}
+
+  /* ---------- chips & banners ---------- */
+  #chiprow{display:flex;align-items:center;justify-content:center;gap:14px;flex:none;min-height:5vh;}
+  .chip{display:none;align-items:center;gap:8px;background:#fff;border:3.5px solid var(--ink);
+    border-radius:999px;padding:5px 18px;font-weight:900;font-size:clamp(15px,2.6vh,26px);
+    box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  .chip.on{display:flex;animation:chippop .4s cubic-bezier(.2,1.6,.4,1);}
+  .chip.obj-c{border-color:var(--skyblue);background:#e8f2ff;}
+  .chip.place-c{border-color:var(--berry);background:#ffe9f1;}
+  .chip .plus{font-weight:900;color:#b09080;}
+  @keyframes chippop{from{transform:scale(.3);}to{transform:scale(1);}}
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:5vh;
+    visibility:hidden;font-size:clamp(17px,3vh,31px);font-weight:900;background:#fff3d6;
+    border:4px solid var(--caramel);border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:5vh;
+    visibility:hidden;font-size:clamp(18px,3.1vh,33px);font-weight:900;background:#eafaf0;
+    border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;text-align:center;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-verb{color:var(--caramel);}
+  .hl-obj{color:var(--skyblue);background:#e0eefe;border-radius:6px;padding:0 5px;}
+  .hl-place{color:var(--berry);background:#ffe1ec;border-radius:6px;padding:0 5px;}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.3vh,23px);
+    box-shadow:0 6px 0 rgba(58,42,32,.35);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  .gbtn.used{opacity:.55;}
+  #cbtn{background:linear-gradient(180deg,#ffcf5e,#f0a833);color:#4a3200;}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:linear-gradient(180deg,#a5e6c8 0%,#d2f5e4 55%,#8fd3ff 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:980px;}
+  .gcell{position:relative;cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:70%;aspect-ratio:1;object-fit:contain;}
+  .gcell .cap{font-size:clamp(10px,1.4vh,13px);font-weight:900;text-align:center;line-height:1.15;}
+  .gcell.done{opacity:.65;cursor:default;border-color:var(--good);}
+  .gcell.done:hover{transform:none;}
+  .gcell .done-badge{position:absolute;top:4px;right:6px;font-size:clamp(14px,2.2vh,22px);}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#a5e6c8 0%,#d2f5e4 55%,#8fd3ff 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:880px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(58,42,32,.25);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#2e9e5b;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b09080;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed var(--caramel);border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(58,42,32,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🧹 Tidy Up!<span class="sub">GE5 · U4C15 · TIDYING UP · PUT THE … IN/ON/UNDER/NEXT TO …!</span></div>
+    <div id="scenes">
+      <button class="scenebtn active" data-scene="house">🏠<span class="scount">0/8</span></button>
+      <button class="scenebtn" data-scene="classroom">🏫<span class="scount">0/8</span></button>
+      <button class="scenebtn" data-scene="office">🏢<span class="scount">0/8</span></button>
+    </div>
+    <div id="rounds">🧺 Tidied: <span id="rnum">0</span> / <span id="rtotal">8</span></div>
+    <button id="gridbtn" class="tbtn" title="Pick a command yourself">🗂 Commands</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stagewrap">
+  <div id="stage">
+    <img id="sceneimg" src="assets/scene-house.jpg" alt="house">
+  </div>
+  </div>
+
+  <div id="chiprow">
+    <div class="chip obj-c" id="chip1"></div>
+    <div class="chip" id="chipplus" style="pointer-events:none;"><span class="plus">➕</span></div>
+    <div class="chip place-c" id="chip2"></div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="cbtn" class="gbtn">💬 Reveal the command<small>say it first!</small></button>
+    <button id="nbtn" class="gbtn">▶ Next!<small>keep tidying</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick a command!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🧹 Tidy <span class="mag">Up!</span></h1>
+    <div class="unit">GE5 · UNIT 4 CLASS 15 · TIDYING UP · PUT THE … IN/ON/UNDER/NEXT TO …!</div>
+    <div class="story">Oh no — what a MESS! 🙀 Not one, not two, but <b>THREE</b> messy rooms:<br>
+      a house 🏠, a classroom 🏫 and an office 🏢 — <b>24 things</b> out of place!<br>
+      <b>Give the command, then drag everything home!</b> ✨</div>
+    <div class="howto">
+      <ol>
+        <li>🧩 Two word chips appear — <b>an object</b> + <b>a place</b>. Make the command together!</li>
+        <li>💬 Press <b>Reveal the command</b> — did you say it right? “Put the flowers in a vase!”</li>
+        <li>🔍 Now LOOK — where is that object? Where's its home? <b>No hints — your eyes only!</b></li>
+        <li>✋ <b>Drag anything you like</b> (or tap it once, then tap the place). Right object + right place — DING! “The flowers are in the vase!” Anything wrong — BOING, it flies back!</li>
+        <li>🚪 Tidied all 8? Press 🏠 🏫 🏢 to clean the next room. Tidy ALL THREE for the 🏆 mega finale!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">🗣️ “Put the <b>flowers</b> in a <b>vase</b>!” · “Put the <b>money</b> in a <b>cabinet</b>!” · “Put the <b>ball</b> under the <b>chair</b>!”</div>
+      <div class="rline">❓ “Where do I put it?” — “Put the <b>pen</b> in the <b>pocket</b>!”</div>
+      <div class="rline">✅ “The flowers <b>are</b> in the vase!” · “The ball <b>is downstairs</b>!” · “The umbrella <b>is next to the door</b>!”</div>
+    </div>
+    <div class="tip">💡 Teacher tip: every object is grabbable at any time — if a kid drags the wrong thing, it just boings back, so let them experiment! · dragging = hold &amp; pull · OR tap an object once, then tap the place — great for touch TVs · 🗂 <b>Commands</b> = jump to any command (earlier ones get placed automatically — the order makes sense!) · things that go IN containers vanish inside — things that go ON stay visible! · the 🏠🏫🏢 buttons show each room's progress</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   x,y = center-bottom, % of stage. rect = [x,y,w,h] drop zone.
+   SCENES: house (downstairs/upstairs) · classroom · office. 8 objects each. */
+const SCENES={
+house:{emoji:"🏠",name:"house",img:"assets/scene-house.jpg",
+  finale:"The HOUSE is tidy!",
+  items:[
+  {id:"flowers", img:"assets/obj-flowers.png", w:9, start:[6,93],
+   chip1:"the flowers 🌷", chip2:"a vase 🏺",
+   command:'Put the <span class="hl-obj">flowers</span> in a <span class="hl-place">vase</span>!',
+   done:'The <span class="hl-obj">flowers</span> are in the <span class="hl-place">vase</span>!',
+   rect:[37,60,14,24], snap:{x:44.5, y:76, w:9}},
+  {id:"money", img:"assets/obj-money.png", w:8, start:[33,93.5],
+   chip1:"the money 🪙", chip2:"a cabinet 🗄️",
+   command:'Put the <span class="hl-obj">money</span> in a <span class="hl-place">cabinet</span>!',
+   done:'The <span class="hl-obj">money</span> is in the <span class="hl-place">cabinet</span>!',
+   rect:[10,55,18,32], snap:{x:19, y:70, w:7, vanish:true}},
+  {id:"pen", img:"assets/obj-pen.png", w:6, start:[45,93],
+   chip1:"the pen 🖊️", chip2:"the pocket 👕",
+   command:'Put the <span class="hl-obj">pen</span> in the <span class="hl-place">pocket</span>!',
+   done:'The <span class="hl-obj">pen</span> is in the <span class="hl-place">pocket</span>!',
+   rect:[61,26,11,16], snap:{x:66.5, y:37, w:4}},
+  {id:"book", img:"assets/book.png", w:7, start:[33,50.5],
+   chip1:"the book 📖", chip2:"the shelf 🗄️",
+   command:'Put the <span class="hl-obj">book</span> on the <span class="hl-place">shelf</span>!',
+   done:'The <span class="hl-obj">book</span> is on the <span class="hl-place">shelf</span>!',
+   rect:[36,18,24,13], snap:{x:46, y:28, w:7}},
+  {id:"pillow", img:"assets/pillow.png", w:9, start:[38,80],
+   chip1:"the pillow 🛏️", chip2:"upstairs ⬆️",
+   command:'Put the <span class="hl-obj">pillow</span> <span class="hl-place">upstairs</span>!',
+   done:'The <span class="hl-obj">pillow</span> is <span class="hl-place">upstairs</span>!',
+   rect:[8,14,64,37], snap:{x:24, y:43, w:10}},
+  {id:"ball", img:"assets/ball.png", w:7, start:[68,50.5],
+   chip1:"the ball ⚽", chip2:"downstairs ⬇️",
+   command:'Put the <span class="hl-obj">ball</span> <span class="hl-place">downstairs</span>!',
+   done:'The <span class="hl-obj">ball</span> is <span class="hl-place">downstairs</span>!',
+   rect:[8,52,66,42], snap:{x:40, y:90, w:8}},
+  {id:"plate", img:"assets/plate.png", w:8, start:[63,93.5],
+   chip1:"the plate 🍽️", chip2:"a cabinet 🗄️",
+   command:'Put the <span class="hl-obj">plate</span> in a <span class="hl-place">cabinet</span>!',
+   done:'The <span class="hl-obj">plate</span> is in the <span class="hl-place">cabinet</span>!',
+   rect:[10,55,18,32], snap:{x:22, y:74, w:7, vanish:true}},
+  {id:"shoe", img:"assets/g34-shoe.png", w:7, start:[75,93],
+   chip1:"the shoe 👟", chip2:"under the table ⬇️",
+   command:'Put the <span class="hl-obj">shoe</span> <span class="hl-place">under the table</span>!',
+   done:'The <span class="hl-obj">shoe</span> is <span class="hl-place">under the table</span>!',
+   rect:[40,84,16,11], snap:{x:47, y:92, w:8}}
+  ]},
+classroom:{emoji:"🏫",name:"classroom",img:"assets/scene-classroom.jpg",
+  finale:"The CLASSROOM is tidy! Great job, everyone!",
+  items:[
+  {id:"book", img:"assets/book.png", w:7, start:[20,90],
+   chip1:"the book 📖", chip2:"on the shelf 🗄️",
+   command:'Put the <span class="hl-obj">book</span> on the <span class="hl-place">shelf</span>!',
+   done:'The <span class="hl-obj">book</span> is on the <span class="hl-place">shelf</span>!',
+   rect:[3,46,14,13], snap:{x:10, y:57, w:6}},
+  {id:"pencil", img:"assets/g34-pencil.png", w:6, start:[55,66],
+   chip1:"the pencil ✏️", chip2:"the pencil pot 🖍️",
+   command:'Put the <span class="hl-obj">pencil</span> in the <span class="hl-place">pencil pot</span>!',
+   done:'The <span class="hl-obj">pencil</span> is in the <span class="hl-place">pencil pot</span>!',
+   rect:[81,32,7,10], snap:{x:84, y:40, w:4}},
+  {id:"ball", img:"assets/ball.png", w:7, start:[68,90],
+   chip1:"the ball ⚽", chip2:"under the chair 🪑",
+   command:'Put the <span class="hl-obj">ball</span> <span class="hl-place">under the chair</span>!',
+   done:'The <span class="hl-obj">ball</span> is <span class="hl-place">under the chair</span>!',
+   rect:[38,48,10,14], snap:{x:43, y:58, w:7}},
+  {id:"lunchbox", img:"assets/g34-lunchbox.png", w:8, start:[38,66],
+   chip1:"the lunchbox 🍱", chip2:"on the table 🍽️",
+   command:'Put the <span class="hl-obj">lunchbox</span> on the <span class="hl-place">table</span>!',
+   done:'The <span class="hl-obj">lunchbox</span> is on the <span class="hl-place">table</span>!',
+   rect:[44,33,16,12], snap:{x:52, y:42, w:8}},
+  {id:"banana", img:"assets/g34-banana.png", w:6, start:[90,92],
+   chip1:"the banana 🍌", chip2:"the bin 🗑️",
+   command:'Put the <span class="hl-obj">banana</span> in the <span class="hl-place">bin</span>!',
+   done:'The <span class="hl-obj">banana</span> is in the <span class="hl-place">bin</span>!',
+   rect:[90,42,10,18], snap:{x:95, y:52, w:5, vanish:true}},
+  {id:"umbrella", img:"assets/obj-umbrella.png", w:6, start:[25,92],
+   chip1:"the umbrella ☂️", chip2:"next to the door 🚪",
+   command:'Put the <span class="hl-obj">umbrella</span> <span class="hl-place">next to the door</span>!',
+   done:'The <span class="hl-obj">umbrella</span> is <span class="hl-place">next to the door</span>!',
+   rect:[26,44,7,20], snap:{x:29, y:60, w:6}},
+  {id:"flowers", img:"assets/obj-flowers.png", w:9, start:[52,94],
+   chip1:"the flowers 🌷", chip2:"the vase 🏺",
+   command:'Put the <span class="hl-obj">flowers</span> in the <span class="hl-place">vase</span>!',
+   done:'The <span class="hl-obj">flowers</span> are in the <span class="hl-place">vase</span>!',
+   rect:[49,22,9,15], snap:{x:53, y:34, w:8}},
+  {id:"shoe", img:"assets/g34-shoe.png", w:7, start:[68,78],
+   chip1:"the shoe 👟", chip2:"under the desk ⬇️",
+   command:'Put the <span class="hl-obj">shoe</span> <span class="hl-place">under the desk</span>!',
+   done:'The <span class="hl-obj">shoe</span> is <span class="hl-place">under the desk</span>!',
+   rect:[69,48,20,15], snap:{x:79, y:60, w:7}}
+  ]},
+office:{emoji:"🏢",name:"office",img:"assets/scene-office.jpg",
+  finale:"The OFFICE is tidy! Super work, cleaners!",
+  items:[
+  {id:"computer", img:"assets/g5-computer.png", w:10, start:[45,90],
+   chip1:"the computer 💻", chip2:"on the desk 🖥️",
+   command:'Put the <span class="hl-obj">computer</span> on the <span class="hl-place">desk</span>!',
+   done:'The <span class="hl-obj">computer</span> is on the <span class="hl-place">desk</span>!',
+   rect:[4,36,24,16], snap:{x:16, y:46, w:10}},
+  {id:"telephone", img:"assets/g5-telephone.png", w:7, start:[58,70],
+   chip1:"the telephone ☎️", chip2:"next to the computer 💻",
+   command:'Put the <span class="hl-obj">telephone</span> <span class="hl-place">next to the computer</span>!',
+   done:'The <span class="hl-obj">telephone</span> is <span class="hl-place">next to the computer</span>!',
+   rect:[22,36,11,16], snap:{x:27, y:46, w:7}},
+  {id:"umbrella", img:"assets/obj-umbrella.png", w:6, start:[40,55],
+   chip1:"the umbrella ☂️", chip2:"the umbrella stand ☔",
+   command:'Put the <span class="hl-obj">umbrella</span> in the <span class="hl-place">umbrella stand</span>!',
+   done:'The <span class="hl-obj">umbrella</span> is in the <span class="hl-place">umbrella stand</span>!',
+   rect:[46,22,9,26], snap:{x:50, y:42, w:6}},
+  {id:"pizza", img:"assets/g34-pizza.png", w:7, start:[48,80],
+   chip1:"the pizza 🍕", chip2:"the fridge 🧊",
+   command:'Put the <span class="hl-obj">pizza</span> in the <span class="hl-place">fridge</span>!',
+   done:'The <span class="hl-obj">pizza</span> is in the <span class="hl-place">fridge</span>!',
+   rect:[56,12,11,40], snap:{x:61, y:40, w:7, vanish:true}},
+  {id:"newspaper", img:"assets/g34-newspaper.png", w:7, start:[24,93],
+   chip1:"the newspaper 📰", chip2:"the bin 🗑️",
+   command:'Put the <span class="hl-obj">newspaper</span> in the <span class="hl-place">bin</span>!',
+   done:'The <span class="hl-obj">newspaper</span> is in the <span class="hl-place">bin</span>!',
+   rect:[9,60,12,16], snap:{x:14, y:70, w:6, vanish:true}},
+  {id:"money", img:"assets/obj-money.png", w:8, start:[59,90],
+   chip1:"the money 🪙", chip2:"the cabinet 🗄️",
+   command:'Put the <span class="hl-obj">money</span> in the <span class="hl-place">cabinet</span>!',
+   done:'The <span class="hl-obj">money</span> is in the <span class="hl-place">cabinet</span>!',
+   rect:[80,12,10,38], snap:{x:85, y:42, w:6, vanish:true}},
+  {id:"glasses", img:"assets/obj-glasses.png", w:6, start:[42,93],
+   chip1:"the glasses 👓", chip2:"on the shelf 📚",
+   command:'Put the <span class="hl-obj">glasses</span> on the <span class="hl-place">shelf</span>!',
+   done:'The <span class="hl-obj">glasses</span> are on the <span class="hl-place">shelf</span>!',
+   rect:[90,20,10,12], snap:{x:95, y:28, w:6}},
+  {id:"book", img:"assets/book.png", w:7, start:[50,64],
+   chip1:"the book 📖", chip2:"the box 📦",
+   command:'Put the <span class="hl-obj">book</span> in the <span class="hl-place">box</span>!',
+   done:'The <span class="hl-obj">book</span> is in the <span class="hl-place">box</span>!',
+   rect:[63,73,17,20], snap:{x:71, y:84, w:7, vanish:true}}
+  ]}
+};
+const SCENE_ORDER=["house","classroom","office"];
+
+/* ==================== SOUND ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+function sBoing(){tone(500,.3,"sine",.16,0,120);tone(300,.25,"sine",.12,.12,90);}
+function sDing(){tone(987.77,.16,"triangle",.16);tone(1318.5,.24,"triangle",.16,.1);}
+function sWhoosh(){tone(400,.25,"sine",.1,0,1100);}
+function sFanfare(){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,.22,"triangle",.18,i*.1));}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),nbtn=$("nbtn");
+let cur=null,curIdx=null,curEl=null,cmdShown=false,started=false,busy=false;
+let sceneKey="house";
+let ITEMS=SCENES.house.items;
+const doneCounts={house:0,classroom:0,office:0};
+const objEls={};
+
+function stagePct(e){
+  const r=stage.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100];
+}
+function inRect(px,py,rc){return px>=rc[0]&&px<=rc[0]+rc[2]&&py>=rc[1]&&py<=rc[1]+rc[3];}
+
+/* ---------- build objects for the current scene ---------- */
+function buildObjects(){
+  Object.keys(objEls).forEach(k=>{objEls[k].remove();delete objEls[k];});
+  const made=[];
+  ITEMS.forEach(it=>{
+    const d=document.createElement("div");
+    d.className="obj";d.dataset.obj=it.id;
+    d.style.backgroundImage=`url("${it.img}")`;
+    if(it.placed){
+      d.classList.add("done");
+      d.style.left=(it.snap.x-it.snap.w/2)+"%";
+      d.style.bottom=(100-it.snap.y)+"%";
+      d.style.width=it.snap.w+"%";
+      if(it.snap.vanish)d.classList.add("vanish");
+    }else{
+      d.style.left=(it.start[0]-it.w/2)+"%";
+      d.style.bottom=(100-it.start[1])+"%";
+      d.style.width=it.w+"%";
+    }
+    d.style.aspectRatio="1";
+    d.style.transition="none";
+    stage.appendChild(d);
+    objEls[it.id]=d;made.push(d);
+  });
+  stage.offsetHeight; /* reflow so initial placement never animates */
+  requestAnimationFrame(()=>made.forEach(d=>d.style.transition=""));
+}
+
+/* ---------- scene switching ---------- */
+function updateCounts(){
+  $("rnum").textContent=doneCounts[sceneKey];
+  $("rtotal").textContent=ITEMS.length;
+  document.querySelectorAll(".scenebtn").forEach(b=>{
+    const k=b.dataset.scene;
+    b.querySelector(".scount").textContent=doneCounts[k]+"/"+SCENES[k].items.length;
+    b.classList.toggle("alldone",doneCounts[k]>=SCENES[k].items.length);
+    b.classList.toggle("active",k===sceneKey);
+  });
+}
+/* ==================== STAGE FIT (true 3:2, no squish) ==================== */
+const SCENE_AR={house:1400/933,classroom:1400/922,office:1400/922};
+function fitStage(){
+  const wrap=$("stagewrap");
+  if(!wrap)return;
+  const ww=wrap.clientWidth-4,wh=wrap.clientHeight-4;
+  const ar=SCENE_AR[sceneKey]||1.5;
+  let w=ww,h=w/ar;
+  if(h>wh){h=wh;w=h*ar;}
+  const st=$("stage");
+  st.style.width=Math.round(w)+"px";
+  st.style.height=Math.round(h)+"px";
+}
+window.addEventListener("resize",fitStage);
+
+function switchScene(key,firstIdx){
+  sceneKey=key;const sc=SCENES[key];ITEMS=sc.items;
+  $("sceneimg").src=sc.img;
+  fitStage();
+  buildObjects();
+  updateCounts();
+  buildGrid();
+  if(ITEMS.some(it=>!it.placed)){
+    nextItem(firstIdx);
+  }else{
+    cur=null;curEl=null;cmdShown=false;
+    ["chip1","chipplus","chip2"].forEach(id=>$(id).classList.remove("on"));
+    $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+    $("abanner").innerHTML="<span>✨ This room is already tidy! Pick another one! ✨</span>";
+    $("abanner").classList.add("on","win");
+    nbtn.style.display="none";nbtn.classList.remove("pulse");
+  }
+}
+document.querySelectorAll(".scenebtn").forEach(b=>b.addEventListener("click",()=>{
+  if(!started||busy||b.dataset.scene===sceneKey)return;
+  sPop(0);switchScene(b.dataset.scene);
+}));
+
+/* ---------- round flow: fixed logical order (dependencies first) ---------- */
+function nextItem(fixedIdx){
+  let idx=(fixedIdx!==undefined)?fixedIdx:ITEMS.findIndex(it=>!it.placed);
+  if(idx<0)return;
+  cur=ITEMS[idx];curIdx=idx;curEl=objEls[cur.id];
+  cmdShown=false;busy=false;clearPick();
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("cbtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+  /* word chips first — students build the command themselves */
+  $("chip1").innerHTML=cur.chip1;$("chip2").innerHTML=cur.chip2;
+  ["chip1","chipplus","chip2"].forEach(id=>$(id).classList.remove("on"));
+  setTimeout(()=>{$("chip1").classList.add("on");sPop(1);},150);
+  setTimeout(()=>{$("chipplus").classList.add("on");sPop(2);},450);
+  setTimeout(()=>{$("chip2").classList.add("on");sPop(3);},750);
+  /* no glow on the current object — looking for it is the game */
+  Object.values(objEls).forEach(el=>el.classList.remove("lifted","picked"));
+}
+
+/* ---------- reveal command ---------- */
+$("cbtn").addEventListener("click",()=>{
+  if(!started||cmdShown||!cur)return;
+  cmdShown=true;sPop(2);
+  $("qbanner").innerHTML="<span>🗣️ "+cur.command+"</span>";
+  $("qbanner").classList.add("on");
+  $("cbtn").classList.add("used");
+  /* NO object highlight — finding it is the students' job (conventions §17) */
+});
+
+/* ---------- drag & tap-to-place: ANY object, no hints (conventions §17) ----------
+   Only the COMMANDED object dropped in its correct place sticks;
+   anything else boings back to where it was. */
+let lifting=false,liftMoved=false,liftOff=[0,0],dragEl=null,dragIt=null,tapEl=null,tapIt=null;
+function clearPick(){if(tapEl)tapEl.classList.remove("picked");tapEl=null;tapIt=null;}
+function lift(e,el,it){
+  if(busy||!it)return;
+  clearPick();
+  lifting=true;liftMoved=false;dragEl=el;dragIt=it;
+  const r=el.getBoundingClientRect();
+  liftOff=[e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];
+  el.classList.add("lifted");
+}
+function moveLift(e){
+  if(!lifting)return;
+  liftMoved=true;
+  const sr=stage.getBoundingClientRect();
+  const cx=e.clientX-liftOff[0],cy=e.clientY-liftOff[1];
+  const px=(cx-sr.left)/sr.width*100, py=(cy-sr.top)/sr.height*100;
+  dragEl.style.left=(px-dragIt.w/2)+"%";
+  dragEl.style.bottom=(100-py-dragIt.w*sr.width/sr.height/2)+"%";
+  /* magnetic zip: the COMMANDED object snaps home once it is close enough */
+  if(cmdShown&&cur&&dragEl===curEl){
+    const s=cur.snap,dx=(px-s.x)/100*sr.width,dy=(py-s.y)/100*sr.height;
+    if(Math.hypot(dx,dy)<sr.width*MAGNET){
+      const el=dragEl;lifting=false;dragEl=null;dragIt=null;
+      el.classList.remove("lifted");placeOk();
+    }
+  }
+}
+function sendHome(el,it){
+  sBoing();
+  el.classList.add("wrong");
+  setTimeout(()=>el.classList.remove("wrong"),650);
+  el.style.left=(it.start[0]-it.w/2)+"%";
+  el.style.bottom=(100-it.start[1])+"%";
+}
+/* forgiving targets: zones are ~2x the drawn spot, and the commanded object
+   zips in magnetically once it is dragged close enough (no visible hints!) */
+const RECT_GROW=2, MAGNET=0.09;
+function growRect(rc,f){const cx=rc[0]+rc[2]/2,cy=rc[1]+rc[3]/2,w=Math.min(rc[2]*f,100),h=Math.min(rc[3]*f,100);
+  return [Math.max(0,Math.min(cx-w/2,100-w)),Math.max(0,Math.min(cy-h/2,100-h)),w,h];}
+function judgeDrop(el,it,px,py){
+  if(cmdShown&&cur&&el===curEl&&inRect(px,py,growRect(cur.rect,RECT_GROW))){placeOk();}
+  else{sendHome(el,it);}
+}
+function dropAt(e){
+  if(!lifting)return;
+  lifting=false;
+  const el=dragEl,it=dragIt;
+  el.classList.remove("lifted");
+  dragEl=null;dragIt=null;
+  const [px,py]=stagePct(e);
+  if(liftMoved){judgeDrop(el,it,px,py);}
+  else{tapEl=el;tapIt=it;el.classList.add("picked");sPop(1);} /* just a tap — pick it up */
+}
+stage.addEventListener("pointerdown",e=>{
+  if(!started||busy)return;
+  const objEl=e.target.closest&&e.target.closest(".obj");
+  if(objEl&&!objEl.classList.contains("done")){
+    lift(e,objEl,ITEMS.find(it=>it.id===objEl.dataset.obj));
+    return;
+  }
+  if(tapEl){ /* a place was tapped — fly there and judge */
+    const el=tapEl,it=tapIt;clearPick();
+    const [px,py]=stagePct(e);
+    sWhoosh();
+    const sr=stage.getBoundingClientRect();
+    el.style.left=(px-it.w/2)+"%";
+    el.style.bottom=(100-py-it.w*sr.width/sr.height/2)+"%";
+    busy=true;
+    setTimeout(()=>{busy=false;judgeDrop(el,it,px,py);},420);
+  }
+});
+addEventListener("pointermove",e=>{if(started)moveLift(e);});
+addEventListener("pointerup",e=>{if(started)dropAt(e);});
+
+/* ---------- correct placement ---------- */
+function placeOk(){
+  busy=true;
+  curEl.classList.remove("lifted","picked");
+  curEl.classList.add("done");
+  cur.placed=true;
+  const s=cur.snap;
+  curEl.style.left=(s.x-s.w/2)+"%";
+  curEl.style.bottom=(100-s.y)+"%";
+  curEl.style.width=s.w+"%";
+  setTimeout(()=>{
+    sDing();
+    const r=stage.getBoundingClientRect();
+    burst(60,r.left+s.x*r.width/100,r.top+s.y*r.height/100,true);
+    if(s.vanish)setTimeout(()=>curEl.classList.add("vanish"),450);
+    doneCounts[sceneKey]++;updateCounts();
+    ["chip1","chipplus","chip2"].forEach(id=>$(id).classList.remove("on"));
+    const sceneDone=doneCounts[sceneKey]>=ITEMS.length;
+    const allDone=SCENE_ORDER.every(k=>doneCounts[k]>=SCENES[k].items.length);
+    if(allDone){
+      $("abanner").innerHTML="<span>🏆 EVERYTHING IS TIDY! The house, the classroom AND the office! You're the best cleaners in the world! 🏆</span>";
+      sFanfare();burst(260);
+      setTimeout(()=>{sFanfare();burst(200);},1100);
+    }else if(sceneDone){
+      const nx=SCENES[SCENE_ORDER.find(k=>doneCounts[k]<SCENES[k].items.length)];
+      $("abanner").innerHTML="<span>🎉 "+SCENES[sceneKey].finale+" Next: the "+nx.name+" — press the "+nx.emoji+" button! 🎉</span>";
+      sFanfare();burst(180);
+    }else{
+      $("abanner").innerHTML="<span>✅ "+cur.done+"</span>";
+      nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+    }
+    $("abanner").classList.add("on","win");
+    busy=false;
+  },420);
+}
+nbtn.addEventListener("click",()=>{
+  if($("abanner").classList.contains("on")&&doneCounts[sceneKey]<ITEMS.length)nextItem();
+});
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if($("abanner").classList.contains("on")&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){
+    e.preventDefault();if(doneCounts[sceneKey]<ITEMS.length)nextItem();
+  }
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+function applyUpTo(n){ /* silently place all items before index n (logical order) */
+  for(let i=0;i<n;i++){
+    const it=ITEMS[i];
+    if(it.placed)continue;
+    it.placed=true;
+    const el=objEls[it.id];
+    el.classList.add("done");
+    el.style.left=(it.snap.x-it.snap.w/2)+"%";
+    el.style.bottom=(100-it.snap.y)+"%";
+    el.style.width=it.snap.w+"%";
+    if(it.snap.vanish)el.classList.add("vanish");
+    doneCounts[sceneKey]++;
+  }
+  updateCounts();
+  buildGrid();
+}
+function buildGrid(){
+  const g=$("gridmain");g.innerHTML="";
+  ITEMS.forEach((it,i)=>{
+    const c=document.createElement("div");c.className="gcell"+(it.placed?" done":"");
+    c.innerHTML=`<img src="${it.img}" alt="${it.id}"><div class="cap">${it.chip1} → ${it.chip2}</div>`+
+      (it.placed?'<div class="done-badge">✅</div>':'');
+    if(!it.placed)c.addEventListener("click",()=>{
+      if(busy)return;
+      sPop(1);
+      gridscreen.classList.remove("open");
+      applyUpTo(i); /* silently place earlier items — keeps the logical order */
+      nextItem(i);
+    });
+    g.appendChild(c);
+  });
+}
+$("gridbtn").addEventListener("click",()=>{if(started){sPop(0);buildGrid();gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  SCENE_ORDER.forEach(k=>{
+    const im=new Image();im.src=SCENES[k].img;
+    SCENES[k].items.forEach(it=>{const m=new Image();m.src=it.img;});
+  });
+  switchScene("house");
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const q=new URLSearchParams(location.search);
+  const d=q.get("demo"),sc=q.get("scene");
+  if(!d&&!sc)return;
+  beginGame();
+  if(sc&&SCENES[sc])switchScene(sc);
+  if(!d)return;
+  if(d==="chips"){return;}
+  if(d==="cmd"){setTimeout(()=>$("cbtn").click(),900);return;}
+  if(d==="done"){
+    setTimeout(()=>{
+      $("cbtn").click();
+      /* simulate a correct tap-tap placement */
+      const r=stage.getBoundingClientRect();
+      const cx=r.left+(cur.rect[0]+cur.rect[2]/2)*r.width/100;
+      const cy=r.top+(cur.rect[1]+cur.rect[3]/2)*r.height/100;
+      curEl.dispatchEvent(new PointerEvent("pointerdown",{clientX:cx,clientY:cy,bubbles:true}));
+      dispatchEvent(new PointerEvent("pointerup",{clientX:cx,clientY:cy,bubbles:true}));
+      stage.dispatchEvent(new PointerEvent("pointerdown",{clientX:cx,clientY:cy,bubbles:true}));
+    },900);
+    return;
+  }
+  if(d==="grid"){setTimeout(()=>gridscreen.classList.add("open"),900);}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

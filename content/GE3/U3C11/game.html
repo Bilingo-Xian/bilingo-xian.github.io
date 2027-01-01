@@ -522,14 +522,14 @@ h1 {
                         <span class="emoji" style="--size:2.2rem;">🛏️</span>
                     </div>
                     <div class="furniture-item" style="--x:82%; --y:35%; --scale:0.7;">
-                        <img src="lamp.png" style="width:80px;" alt="lamp">
+                        <img src="assets/lamp.png" style="width:80px;" alt="lamp">
                     </div>
                     <div class="furniture-item" style="--x:20%; --y:35%; --scale:1;">
                         <span class="emoji" style="--size:1.2rem;">🧸</span>
                     </div>
                     <div class="room-label" id="label-bedroom">bedroom</div>
                     <div class="bubble" data-target="bedroom" style="background: radial-gradient(circle at 30% 30%, rgba(255,200,255,0.9), #CE93D8);">?</div>
-                    <img class="room-character" id="char-bedroom" src="Nani.png" alt="character" style="--char-y:5px; --char-x:5px;">
+                    <img class="room-character" id="char-bedroom" src="assets/Nani.png" alt="character" style="--char-y:5px; --char-x:5px;">
                     <div class="room-action-indicator" id="action-bedroom"></div>
                 </div>
 
@@ -545,7 +545,7 @@ h1 {
                     </div>
                     <div class="room-label" id="label-bathroom">bathroom</div>
                     <div class="bubble" data-target="bathroom" style="background: radial-gradient(circle at 30% 30%, rgba(200,240,255,0.9), #4FC3F7);">?</div>
-                    <img class="room-character" id="char-bathroom" src="Lele.png" alt="character" style="--char-y:5px; --char-x:5px;">
+                    <img class="room-character" id="char-bathroom" src="assets/Lele.png" alt="character" style="--char-y:5px; --char-x:5px;">
                     <div class="room-action-indicator" id="action-bathroom"></div>
                 </div>
 
@@ -561,7 +561,7 @@ h1 {
                     </div>
                     <div class="room-label" id="label-living">living room</div>
                     <div class="bubble" data-target="living" style="background: radial-gradient(circle at 30% 30%, rgba(255,220,180,0.9), #FFB74D);">?</div>
-                    <img class="room-character" id="char-living" src="Pili.png" alt="character" style="--char-y:5px; --char-x:5px;">
+                    <img class="room-character" id="char-living" src="assets/Pili.png" alt="character" style="--char-y:5px; --char-x:5px;">
                     <div class="room-action-indicator" id="action-living"></div>
                 </div>
             </div>
@@ -570,17 +570,17 @@ h1 {
             <div class="floor floor-1">
                 <div class="room room-kitchen" id="room-kitchen" data-room="kitchen">
                     <div class="furniture-item" style="--x:30%; --y:50%; --scale:1;">
-                        <img src="stove.png" style="width:45px;" alt="stove">
+                        <img src="assets/stove.png" style="width:45px;" alt="stove">
                     </div>
                     <div class="furniture-item" style="--x:72%; --y:20%; --scale:1;">
-                        <img src="fridge.png" style="width:80px;" alt="fridge">
+                        <img src="assets/fridge.png" style="width:80px;" alt="fridge">
                     </div>
                     <div class="furniture-item" style="--x:72%; --y:72%; --scale:1;">
                         <span class="emoji" style="--size:1.3rem;">🚰</span>
                     </div>
                     <div class="room-label" id="label-kitchen">kitchen</div>
                     <div class="bubble" data-target="kitchen" style="background: radial-gradient(circle at 30% 30%, rgba(255,255,200,0.9), #FFD54F);">?</div>
-                    <img class="room-character" id="char-kitchen" src="Ola.png" alt="character" style="--char-y:5px; --char-x:5px;">
+                    <img class="room-character" id="char-kitchen" src="assets/Ola.png" alt="character" style="--char-y:5px; --char-x:5px;">
                     <div class="room-action-indicator" id="action-kitchen"></div>
                 </div>
 
@@ -602,7 +602,7 @@ h1 {
                     </div>
                     <div class="room-label" id="label-dining">dining room</div>
                     <div class="bubble" data-target="dining" style="background: radial-gradient(circle at 30% 30%, rgba(255,210,200,0.9), #FF8A65);">?</div>
-                    <img class="room-character" id="char-dining" src="Laki.png" alt="character" style="--char-y:5px; --char-x:5px;">
+                    <img class="room-character" id="char-dining" src="assets/Laki.png" alt="character" style="--char-y:5px; --char-x:5px;">
                     <div class="room-action-indicator" id="action-dining"></div>
                 </div>
             </div>
@@ -630,7 +630,7 @@ h1 {
             </div>
             <div class="room-label" id="label-garden">garden</div>
             <div class="bubble" data-target="garden" style="background: radial-gradient(circle at 30% 30%, rgba(200,255,200,0.9), #81C784);">?</div>
-            <img class="room-character" id="char-garden" src="Ola.png" alt="character" style="--char-y:5px; --char-x:5px;">
+            <img class="room-character" id="char-garden" src="assets/Ola.png" alt="character" style="--char-y:5px; --char-x:5px;">
             <div class="room-action-indicator" id="action-garden"></div>
         </div>
     </div>
@@ -795,18 +795,18 @@ function flashScreen(color) {
 
 // ===================== GAME DATA =====================
 const questions = [
-    { room: 'kitchen', action: 'cook', emoji: '🍳', char: 'Ola.png' },
-    { room: 'kitchen', action: 'wash dishes', emoji: '🧽', char: 'Lele.png' },
-    { room: 'bathroom', action: 'wash hair', emoji: '🚿', char: 'Nani.png' },
-    { room: 'bathroom', action: 'brush teeth', emoji: '🪥', char: 'Laki.png' },
-    { room: 'living room', action: 'watch TV', emoji: '📺', char: 'Pili.png' },
-    { room: 'living room', action: 'read a newspaper', emoji: '📰', char: 'Ola.png' },
-    { room: 'bedroom', action: 'sleep', emoji: '😴', char: 'Nani.png' },
-    { room: 'bedroom', action: 'read a book', emoji: '📖', char: 'Lele.png' },
-    { room: 'dining room', action: 'eat', emoji: '🍽️', char: 'Laki.png' },
-    { room: 'dining room', action: 'drink milk', emoji: '🥛', char: 'Pili.png' },
-    { room: 'garden', action: 'play', emoji: '⚽', char: 'Ola.png' },
-    { room: 'garden', action: 'run', emoji: '🏃', char: 'Laki.png' },
+    { room: 'kitchen', action: 'cook', emoji: '🍳', char: 'assets/Ola.png' },
+    { room: 'kitchen', action: 'wash dishes', emoji: '🧽', char: 'assets/Lele.png' },
+    { room: 'bathroom', action: 'wash hair', emoji: '🚿', char: 'assets/Nani.png' },
+    { room: 'bathroom', action: 'brush teeth', emoji: '🪥', char: 'assets/Laki.png' },
+    { room: 'living room', action: 'watch TV', emoji: '📺', char: 'assets/Pili.png' },
+    { room: 'living room', action: 'read a newspaper', emoji: '📰', char: 'assets/Ola.png' },
+    { room: 'bedroom', action: 'sleep', emoji: '😴', char: 'assets/Nani.png' },
+    { room: 'bedroom', action: 'read a book', emoji: '📖', char: 'assets/Lele.png' },
+    { room: 'dining room', action: 'eat', emoji: '🍽️', char: 'assets/Laki.png' },
+    { room: 'dining room', action: 'drink milk', emoji: '🥛', char: 'assets/Pili.png' },
+    { room: 'garden', action: 'play', emoji: '⚽', char: 'assets/Ola.png' },
+    { room: 'garden', action: 'run', emoji: '🏃', char: 'assets/Laki.png' },
 ];
 
 // Multiple valid answers per room (freer sentences)
@@ -1208,6 +1208,8 @@ document.addEventListener('touchmove', function(e) {
     if (dragState && dragState.active) e.preventDefault();
 }, { passive: false });
 </script>
+
+
 
 <!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
 <style>

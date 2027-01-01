@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U4C13 · Where's Our Friend? — in / behind / in front of</title>
+<style>
+  :root{
+    --ink:#3a2a20; --gold:#ffd23f; --good:#2e9e5b;
+    --skyblue:#3f8fe8; --berry:#d6406e; --caramel:#c97b2d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(180deg,#b9a7f9 0%,#d9ccff 45%,#8fd3ff 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#a08070;letter-spacing:1px;}
+  #rounds{margin-left:auto;font-size:clamp(12px,1.8vh,16px);font-weight:900;background:#f0eafe;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(58,42,32,.25);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;min-height:0;position:relative;border:5px solid var(--ink);border-radius:22px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(58,42,32,.25);background:#9ad4ff;}
+  #sceneimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+  /* the hidden friend */
+  #friend{position:absolute;z-index:5;pointer-events:none;
+    transform:scale(var(--iscale,1));transform-origin:bottom center;}
+  #friend.in{animation:friendpop .5s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes friendpop{from{transform:scale(.2);}to{transform:scale(1);}}
+  #friend img{width:100%;height:100%;object-fit:contain;object-position:bottom;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));}
+  /* peeking clip variants (hide-and-seek!) */
+  #friend.clipR img{clip-path:inset(0 0 0 58%);}   /* peeking from the left edge of something */
+  #friend.clipL img{clip-path:inset(0 58% 0 0);}   /* peeking from the right edge */
+  #friend.clipT img{clip-path:inset(0 0 52% 0);}   /* head & shoulders above something */
+  /* highlight ring after the answer */
+  #ring{position:absolute;z-index:6;pointer-events:none;display:none;
+    border:5px dashed #ff3d71;border-radius:50%;
+    animation:ringpulse 1s ease-in-out infinite;}
+  #ring.on{display:block;}
+  @keyframes ringpulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:1;}50%{transform:translate(-50%,-50%) scale(1.08);opacity:.65;}}
+  /* boss mode: multiple friends */
+  .bossfriend{position:absolute;z-index:5;pointer-events:none;}
+  .bossfriend img{width:100%;height:100%;object-fit:contain;object-position:bottom;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));}
+  .bossring{position:absolute;z-index:6;pointer-events:none;display:none;
+    border:5px dashed #ff3d71;border-radius:50%;animation:ringpulse 1s ease-in-out infinite;}
+  .bossring.on{display:block;}
+
+  /* ---------- banners ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;font-size:clamp(19px,3.2vh,34px);font-weight:900;background:#eafaf0;
+    border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-prep{color:var(--berry);background:#ffe1ec;border-radius:6px;padding:0 5px;}
+  .hl-name{color:#7a4fd0;}
+  .hl-where{color:var(--caramel);}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.3vh,23px);
+    box-shadow:0 6px 0 rgba(58,42,32,.35);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  .gbtn.used{opacity:.55;}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  #bossbtn{background:linear-gradient(180deg,#c58bff,#8b5cf6);}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:linear-gradient(180deg,#b9a7f9 0%,#d9ccff 45%,#8fd3ff 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%;max-width:1250px;}
+  .gcell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:8px;}
+  .gcell .cap{font-size:clamp(10px,1.5vh,14px);font-weight:900;text-align:center;line-height:1.15;}
+  .gcell{position:relative;}
+  .gcell .done-badge{display:none;position:absolute;top:6px;right:6px;z-index:2;
+    width:30px;height:30px;border-radius:50%;background:#2e9e5b;color:#fff;
+    font-size:18px;font-weight:900;line-height:30px;text-align:center;
+    border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+  .gcell.done .done-badge{display:block;}
+  .gcell.done img{filter:grayscale(.5) brightness(.85);}
+  .gcell.done{border-color:#2e9e5b;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#b9a7f9 0%,#d9ccff 45%,#8fd3ff 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:880px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(58,42,32,.25);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#8b5cf6;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b09080;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed var(--caramel);border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(58,42,32,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🔍 Where's Our Friend?<span class="sub">GE5 · U4C13 · HIDE AND SEEK · IN / BEHIND / IN FRONT OF</span></div>
+    <div id="rounds">🔍 Found: <span id="rnum">0</span></div>
+    <button id="gridbtn" class="tbtn" title="Pick a picture yourself">🗂 Pictures</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage">
+    <img id="sceneimg" src="" alt="scene">
+    <div id="friend"><img id="friendimg" src="" alt="friend"></div>
+    <div id="ring"></div>
+    <div id="bosslayer"></div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="qbtn" class="gbtn">❓ Question<small>reveal &amp; ask together</small></button>
+    <button id="abtn" class="gbtn">💬 Answer<small>say it, then check</small></button>
+    <button id="nbtn" class="gbtn">▶ Next picture!<small>who's hiding now?</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick a picture!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🔍 Where's <span class="mag">Our Friend?</span></h1>
+    <div class="unit">GE5 · UNIT 4 CLASS 13 · HIDE AND SEEK · IN / BEHIND / IN FRONT OF</div>
+    <div class="story">Ola, Lele, Laki, Nani and Pili are playing <b>hide and seek</b>! 🙈<br>
+      They're hiding at home, in the park, at the beach — even at school!<br>
+      Look closely… can you see who's peeking out? 👀</div>
+    <div class="howto">
+      <ol>
+        <li>🖼️ A picture appears — look! Someone is hiding. Who is it? Where?</li>
+        <li>❓ Press <b>Question</b> — everyone asks together: “Where's Lele?”</li>
+        <li>🗣️ Students answer: “She's behind the curtain!”</li>
+        <li>💬 Press <b>Answer</b> — check the sentence and see the hiding spot glow!</li>
+        <li>▶ <b>Next</b>! Twenty pictures to search… and then — the 👑 <b>FINAL BOSS</b>: ALL FIVE are hiding in one picture!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “Where's <b>Lele</b>?” / “Where's <b>Laki</b>?”</div>
+      <div class="rline">🗣️ “She's <b>in</b> the closet.” · “He's <b>behind</b> the curtain.” · “She's <b>in front of</b> the plant.”</div>
+      <div class="rline">🌟 Only three little words today: <b>in</b> · <b>behind</b> · <b>in front of</b> — look for legs, heads and hands peeking out!</div>
+    </div>
+    <div class="tip">💡 Teacher tip: 🗂 <b>Pictures</b> = jump to any hiding spot (finished ones get a ✓) · after the answer, let a kid come to the TV and point at the hider! · 👑 Boss round: press 💬 again and again to reveal the friends one by one.</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   Characters: Laki(he), Pili(he), Ola(she), Lele(she), Nani(she).
+   clip: "" = fully visible (in / in front of) · clipR = peeking from the
+   left edge · clipL = peeking from the right edge · clipT = head above.
+   x,y = center-bottom of the character box, % of stage · w = width %. */
+const CHARS={
+  laki:{img:"assets/char-laki.png", name:"Laki", pro:"he",  Poss:"His"},
+  pili:{img:"assets/char-pili.png", name:"Pili", pro:"he",  Poss:"His"},
+  ola: {img:"assets/char-ola.png",  name:"Ola",  pro:"he",  Poss:"His"},
+  lele:{img:"assets/char-lele.png", name:"Lele", pro:"she", Poss:"Her"},
+  nani:{img:"assets/char-nani.png", name:"Nani", pro:"she", Poss:"Her"}
+};
+const ROUNDS=[
+  /* v2: characters baked into the generated pictures (x,y = ring CENTER, % of stage · w = ring width %) */
+  {scene:"assets/v2/r01.jpg", cap:"bedroom",     char:"pili", x:20, y:56, w:18, prep:"behind",      place:"the curtain"},
+  {scene:"assets/v2/r02.jpg", cap:"bedroom",     char:"lele", x:70, y:47, w:15, prep:"in",          place:"the closet"},
+  {scene:"assets/v2/r03.jpg", cap:"bedroom",     char:"ola",  x:26, y:56, w:18, prep:"in",          place:"the toy box"},
+  {scene:"assets/v2/r04.jpg", cap:"bathroom",    char:"laki", x:63, y:62, w:15, prep:"behind",      place:"the door"},
+  {scene:"assets/v2/r05.jpg", cap:"bathroom",    char:"pili", x:44, y:53, w:15, prep:"in",          place:"the bath"},
+  {scene:"assets/v2/r06.jpg", cap:"living room", char:"lele", x:68, y:52, w:14, prep:"behind",      place:"the sofa"},
+  {scene:"assets/v2/r07.jpg", cap:"living room", char:"ola",  x:44, y:68, w:17, prep:"in front of", place:"the plant"},
+  {scene:"assets/v2/r08.jpg", cap:"living room", char:"nani", x:23, y:46, w:14, prep:"behind",      place:"the curtain"},
+  {scene:"assets/v2/r09.jpg", cap:"kitchen",     char:"laki", x:36, y:62, w:17, prep:"behind",      place:"the fridge"},
+  {scene:"assets/v2/r10.jpg", cap:"kitchen",     char:"nani", x:28, y:60, w:15, prep:"in",          place:"the box"},
+  {scene:"assets/v2/r11.jpg", cap:"kitchen",     char:"pili", x:28, y:72, w:17, prep:"in front of", place:"the table"},
+  {scene:"assets/v2/r12.jpg", cap:"garden",      char:"ola",  x:22, y:62, w:14, prep:"behind",      place:"the tree"},
+  {scene:"assets/v2/r13.jpg", cap:"garden",      char:"laki", x:42, y:67, w:15, prep:"in front of", place:"the bushes"},
+  {scene:"assets/v2/r14.jpg", cap:"park",        char:"lele", x:25, y:64, w:14, prep:"behind",      place:"the bench"},
+  {scene:"assets/v2/r15.jpg", cap:"park",        char:"pili", x:49, y:26, w:14, prep:"in",          place:"the tree"},
+  {scene:"assets/v2/r16.jpg", cap:"playground",  char:"nani", x:35, y:53, w:14, prep:"behind",      place:"the slide"},
+  {scene:"assets/v2/r17.jpg", cap:"beach",       char:"lele", x:28, y:52, w:14, prep:"behind",      place:"the sandcastle"},
+  {scene:"assets/v2/r18.jpg", cap:"beach",       char:"nani", x:52, y:63, w:16, prep:"in front of", place:"the umbrella"},
+  {scene:"assets/v2/r19.jpg", cap:"classroom",   char:"ola",  x:49, y:55, w:15, prep:"behind",      place:"the chair"},
+  {scene:"assets/v2/r20.jpg", cap:"classroom",   char:"laki", x:22, y:56, w:15, prep:"in front of", place:"the door"}
+];
+/* 👑 FINAL BOSS — all five baked into one wimmelbild playground */
+const BOSS={
+  scene:"assets/v2/boss3.jpg",
+  spots:[
+    {char:"laki", x:17, y:50, w:12, prep:"behind",      place:"the tree"},
+    {char:"ola",  x:31, y:48, w:11, prep:"behind",      place:"the slide"},
+    {char:"nani", x:29, y:77, w:11, prep:"in front of", place:"the sandcastle"},
+    {char:"lele", x:76, y:36, w:14, prep:"behind",      place:"the bench"},
+    {char:"pili", x:78, y:71, w:17, prep:"in",          place:"the toy box"}
+  ]
+};
+
+/* ==================== WeightedPool ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(ROUNDS.map((_,i)=>i));
+
+/* ==================== SOUND ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+function sDing(){tone(987.77,.16,"triangle",.16);tone(1318.5,.24,"triangle",.16,.1);}
+function sFanfare(){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,.22,"triangle",.18,i*.1));}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),sceneimg=$("sceneimg"),friend=$("friend"),friendimg=$("friendimg"),
+      ring=$("ring"),bosslayer=$("bosslayer"),nbtn=$("nbtn");
+let cur=null,isBoss=false,qShown=false,aShown=false,started=false;
+let found=0,bossIdx=0;
+
+function sentOf(c,prep,place){
+  const Pro=c.pro==="he"?"He's":"She's";
+  return `<span class="hl-name">${Pro}</span> <span class="hl-prep">${prep}</span> <span class="hl-where">${place}</span>.`;
+}
+function clearBoss(){bosslayer.innerHTML="";}
+function showRing(x,y,w){
+  /* x,y = ring center, % of stage — ring is centered via translate(-50%,-50%) in the pulse animation */
+  ring.style.left=x+"%";ring.style.top=y+"%";
+  ring.style.width=w+"%";ring.style.aspectRatio="1";
+  ring.classList.remove("on");void ring.offsetWidth;ring.classList.add("on");
+}
+
+/* ---------- round flow ---------- */
+function nextRound(fixedIdx){
+  const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+  cur=ROUNDS[idx];cur.idx=idx;isBoss=false;bossIdx=0;
+  qShown=false;aShown=false;
+  clearBoss();friend.style.display="none";ring.classList.remove("on");
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("qbtn").classList.remove("used");$("abtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+  sceneimg.src=cur.scene;
+  sPop(2);
+}
+function startBoss(){
+  isBoss=true;cur=null;bossIdx=0;qShown=false;aShown=false;
+  friend.style.display="none";ring.classList.remove("on");clearBoss();
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("qbtn").classList.remove("used");$("abtn").classList.remove("used");
+  nbtn.style.display="none";
+  sceneimg.src=BOSS.scene;
+  sFanfare();
+}
+
+/* ---------- question / answer / next ---------- */
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown)return;
+  if(!isBoss&&!cur)return;
+  qShown=true;sPop(2);
+  const b=$("qbanner");
+  if(isBoss){
+    b.innerHTML="<span>Where <span class='hl-where'>is everybody</span>? 🤔 Find all <span class='hl-name'>five</span> friends!</span>";
+  }else{
+    const c=CHARS[cur.char];
+    b.innerHTML="<span>Where's <span class='hl-name'>"+c.name+"</span>?</span>";
+  }
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+$("abtn").addEventListener("click",()=>{
+  if(!started)return;
+  if(!qShown){sDenied();return;}
+  if(isBoss){
+    if(bossIdx>=BOSS.spots.length)return;
+    const s=BOSS.spots[bossIdx],c=CHARS[s.char];
+    sDing();burst(60);
+    $("abanner").innerHTML="<span>"+c.name+" — "+sentOf(c,s.prep,s.place)+"</span>";
+    $("abanner").classList.add("on","win");
+    bossIdx++;
+    if(bossIdx>=BOSS.spots.length){
+      aShown=true;$("abtn").classList.add("used");
+      bossCell&&bossCell.classList.add("done");
+      setTimeout(()=>{sFanfare();burst(160);$("abanner").innerHTML="<span>🎉 You found everybody! Great seeking! 🎉</span>";},2600);
+    }
+    return;
+  }
+  if(aShown||!cur)return;
+  aShown=true;sYes();burst(80);
+  const c=CHARS[cur.char];
+  $("abanner").innerHTML="<span>"+sentOf(c,cur.prep,cur.place)+"</span>";
+  $("abanner").classList.add("on","win");
+  doneCells[cur.idx]&&doneCells[cur.idx].classList.add("done");
+  found++;$("rnum").textContent=found;
+  $("abtn").classList.add("used");
+  nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+});
+nbtn.addEventListener("click",()=>{if(aShown)nextRound();});
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if(aShown&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();nextRound();}
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+const doneCells={};let bossCell=null;
+(function buildGrid(){
+  const g=$("gridmain");
+  ROUNDS.forEach((r,i)=>{
+    const c=document.createElement("div");c.className="gcell";
+    c.innerHTML=`<div class="done-badge">✓</div><img src="${r.scene}" alt="${r.cap}"><div class="cap">${r.cap} · ${CHARS[r.char].name}</div>`;
+    c.addEventListener("click",()=>{
+      sPop(1);pool.last[i]=pool.turn;
+      gridscreen.classList.remove("open");nextRound(i);
+    });
+    doneCells[i]=c;g.appendChild(c);
+  });
+  const b=document.createElement("div");b.className="gcell";
+  b.innerHTML=`<div class="done-badge">✓</div><img src="${BOSS.scene}" alt="final boss"><div class="cap">👑 FINAL BOSS · everybody!</div>`;
+  b.addEventListener("click",()=>{
+    sPop(1);gridscreen.classList.remove("open");startBoss();
+  });
+  bossCell=b;g.appendChild(b);
+})();
+$("gridbtn").addEventListener("click",()=>{if(started){sPop(0);gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  Object.values(CHARS).forEach(c=>{const im=new Image();im.src=c.img;});
+  ROUNDS.forEach(r=>{const im=new Image();im.src=r.scene;});
+  const im=new Image();im.src=BOSS.scene;
+  nextRound();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  if(d==="boss"){startBoss();}
+  else if(d==="bossa"){startBoss();$("qbtn").click();for(let i=0;i<5;i++)$("abtn").click();}
+  else if(d==="grid"){gridscreen.classList.add("open");}
+  else if(d.startsWith("r")){
+    const i=parseInt(d.slice(1))||0;
+    nextRound(i);$("qbtn").click();$("abtn").click();
+  }
+  else{
+    nextRound(0);
+    if(d==="q"){$("qbtn").click();}
+    else if(d==="a"){$("qbtn").click();$("abtn").click();}
+  }
+})();
+window.startBoss=startBoss;
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🌍 Where Do Animals Live?</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:#1a1a2e;color:#fff;
+    height:100vh;height:100dvh;
+    overflow:hidden;touch-action:none;
+    -webkit-user-select:none;user-select:none;
+  }
+  .screen{
+    position:fixed;inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .screen.hidden{display:none}
+
+  /* START */
+  #startScreen{
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    gap:18px;z-index:50;
+  }
+  #startScreen h1{font-size:clamp(2rem,5vw,3.5rem);text-align:center;line-height:1.3}
+  .sub{color:rgba(255,255,255,.5);font-size:1.05rem;text-align:center}
+  .start-btn{
+    background:linear-gradient(135deg,#f093fb,#f5576c);
+    color:#fff;border:none;padding:18px 60px;
+    font-size:1.4rem;border-radius:60px;cursor:pointer;
+    font-weight:800;box-shadow:0 6px 30px rgba(245,87,108,.4);
+    transition:transform .2s;
+  }
+  .start-btn:hover{transform:scale(1.08)}
+
+  /* GAME */
+  #gameScreen{
+    background:#1a1a2e;
+    justify-content:flex-start;
+    padding:14px 16px;gap:0;
+  }
+  .top-bar{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .stars{font-size:1.1rem;letter-spacing:2px}
+  .round-label{color:rgba(255,255,255,.4);font-size:.82rem}
+
+  /* REVEAL BUTTONS */
+  .reveal-btn{
+    background:rgba(255,255,255,.1);
+    border:2px dashed rgba(255,255,255,.35);
+    color:rgba(255,255,255,.7);
+    padding:10px 28px;border-radius:40px;
+    font-size:1rem;font-weight:700;cursor:pointer;
+    transition:all .2s;margin:6px 0;
+  }
+  .reveal-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.6)}
+  .reveal-btn.hidden-btn{display:none}
+
+  .question{
+    font-size:clamp(1.05rem,2.8vw,1.5rem);
+    font-weight:700;text-align:center;
+    margin:4px 0 6px;line-height:1.4;
+    opacity:0;transform:translateY(-8px);
+    transition:all .4s ease;
+  }
+  .question.visible{opacity:1;transform:translateY(0)}
+  .biome-word{
+    font-weight:900;
+    text-decoration:underline;
+    text-decoration-thickness:3px;
+    text-underline-offset:5px;
+  }
+
+  /* DROP ZONE */
+  .drop-zone{
+    width:min(80vw,380px);
+    height:min(22vh,170px);
+    border-radius:24px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;
+    border:4px dashed rgba(255,255,255,.4);
+    transition:all .3s;position:relative;flex-shrink:0;
+    cursor:pointer;
+  }
+  .drop-zone.hover{
+    border-color:#fff;transform:scale(1.04);
+    box-shadow:0 0 40px rgba(255,255,255,.15);
+  }
+  .drop-zone.correct{
+    border-style:solid;border-color:#00b894;
+    box-shadow:0 0 30px rgba(0,184,148,.3);
+    cursor:default;
+  }
+  .biome-emoji{font-size:2.8rem}
+  .dz-hint{font-size:.72rem;color:rgba(255,255,255,.35);margin-top:4px}
+
+  .placed-animal{
+    font-size:3.2rem;display:none;
+    animation:popBounce .5s cubic-bezier(.68,-.55,.265,1.55);
+  }
+  @keyframes popBounce{
+    0%{transform:scale(0)}
+    70%{transform:scale(1.35)}
+    100%{transform:scale(1)}
+  }
+
+  /* ANSWER */
+  .answer-text{
+    font-size:clamp(.95rem,2.4vw,1.35rem);
+    font-weight:700;text-align:center;
+    margin:8px 0 2px;color:#55efc4;
+    opacity:0;transform:translateY(10px);
+    transition:all .5s ease;flex-shrink:0;
+    min-height:1.5em;
+  }
+  .answer-text.visible{opacity:1;transform:translateY(0)}
+
+  /* ANIMALS */
+  .animals-row{
+    display:flex;justify-content:center;
+    gap:clamp(8px,2.5vw,18px);
+    margin-top:10px;flex-wrap:wrap;
+    width:100%;max-width:700px;flex-shrink:0;
+  }
+  .animal-card{
+    display:flex;flex-direction:column;
+    align-items:center;gap:4px;
+    cursor:grab;
+    transition:opacity .3s,transform .3s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .animal-card:active{cursor:grabbing}
+  .animal-emoji-box{
+    font-size:clamp(2rem,6vw,3rem);
+    background:rgba(255,255,255,.08);
+    border-radius:16px;
+    width:clamp(58px,15vw,80px);
+    height:clamp(58px,15vw,80px);
+    display:flex;align-items:center;justify-content:center;
+    border:3px solid rgba(255,255,255,.12);
+    transition:all .2s;
+  }
+  .animal-card:hover .animal-emoji-box{
+    background:rgba(255,255,255,.15);transform:scale(1.06);
+  }
+  .animal-card.selected .animal-emoji-box{
+    border-color:#fff;
+    background:rgba(255,255,255,.2);
+    box-shadow:0 0 20px rgba(255,255,255,.25);
+    transform:scale(1.1);
+  }
+  .animal-card.dimmed{opacity:.2;pointer-events:none}
+  .animal-card{animation:bounceIn .5s cubic-bezier(.68,-.55,.265,1.55) backwards}
+  .animal-card:nth-child(1){animation-delay:.03s}
+  .animal-card:nth-child(2){animation-delay:.09s}
+  .animal-card:nth-child(3){animation-delay:.15s}
+  .animal-card:nth-child(4){animation-delay:.21s}
+  @keyframes bounceIn{
+    from{transform:scale(0) translateY(30px);opacity:0}
+    to{transform:scale(1) translateY(0);opacity:1}
+  }
+
+  /* GHOST */
+  .ghost{
+    position:fixed;z-index:1000;
+    pointer-events:none;
+    display:flex;flex-direction:column;
+    align-items:center;gap:5px;
+  }
+  .ghost .animal-emoji-box{
+    transform:scale(1.2) rotate(5deg);
+    border-color:#fff;
+    box-shadow:0 12px 40px rgba(0,0,0,.5);
+    background:rgba(255,255,255,.2);
+  }
+
+  /* NEXT */
+  .next-btn{
+    display:none;
+    background:linear-gradient(135deg,#00b894,#55efc4);
+    color:#1a1a2e;border:none;
+    padding:12px 38px;font-size:1.1rem;
+    border-radius:50px;cursor:pointer;font-weight:800;
+    margin-top:6px;
+    box-shadow:0 4px 20px rgba(0,184,148,.4);
+    transition:transform .2s;z-index:10;flex-shrink:0;
+    animation:popBounce .4s ease;
+  }
+  .next-btn:hover{transform:scale(1.07)}
+
+  /* SHAKE */
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-10px) rotate(-3deg)}
+    40%{transform:translateX(10px) rotate(3deg)}
+    60%{transform:translateX(-7px) rotate(-2deg)}
+    80%{transform:translateX(7px) rotate(2deg)}
+  }
+  .shake{animation:shake .45s ease}
+
+  /* PARTICLES */
+  .particle-layer{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .particle{
+    position:absolute;font-size:1.8rem;
+    will-change:transform,opacity;
+    animation:particleFly var(--dur) ease-out forwards;
+  }
+  @keyframes particleFly{
+    0%{transform:translate(0,0) scale(1) rotate(0deg);opacity:1}
+    100%{transform:translate(var(--tx),var(--ty)) scale(.2) rotate(var(--rot));opacity:0}
+  }
+
+  /* END */
+  #endScreen{
+    background:linear-gradient(135deg,#00b894,#2d8a4e);
+    gap:16px;z-index:50;
+  }
+  #endScreen h1{font-size:clamp(2rem,5vw,3.5rem)}
+  .big-stars{font-size:2.4rem;letter-spacing:5px}
+  .end-sub{font-size:1.15rem;color:rgba(255,255,255,.8);text-align:center}
+  .replay-btn{
+    background:#fff;color:#2d8a4e;border:none;
+    padding:16px 50px;font-size:1.3rem;border-radius:60px;
+    cursor:pointer;font-weight:800;transition:transform .2s;
+  }
+  .replay-btn:hover{transform:scale(1.07)}
+
+  .structure-box{
+    background:rgba(255,255,255,.08);
+    border-radius:14px;padding:12px 20px;
+    margin-top:4px;text-align:center;
+    border:2px solid rgba(255,255,255,.12);
+  }
+  .structure-box em{color:rgba(255,255,255,.6);font-size:.95rem}
+</style>
+</head>
+<body>
+
+<!-- ============ START ============ -->
+<div class="screen" id="startScreen">
+  <h1>🌍 Where Do<br>Animals Live?</h1>
+  <div class="structure-box">
+    <em>Target structure:</em><br>
+    <span style="font-size:1.1rem;font-weight:700">
+      "What animal lives in the ___?"<br>
+      "A ___ lives in the ___."
+    </span>
+  </div>
+  <div class="sub">Drag each animal to the right place!</div>
+  <button class="start-btn" onclick="startGame()">▶ Let's Go!</button>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="screen hidden" id="gameScreen">
+  <div class="top-bar">
+    <div class="stars" id="stars"></div>
+    <div class="round-label" id="roundLabel"></div>
+  </div>
+
+  <button class="reveal-btn" id="revealQ" onclick="revealQuestion()">👁️ Show Question</button>
+  <div class="question" id="question"></div>
+
+  <div class="drop-zone" id="dropZone" onclick="dropZoneTapped()">
+    <div class="placed-animal" id="placedAnimal"></div>
+    <div class="biome-emoji" id="biomeEmoji"></div>
+    <div class="dz-hint">👆 drag an animal here!</div>
+  </div>
+
+  <button class="reveal-btn hidden-btn" id="revealA" onclick="revealAnswer()">👁️ Show Answer</button>
+  <div class="answer-text" id="answerText"></div>
+
+  <div class="animals-row" id="animalsRow"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextRound()">Next ➡</button>
+</div>
+
+<!-- ============ END ============ -->
+<div class="screen hidden" id="endScreen">
+  <h1>🎉 Amazing!</h1>
+  <div class="big-stars" id="finalStars"></div>
+  <div class="end-sub">You know where all the animals live!</div>
+  <div class="structure-box" style="max-width:420px">
+    <em>Remember:</em><br>
+    <span style="font-weight:700">
+      "What animal lives in the ___?"<br>
+      "A ___ lives in the ___."
+    </span>
+  </div>
+  <button class="replay-btn" onclick="restartGame()">🔄 Play Again</button>
+</div>
+
+<div class="particle-layer" id="particleLayer"></div>
+
+<script>
+var ROUNDS=[
+  {
+    biome:'desert',biomeEmoji:'🏜️',
+    bg:'linear-gradient(135deg,#e8b86d,#c2956a)',accent:'#f0c27f',
+    answer:{emoji:'🐪',name:'camel'},
+    others:[{emoji:'🐸',name:'frog'},{emoji:'🐒',name:'monkey'},{emoji:'🦈',name:'shark'}]
+  },
+  {
+    biome:'forest',biomeEmoji:'🌲',
+    bg:'linear-gradient(135deg,#2d5016,#5a8a32)',accent:'#71B280',
+    answer:{emoji:'🦌',name:'deer'},
+    others:[{emoji:'🐪',name:'camel'},{emoji:'🐙',name:'octopus'},{emoji:'🐊',name:'crocodile'}]
+  },
+  {
+    biome:'jungle',biomeEmoji:'🌴',
+    bg:'linear-gradient(135deg,#1a6b3c,#2ecc71)',accent:'#2ecc71',
+    answer:{emoji:'🐒',name:'monkey'},
+    others:[{emoji:'🐐',name:'goat'},{emoji:'🦆',name:'duck'},{emoji:'🐋',name:'whale'}]
+  },
+  {
+    biome:'lake',biomeEmoji:'🏞️',
+    bg:'linear-gradient(135deg,#4CA1AF,#89CFF0)',accent:'#89CFF0',
+    answer:{emoji:'🦆',name:'duck'},
+    others:[{emoji:'🐪',name:'camel'},{emoji:'🦅',name:'eagle'},{emoji:'🐆',name:'leopard'}]
+  },
+  {
+    biome:'mountain',biomeEmoji:'⛰️',
+    bg:'linear-gradient(135deg,#757F9A,#B8C6DB)',accent:'#B8C6DB',
+    answer:{emoji:'🐐',name:'goat'},
+    others:[{emoji:'🐙',name:'octopus'},{emoji:'🐸',name:'frog'},{emoji:'🐊',name:'crocodile'}]
+  },
+  {
+    biome:'ocean',biomeEmoji:'🌊',
+    bg:'linear-gradient(135deg,#1a5276,#2980b9)',accent:'#6dd5ed',
+    answer:{emoji:'🦈',name:'shark'},
+    others:[{emoji:'🦊',name:'fox'},{emoji:'🐐',name:'goat'},{emoji:'🦜',name:'parrot'}]
+  },
+  {
+    biome:'river',biomeEmoji:'🏞️',
+    bg:'linear-gradient(135deg,#36D1DC,#5B86E5)',accent:'#36D1DC',
+    answer:{emoji:'🐊',name:'crocodile'},
+    others:[{emoji:'🐪',name:'camel'},{emoji:'🦅',name:'eagle'},{emoji:'🐋',name:'whale'}]
+  },
+  {
+    biome:'ocean',biomeEmoji:'🌊',
+    bg:'linear-gradient(135deg,#0c3483,#2980b9)',accent:'#6dd5ed',
+    answer:{emoji:'🐋',name:'whale'},
+    others:[{emoji:'🦌',name:'deer'},{emoji:'🐐',name:'goat'},{emoji:'🐒',name:'monkey'}]
+  },
+  {
+    biome:'river',biomeEmoji:'🏞️',
+    bg:'linear-gradient(135deg,#38b2ac,#4fd1c5)',accent:'#81e6d9',
+    answer:{emoji:'🐸',name:'frog'},
+    others:[{emoji:'🐪',name:'camel'},{emoji:'🦜',name:'parrot'},{emoji:'🦈',name:'shark'}]
+  },
+  {
+    biome:'mountain',biomeEmoji:'⛰️',
+    bg:'linear-gradient(135deg,#5f6b7a,#9eafc2)',accent:'#c3dafe',
+    answer:{emoji:'🦅',name:'eagle'},
+    others:[{emoji:'🐸',name:'frog'},{emoji:'🐋',name:'whale'},{emoji:'🦆',name:'duck'}]
+  },
+  {
+    biome:'jungle',biomeEmoji:'🌴',
+    bg:'linear-gradient(135deg,#276749,#48bb78)',accent:'#9ae6b4',
+    answer:{emoji:'🦜',name:'parrot'},
+    others:[{emoji:'🦌',name:'deer'},{emoji:'🐐',name:'goat'},{emoji:'🐊',name:'crocodile'}]
+  },
+  {
+    biome:'forest',biomeEmoji:'🌲',
+    bg:'linear-gradient(135deg,#4a5a3a,#7dad5a)',accent:'#a3d977',
+    answer:{emoji:'🦊',name:'fox'},
+    others:[{emoji:'🐒',name:'monkey'},{emoji:'🦈',name:'shark'},{emoji:'🐪',name:'camel'}]
+  }
+];
+
+var cur=0,score=0,roundDone=false,selected=null;
+var drag={active:false,ghost:null,src:null,sx:0,sy:0,ox:0,oy:0,moved:false};
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function getPos(e){
+  if(e.touches&&e.touches.length)return{x:e.touches[0].clientX,y:e.touches[0].clientY};
+  if(e.changedTouches&&e.changedTouches.length)return{x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY};
+  return{x:e.clientX,y:e.clientY};
+}
+
+function startGame(){
+  shuffle(ROUNDS);cur=0;score=0;
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  renderRound();
+}
+function restartGame(){
+  document.getElementById('endScreen').classList.add('hidden');
+  shuffle(ROUNDS);cur=0;score=0;
+  document.getElementById('gameScreen').classList.remove('hidden');
+  renderRound();
+}
+
+function renderRound(){
+  roundDone=false;selected=null;
+  var r=ROUNDS[cur];
+
+  // Question hidden by default
+  var q=document.getElementById('question');
+  q.innerHTML='What animal lives in the <span class="biome-word" style="color:'+r.accent+
+    ';text-decoration-color:'+r.accent+'">'+r.biome+'</span>?';
+  q.classList.remove('visible');
+  document.getElementById('revealQ').classList.remove('hidden-btn');
+
+  var dz=document.getElementById('dropZone');
+  dz.style.background=r.bg;
+  dz.className='drop-zone';
+
+  document.getElementById('biomeEmoji').textContent=r.biomeEmoji;
+  document.getElementById('biomeEmoji').style.display='';
+  document.querySelector('.dz-hint').style.display='';
+
+  var pa=document.getElementById('placedAnimal');
+  pa.style.display='none';pa.textContent='';
+
+  // Answer hidden
+  var at=document.getElementById('answerText');
+  at.innerHTML='A '+r.answer.emoji+' <strong>'+r.answer.name+
+    '</strong> lives in the '+r.biomeEmoji+' <strong>'+r.biome+'</strong>.';
+  at.classList.remove('visible');
+  document.getElementById('revealA').classList.add('hidden-btn');
+
+  var animals=[r.answer].concat(r.others.slice());
+  shuffle(animals);
+
+  var row=document.getElementById('animalsRow');
+  row.innerHTML='';
+  for(var i=0;i<animals.length;i++){
+    var a=animals[i];
+    var card=document.createElement('div');
+    card.className='animal-card';
+    card.dataset.name=a.name;
+    card.dataset.emoji=a.emoji;
+    card.dataset.correct=(a.name===r.answer.name)?'1':'0';
+    card.innerHTML='<div class="animal-emoji-box">'+a.emoji+'</div>';
+    (function(c){
+      c.addEventListener('mousedown',function(e){onStart(e,c)});
+      c.addEventListener('touchstart',function(e){onStart(e,c)},{passive:false});
+    })(card);
+    row.appendChild(card);
+  }
+
+  updateStars();
+  document.getElementById('roundLabel').textContent=(cur+1)+' / '+ROUNDS.length;
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('particleLayer').innerHTML='';
+}
+
+function revealQuestion(){
+  document.getElementById('question').classList.add('visible');
+  document.getElementById('revealQ').classList.add('hidden-btn');
+}
+
+function revealAnswer(){
+  document.getElementById('answerText').classList.add('visible');
+  document.getElementById('revealA').classList.add('hidden-btn');
+}
+
+function updateStars(){
+  var s='';for(var i=0;i<ROUNDS.length;i++)s+=(i<score)?'⭐':'☆';
+  document.getElementById('stars').textContent=s;
+}
+
+/* ---- DRAG ---- */
+function onStart(e,card){
+  if(roundDone)return;
+  e.preventDefault();
+  var p=getPos(e),rect=card.getBoundingClientRect();
+  drag.active=true;drag.src=card;
+  drag.sx=p.x;drag.sy=p.y;
+  drag.ox=p.x-rect.left;drag.oy=p.y-rect.top;
+  drag.moved=false;drag.ghost=null;
+}
+
+document.addEventListener('mousemove',onMove);
+document.addEventListener('touchmove',onMove,{passive:false});
+function onMove(e){
+  if(!drag.active)return;
+  e.preventDefault();
+  var p=getPos(e);
+  if(!drag.moved&&(Math.abs(p.x-drag.sx)>8||Math.abs(p.y-drag.sy)>8)){
+    drag.moved=true;
+    var rect=drag.src.getBoundingClientRect();
+    var g=drag.src.cloneNode(true);
+    g.className='ghost';
+    g.style.left=rect.left+'px';g.style.top=rect.top+'px';
+    g.style.width=rect.width+'px';
+    document.body.appendChild(g);
+    drag.ghost=g;
+    drag.src.style.opacity='.3';
+    deselectAll();
+  }
+  if(drag.ghost){
+    drag.ghost.style.left=(p.x-drag.ox)+'px';
+    drag.ghost.style.top=(p.y-drag.oy)+'px';
+    var dz=document.getElementById('dropZone');
+    var dzR=dz.getBoundingClientRect();
+    var gR=drag.ghost.getBoundingClientRect();
+    var cx=gR.left+gR.width/2,cy=gR.top+gR.height/2;
+    if(cx>=dzR.left&&cx<=dzR.right&&cy>=dzR.top&&cy<=dzR.bottom)dz.classList.add('hover');
+    else dz.classList.remove('hover');
+  }
+}
+
+document.addEventListener('mouseup',onEnd);
+document.addEventListener('touchend',onEnd);
+function onEnd(e){
+  if(!drag.active)return;
+  drag.active=false;
+  document.getElementById('dropZone').classList.remove('hover');
+  if(!drag.moved){handleTap(drag.src);return}
+  if(drag.ghost){
+    var gR=drag.ghost.getBoundingClientRect();
+    var cx=gR.left+gR.width/2,cy=gR.top+gR.height/2;
+    var dzR=document.getElementById('dropZone').getBoundingClientRect();
+    if(cx>=dzR.left&&cx<=dzR.right&&cy>=dzR.top&&cy<=dzR.bottom){
+      evaluate(drag.src,drag.ghost);
+    }else{
+      drag.ghost.remove();drag.src.style.opacity='1';
+    }
+  }
+}
+
+function handleTap(card){
+  if(roundDone)return;
+  if(selected===card){card.classList.remove('selected');selected=null}
+  else{deselectAll();card.classList.add('selected');selected=card}
+}
+function deselectAll(){if(selected){selected.classList.remove('selected');selected=null}}
+
+function dropZoneTapped(){
+  if(roundDone||!selected)return;
+  evaluate(selected,null);
+}
+
+/* ---- EVALUATE ---- */
+function evaluate(card,ghost){
+  if(card.dataset.correct==='1'){
+    roundDone=true;score++;updateStars();
+    if(ghost)ghost.remove();
+
+    var cards=document.querySelectorAll('.animal-card');
+    for(var i=0;i<cards.length;i++){cards[i].classList.add('dimmed');cards[i].classList.remove('selected')}
+
+    var dz=document.getElementById('dropZone');
+    dz.classList.add('correct');
+    document.getElementById('biomeEmoji').style.display='none';
+    document.querySelector('.dz-hint').style.display='none';
+    var pa=document.getElementById('placedAnimal');
+    pa.textContent=card.dataset.emoji;pa.style.display='block';
+
+    // Show reveal answer button
+    setTimeout(function(){
+      document.getElementById('revealA').classList.remove('hidden-btn');
+    },500);
+
+    var dzR=dz.getBoundingClientRect();
+    spawnParticles(dzR.left+dzR.width/2,dzR.top+dzR.height/2);
+
+    setTimeout(function(){
+      var btn=document.getElementById('nextBtn');
+      btn.style.display='inline-block';
+      btn.textContent=(cur>=ROUNDS.length-1)?'🏁 Finish!':'Next ➡';
+    },700);
+  }else{
+    if(ghost){
+      ghost.classList.add('shake');
+      var src=drag.src;
+      setTimeout(function(){ghost.remove();src.style.opacity='1'},500);
+    }else{
+      card.classList.remove('selected');
+      card.classList.add('shake');
+      setTimeout(function(){card.classList.remove('shake')},500);
+    }
+    selected=null;
+  }
+}
+
+/* ---- PARTICLES ---- */
+function spawnParticles(x,y){
+  var layer=document.getElementById('particleLayer');
+  var em=['🌟','⭐','✨','🎉','🎊','💫','🌈','🐾'];
+  for(var i=0;i<28;i++){
+    var p=document.createElement('div');
+    p.className='particle';
+    p.textContent=em[Math.floor(Math.random()*em.length)];
+    p.style.left=x+'px';p.style.top=y+'px';
+    var a=Math.random()*Math.PI*2,d=80+Math.random()*240;
+    var dur=.7+Math.random()*.9;
+    p.style.setProperty('--tx',(Math.cos(a)*d)+'px');
+    p.style.setProperty('--ty',(Math.sin(a)*d)+'px');
+    p.style.setProperty('--dur',dur+'s');
+    p.style.setProperty('--rot',((Math.random()-.5)*720)+'deg');
+    p.style.animationDelay=(Math.random()*.25)+'s';
+    p.style.fontSize=(1.2+Math.random()*1.5)+'rem';
+    layer.appendChild(p);
+    (function(el,t){setTimeout(function(){el.remove()},(t+.5)*1000)})(p,dur);
+  }
+}
+
+/* ---- NEXT / END ---- */
+function nextRound(){
+  if(cur>=ROUNDS.length-1){
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('endScreen').classList.remove('hidden');
+    var s='';for(var i=0;i<score;i++)s+='⭐';
+    document.getElementById('finalStars').textContent=s;
+    return;
+  }
+  cur++;renderRound();
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){var b=document.getElementById('nextBtn');if(b&&b.style.display!=='none')nextRound()}
+});
+</script>
+
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body></html>

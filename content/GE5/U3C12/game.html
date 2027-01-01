@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U3C12 · Game Day — Where does she play …?</title>
+<style>
+  :root{
+    --ink:#3a2a20; --gold:#ffd23f; --good:#2e9e5b;
+    --skyblue:#3f8fe8; --berry:#d6406e; --caramel:#c97b2d; --leaf:#58a85c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(180deg,#8fd3ff 0%,#bfe8ff 55%,#8fce7e 56%,#6db45f 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#a08070;letter-spacing:1px;}
+  #rounds{margin-left:auto;font-size:clamp(12px,1.8vh,16px);font-weight:900;background:#eafaf0;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(58,42,32,.25);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  .tbtn.active{background:#ffe9bd;}
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;min-height:0;position:relative;border:5px solid var(--ink);border-radius:22px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(58,42,32,.25);
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 62%,#8fce7e 63%,#6db45f 100%);}
+  .cloud{position:absolute;top:4%;font-size:clamp(26px,4.6vh,48px);opacity:.9;pointer-events:none;
+    animation:drift 60s linear infinite;}
+  .cloud.c2{top:12%;animation-duration:85s;animation-delay:-30s;font-size:clamp(18px,3.2vh,34px);}
+  @keyframes drift{from{transform:translateX(-15%);}to{transform:translateX(110%);}}
+
+  /* ---------- the venues (5 x 2, top area) ---------- */
+  #venues{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);
+    width:min(98%,150vh);height:60%;display:grid;
+    grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:8px;}
+  .cell{position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;
+    background-color:#fff;background-size:cover;background-position:center center;
+    box-shadow:0 5px 0 rgba(58,42,32,.25);cursor:pointer;transition:transform .12s;}
+  .cell:active{transform:scale(.985);}
+  .cell .rlabel{position:absolute;top:4%;left:50%;z-index:6;
+    transform:translateX(-50%) scale(var(--iscale,0));
+    background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 12px;
+    font-weight:900;font-size:clamp(11px,1.8vh,18px);white-space:nowrap;
+    box-shadow:0 3px 0 rgba(58,42,32,.25);pointer-events:none;}
+  .cell .rlabel.on{animation:labelpop .3s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes labelpop{from{transform:translateX(-50%) scale(.2);}to{transform:translateX(-50%) scale(1);}}
+  .cell .rlabel.indoor{background:#e8f1ff;border-color:#3f6fb5;color:#2c4f85;}
+  .cell.good{animation:goodflash 1s ease;}
+  @keyframes goodflash{0%,100%{box-shadow:0 5px 0 rgba(58,42,32,.25);}
+    30%{box-shadow:0 0 0 6px rgba(46,158,91,.75),0 5px 0 rgba(58,42,32,.25);}}
+  /* mini placed athletes stand on the venue "ground" */
+  .placed{position:absolute;bottom:2%;height:44%;aspect-ratio:1;z-index:5;
+    background-size:contain;background-repeat:no-repeat;background-position:center bottom;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+  .placed.pop{animation:placedpop .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes placedpop{from{transform:scale(.2);}to{transform:scale(1);}}
+
+  /* ---------- athlete podium ---------- */
+  #podium{position:absolute;left:50%;bottom:3%;z-index:40;
+    transform:translateX(-50%) scale(var(--iscale,1));
+    width:min(20%,30vh);aspect-ratio:1;
+    background:#fff;border:5px solid var(--ink);border-radius:20px;
+    box-shadow:0 10px 0 rgba(58,42,32,.3);display:none;}
+  #podium.on{display:block;}
+  #podium.in{animation:podiumpop .45s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes podiumpop{
+    0%{transform:translateX(-50%) scale(.3);}
+    70%{transform:translateX(-50%) scale(1.07);}
+    100%{transform:translateX(-50%) scale(1);}}
+  #podium .bus{position:absolute;top:-22%;left:-14%;font-size:clamp(18px,3.4vh,34px);
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));}
+  #podium img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;pointer-events:none;}
+  #podium.shake{animation:oshake .45s ease;}
+  @keyframes oshake{0%,100%{transform:translateX(-50%);}
+    20%{transform:translateX(calc(-50% - 12px));}40%{transform:translateX(calc(-50% + 12px));}
+    60%{transform:translateX(calc(-50% - 8px));}80%{transform:translateX(calc(-50% + 8px));}}
+
+  /* flying athlete during the run to the venue */
+  .flyer{position:fixed;z-index:500;pointer-events:none;object-fit:contain;
+    transition:all .6s cubic-bezier(.3,.9,.4,1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));}
+
+  /* sideline decoration under the venues */
+  #sideline{position:absolute;left:0;right:0;bottom:0;height:32%;pointer-events:none;}
+
+  /* ---------- banners ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;font-size:clamp(19px,3.2vh,34px);font-weight:900;background:#eafaf0;
+    border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-verb{color:var(--caramel);}
+  .hl-sport{color:var(--skyblue);background:#e0eefe;border-radius:6px;padding:0 5px;}
+  .hl-venue{color:var(--berry);background:#ffe1ec;border-radius:6px;padding:0 5px;}
+  .hl-pron{color:#7a4fd0;}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.3vh,23px);
+    box-shadow:0 6px 0 rgba(58,42,32,.35);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  .gbtn.used{opacity:.55;}
+  .gbtn.off{opacity:.35;pointer-events:none;}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 58%,#8fce7e 59%,#6db45f 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%;max-width:1250px;}
+  .gcell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:72%;aspect-ratio:1;object-fit:contain;}
+  .gcell .cap{font-size:clamp(10px,1.5vh,14px);font-weight:900;text-align:center;line-height:1.15;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 58%,#8fce7e 59%,#6db45f 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:880px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(58,42,32,.25);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#2e9e5b;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b09080;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed var(--caramel);border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(58,42,32,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🏟️ Game Day!<span class="sub">GE5 · U3C12 · WHERE WE PLAY · WHERE DOES SHE PLAY …?</span></div>
+    <div id="rounds">🏅 Matched: <span id="rnum">0</span></div>
+    <button id="namesbtn" class="tbtn" title="Show/hide ALL venue names">🏷 Names</button>
+    <button id="gridbtn" class="tbtn" title="Pick a player yourself">🗂 Players</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage">
+    <div class="cloud">☁️</div>
+    <div class="cloud c2">☁️</div>
+    <div id="venues"></div>
+    <div id="podium">
+      <div class="bus">🚌</div>
+      <img id="objimg" src="" alt="player">
+    </div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="qbtn" class="gbtn">❓ Question<small>ask together</small></button>
+    <button id="abtn" class="gbtn">💬 Answer<small>say it, then check</small></button>
+    <button id="nbtn" class="gbtn">▶ Next player!<small>the bus is back</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick a player!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🏟️ Game <span class="mag">Day!</span></h1>
+    <div class="unit">GE5 · UNIT 3 CLASS 12 · WHERE WE PLAY · WHERE DOES SHE PLAY …?</div>
+    <div class="story">It's Game Day! 🚌 But the team bus dropped all the players in one big pile…<br>
+      A tennis player at the beach?? Grandpa with his ping pong paddle on the golf course??<br>
+      <b>Send every player to a good place to play</b> — some players are happy in MORE than one place! 🏅</div>
+    <div class="howto">
+      <ol>
+        <li>🏟️ Explore the venues — <b>tap one</b> to reveal its name. (🏷 <b>Names</b> shows them all.)</li>
+        <li>🚌 The bus drops off a player — what sport? Say it together: “tennis!”</li>
+        <li>❓ Press <b>Question</b> — everyone asks: “Where does she play tennis?”</li>
+        <li>👆 A student comes and <b>taps a good venue</b> — the player runs there! Wrong place? BOING — try again!</li>
+        <li>💬 Say the sentence, then press <b>Answer</b> — it matches the venue you picked: “She plays chess <b>in the park</b>.” Then ▶ <b>Next</b>!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “Where does <b>he</b> play <b>baseball</b>?” · “Where does <b>she</b> play <b>chess</b>?” · “Where does he <b>run</b>?”</div>
+      <div class="rline">🗣️ “He plays baseball on a <b>baseball field</b>.” · “She plays chess <b>at home</b>.” · “He runs <b>in the park</b>.”</div>
+      <div class="rline">🌟 Many right answers! Chess / checkers → <b>home</b> or the <b>park</b> · ping pong → <b>gym</b> or <b>park</b> · badminton → <b>park</b> or <b>beach</b> · and more!</div>
+      <div class="rline">👀 Watch the little words: <b>on</b> a field / court / course / the beach · <b>in</b> the gym / the park · <b>at</b> home / the ice rink!</div>
+    </div>
+    <div class="tip">💡 Teacher tip: 🏷 <b>Names</b> = reveal/hide all venue names at once · 🗂 <b>Players</b> = pick any player yourself (12 players, fair no-repeat mix) · players stay at their venues — the venues fill up as you play! Follow-up fun: “Is she on a <b>team</b>?” · “Where ELSE can he play checkers?”</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   10 venues · 12 players. U3C12 vocab: baseball, checkers, chess, court,
+   field, gym, team. Review from U3C10: tennis, basketball, soccer,
+   volleyball, badminton, ping pong, golf. hockey = story word.
+   Preposition fun: on a field/court/course/the beach, in the gym/park,
+   at home/the ice rink. */
+const VENUES=[
+  {id:"baseballfield", name:"baseball field", img:"assets/venue-baseball-field.jpg",  phrase:'on a <span class="hl-venue">baseball field</span>'},
+  {id:"tenniscourt",   name:"tennis court",   img:"assets/venue-tennis-court.jpg",    phrase:'on a <span class="hl-venue">tennis court</span>'},
+  {id:"basketballcourt",name:"basketball court",img:"assets/venue-basketball-court.jpg",phrase:'on a <span class="hl-venue">basketball court</span>'},
+  {id:"soccerfield",   name:"soccer field",   img:"assets/venue-soccer-field.jpg",    phrase:'on a <span class="hl-venue">soccer field</span>'},
+  {id:"golfcourse",    name:"golf course",    img:"assets/venue-golf-course.jpg",     phrase:'on a <span class="hl-venue">golf course</span>'},
+  {id:"beach",         name:"beach",          img:"assets/venue-beach.jpg",           phrase:'on the <span class="hl-venue">beach</span>'},
+  {id:"park",          name:"park",           img:"assets/venue-park.jpg",            phrase:'in the <span class="hl-venue">park</span>'},
+  {id:"gym",           name:"gym",            img:"assets/venue-gym.jpg",          indoor:true, phrase:'in the <span class="hl-venue">gym</span>'},
+  {id:"icerink",       name:"ice rink",       img:"assets/venue-ice-rink.jpg",     indoor:true, phrase:'at the <span class="hl-venue">ice rink</span>'},
+  {id:"home",          name:"home",           img:"assets/venue-home.jpg",         indoor:true, phrase:'at <span class="hl-venue">home</span>'}
+];
+const VPHRASE={};VENUES.forEach(v=>VPHRASE[v.id]=v.phrase);
+/* venues: MANY players have more than one correct home — all are accepted,
+   and the answer sentence follows the venue the student actually picked! */
+const PLAYERS=[
+  {id:"baseball",   img:"assets/ath-baseball.png",   sport:"baseball",   pro:"he",  Pro:"He",  venues:["baseballfield"]},
+  {id:"tennis",     img:"assets/ath-tennis.png",     sport:"tennis",     pro:"she", Pro:"She", venues:["tenniscourt"]},
+  {id:"basketball", img:"assets/ath-basketball.png", sport:"basketball", pro:"he",  Pro:"He",  venues:["basketballcourt","gym"]},
+  {id:"soccer",     img:"assets/ath-soccer.png",     sport:"soccer",     pro:"she", Pro:"She", venues:["soccerfield","park"]},
+  {id:"golf",       img:"assets/ath-golf.png",       sport:"golf",       pro:"she", Pro:"She", venues:["golfcourse"]},
+  {id:"volleyball", img:"assets/ath-volleyball.png", sport:"volleyball", pro:"he",  Pro:"He",  venues:["beach","gym"]},
+  {id:"badminton",  img:"assets/ath-badminton.png",  sport:"badminton",  pro:"she", Pro:"She", venues:["park","beach"]},
+  {id:"pingpong",   img:"assets/ath-pingpong.png",   sport:"ping pong",  pro:"he",  Pro:"He",  venues:["gym","park"]},
+  {id:"hockey",     img:"assets/ath-hockey.png",     sport:"hockey",     pro:"she", Pro:"She", venues:["icerink"]},
+  {id:"chess",      img:"assets/ath-chess.png",      sport:"chess",      pro:"he",  Pro:"He",  venues:["home","park"]},
+  {id:"checkers",   img:"assets/ath-checkers.png",   sport:"checkers",   pro:"she", Pro:"She", venues:["home","park"]},
+  {id:"running",    img:"assets/ath-running.png",    sport:"",           pro:"he",  Pro:"He",  venues:["park"], verb:"run", Verb:"runs"}
+];
+
+/* ==================== WeightedPool (Game conventions #1B) ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(PLAYERS.map((_,i)=>i));
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+function sBoing(){tone(500,.3,"sine",.16,0,120);tone(300,.25,"sine",.12,.12,90);}
+function sRun(){tone(500,.45,"sine",.1,0,1500);}
+function sWhistle(){tone(2200,.28,"square",.06,0,2350);tone(2200,.34,"square",.06,.32,2350);}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const venuesEl=$("venues"),podium=$("podium"),objimg=$("objimg"),nbtn=$("nbtn");
+const cellEls={};   /* venue id -> element */
+let cur=null,curVenue=null,qShown=false,aShown=false,started=false,flying=false;
+let matched=0;
+
+function questionOf(p){
+  if(p.verb==="run")return `Where does <span class="hl-pron">${p.pro}</span> <span class="hl-verb">run</span>?`;
+  return `Where does <span class="hl-pron">${p.pro}</span> <span class="hl-verb">play</span> <span class="hl-sport">${p.sport}</span>?`;
+}
+function answerOf(p){
+  const place=VPHRASE[curVenue]||"";
+  if(p.verb==="run")return `<span class="hl-pron">${p.Pro}</span> <span class="hl-verb">runs</span> ${place}.`;
+  return `<span class="hl-pron">${p.Pro}</span> <span class="hl-verb">plays</span> <span class="hl-sport">${p.sport}</span> ${place}.`;
+}
+
+/* ---------- build the venues ---------- */
+VENUES.forEach(v=>{
+  const c=document.createElement("div");
+  c.className="cell";
+  c.style.backgroundImage=`url("${v.img}")`;
+  c.dataset.venue=v.id;
+  const lab=document.createElement("div");
+  lab.className="rlabel"+(v.indoor?" indoor":"");
+  lab.textContent=v.name;
+  c.appendChild(lab);
+  c.addEventListener("click",()=>tapCell(v.id));
+  venuesEl.appendChild(c);
+  cellEls[v.id]=c;
+});
+
+/* ---------- venue name reveal (always available) ---------- */
+function toggleLabel(id,force){
+  const lab=cellEls[id].querySelector(".rlabel");
+  const on=force!==undefined?force:!lab.classList.contains("on");
+  lab.classList.remove("on");
+  if(on){void lab.offsetWidth;lab.classList.add("on");}
+}
+let allNames=false;
+$("namesbtn").addEventListener("click",()=>{
+  allNames=!allNames;
+  $("namesbtn").classList.toggle("active",allNames);
+  VENUES.forEach(v=>toggleLabel(v.id,allNames));
+  sPop(1);
+});
+
+/* ---------- round flow ---------- */
+function nextPlayer(fixedIdx){
+  const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+  cur=PLAYERS[idx];
+  qShown=false;aShown=false;flying=false;
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("qbtn").classList.remove("used");$("abtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+  objimg.src=cur.img;
+  podium.classList.remove("in");void podium.offsetWidth;
+  podium.classList.add("on","in");
+  sPop(2);
+}
+
+/* ---------- tap a venue ---------- */
+function tapCell(id){
+  if(!started||flying)return;
+  /* explore mode: no player waiting -> just reveal the venue name */
+  if(!cur||aShown){toggleLabel(id);sPop(0);return;}
+  const cell=cellEls[id];
+  toggleLabel(id,true);
+  if(cur.venues.includes(id)){deliver(cell,id);}
+  else{
+    /* wrong venue: boing + shake (Bilingo FX plays the fail sound + red flash) */
+    sBoing();
+    cell.classList.add("wrong");
+    podium.classList.remove("shake");void podium.offsetWidth;podium.classList.add("shake");
+    setTimeout(()=>cell.classList.remove("wrong"),650);
+  }
+}
+
+/* ---------- player runs to the venue ---------- */
+function deliver(cell,venueId){
+  flying=true;
+  curVenue=venueId;
+  sRun();
+  const from=objimg.getBoundingClientRect();
+  const to=cell.getBoundingClientRect();
+  const fly=document.createElement("img");
+  fly.src=cur.img;fly.className="flyer";
+  fly.style.left=from.left+"px";fly.style.top=from.top+"px";
+  fly.style.width=from.width+"px";fly.style.height=from.height+"px";
+  document.body.appendChild(fly);
+  podium.classList.remove("on","in");
+  void fly.offsetWidth;
+  /* land standing on the venue's ground */
+  const h=to.height*0.46;
+  fly.style.left=(to.left+to.width*0.5-h/2)+"px";
+  fly.style.top=(to.top+to.height-h*1.06)+"px";
+  fly.style.width=h+"px";fly.style.height=h+"px";
+  setTimeout(()=>{
+    fly.remove();
+    sWhistle();
+    /* park a mini copy at the venue */
+    const mini=document.createElement("div");
+    mini.className="placed pop";
+    mini.style.backgroundImage=`url("${cur.img}")`;
+    const n=cell.querySelectorAll(".placed").length;
+    mini.style.left=(8+(n%4)*22)+"%";
+    mini.style.bottom=(2+Math.floor(n/4)*8)+"%";
+    cell.appendChild(mini);
+    cell.classList.remove("good");void cell.offsetWidth;cell.classList.add("good");
+    burst(50,to.left+to.width/2,to.top+to.height/2,true);
+    matched++;$("rnum").textContent=matched;
+    $("abtn").classList.remove("used");
+    flying=false;
+  },620);
+}
+
+/* ---------- question / answer / next ---------- */
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown||!cur)return;qShown=true;
+  sPop(2);
+  const b=$("qbanner");
+  b.innerHTML="<span>"+questionOf(cur)+"</span>";
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+$("abtn").addEventListener("click",()=>{
+  if(!started||aShown||!cur)return;
+  if(flying||podium.classList.contains("on")){sDenied();return;} /* place the player first! */
+  aShown=true;
+  sYes();burst(80);
+  const b=$("abanner");
+  b.innerHTML="<span>"+answerOf(cur)+"</span>";
+  b.classList.add("on","win");
+  $("abtn").classList.add("used");
+  nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+});
+nbtn.addEventListener("click",()=>{if(aShown)nextPlayer();});
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if(aShown&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();nextPlayer();}
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+(function buildGrid(){
+  const g=$("gridmain");
+  PLAYERS.forEach((p,i)=>{
+    const c=document.createElement("div");c.className="gcell";
+    c.innerHTML=`<img src="${p.img}" alt="${p.sport||"running"}"><div class="cap">${p.sport||"running"}</div>`;
+    c.addEventListener("click",()=>{
+      if(flying)return;
+      sPop(1);
+      /* mark as used so the no-repeat pool stays fair (conventions §11) */
+      pool.last[i]=pool.turn;
+      gridscreen.classList.remove("open");
+      nextPlayer(i);
+    });
+    g.appendChild(c);
+  });
+})();
+$("gridbtn").addEventListener("click",()=>{if(started){sPop(0);gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  VENUES.forEach(v=>{const im=new Image();im.src=v.img;});
+  PLAYERS.forEach(p=>{const im=new Image();im.src=p.img;});
+  nextPlayer();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK (headless screenshots; harmless in class) ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  nextPlayer(1); /* tennis — deterministic state */
+  if(d==="explore"){toggleLabel("tenniscourt",true);podium.classList.remove("on","in");cur=null;}
+  else if(d==="q"){$("qbtn").click();}
+  else if(d==="place"){$("qbtn").click();tapCell("tenniscourt");}
+  else if(d==="a"){$("qbtn").click();tapCell("tenniscourt");setTimeout(()=>$("abtn").click(),750);}
+  else if(d==="multi"){nextPlayer(9);$("qbtn").click();tapCell("park");setTimeout(()=>$("abtn").click(),750);}
+  else if(d==="run"){nextPlayer(11);$("qbtn").click();tapCell("park");setTimeout(()=>$("abtn").click(),750);}
+  else if(d==="grid"){gridscreen.classList.add("open");}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

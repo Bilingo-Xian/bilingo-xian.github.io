@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U2C7 · Action Charades — What are you doing?</title>
+<style>
+  :root{
+    --ink:#2e1a3a; --gold:#ffd23f; --good:#2e9e5b;
+    --stage1:#4a1d5e; --stage2:#2c0f3d; --curtain:#8c1d2f; --curtain2:#6d1424;
+    --red:#e53935; --blue:#1e88e5; --skyblue:#3f8fe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:radial-gradient(120% 120% at 50% 0%,#3d2352 0%,#241233 60%,#170a22 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#8a70a0;letter-spacing:1px;}
+  #rounds{margin-left:auto;font-size:clamp(11px,1.6vh,15px);font-weight:900;background:#f3eaff;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  .tbtn.active{background:#ffe9bd;}
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;min-height:0;position:relative;border:5px solid var(--ink);border-radius:22px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.4);
+    background:
+      radial-gradient(90% 70% at 50% 18%,rgba(255,240,190,.20) 0%,rgba(255,240,190,0) 60%),
+      repeating-linear-gradient(90deg,var(--curtain) 0 46px,var(--curtain2) 46px 92px);}
+  /* stage floor */
+  #floor{position:absolute;left:0;right:0;bottom:0;height:14%;
+    background:linear-gradient(180deg,#7a5230,#5c3b20);border-top:4px solid rgba(0,0,0,.25);}
+  #floor::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 3px,transparent 3px 90px);}
+  /* footlights */
+  #lights{position:absolute;left:0;right:0;bottom:13%;height:10px;display:flex;justify-content:space-around;}
+  #lights i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d6,#ffd23f 60%,#c98f00);
+    box-shadow:0 0 18px 6px rgba(255,210,63,.45);animation:glow 2.6s ease-in-out infinite;}
+  #lights i:nth-child(2n){animation-delay:.6s;}#lights i:nth-child(3n){animation-delay:1.2s;}
+  @keyframes glow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.25);}}
+
+  /* picture card */
+  #picwrap{position:absolute;left:50%;top:47%;width:min(62%,72vh);aspect-ratio:4/3;
+    transform:translate(-50%,-50%) scale(var(--iscale,1)) rotate(var(--rot,-1.5deg));
+    background:#fff;border:6px solid var(--ink);border-radius:20px;padding:10px;
+    box-shadow:0 18px 30px rgba(0,0,0,.5);display:none;}
+  #picwrap.on{display:block;}
+  #picwrap.in{animation:picpop .45s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes picpop{
+    0%{transform:translate(-50%,-50%) scale(calc(var(--iscale,1)*.35)) rotate(var(--rot,-1.5deg));}
+    70%{transform:translate(-50%,-50%) scale(calc(var(--iscale,1)*1.05)) rotate(var(--rot,-1.5deg));}
+    100%{transform:translate(-50%,-50%) scale(var(--iscale,1)) rotate(var(--rot,-1.5deg));}}
+  #picwrap img{width:100%;height:100%;object-fit:cover;border-radius:12px;pointer-events:none;}
+  #picwrap.wiggle{animation:wiggle .7s ease-in-out;}
+  @keyframes wiggle{
+    0%,100%{transform:translate(-50%,-50%) scale(var(--iscale,1)) rotate(var(--rot,-1.5deg));}
+    25%{transform:translate(-50%,-50%) scale(calc(var(--iscale,1)*1.04)) rotate(calc(var(--rot,-1.5deg) - 2.5deg));}
+    60%{transform:translate(-50%,-50%) scale(calc(var(--iscale,1)*1.03)) rotate(calc(var(--rot,-1.5deg) + 2deg));}}
+
+  /* backs-to-TV reminder card */
+  #backscard{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+    background:rgba(20,8,32,.88);border:4px dashed var(--gold);border-radius:24px;
+    padding:2.2vh 4vh;text-align:center;color:#fff;max-width:70%;}
+  #backscard .big{font-size:clamp(34px,7vh,72px);}
+  #backscard .t1{font-size:clamp(17px,3vh,30px);font-weight:900;color:var(--gold);margin-top:6px;}
+  #backscard .t2{font-size:clamp(13px,2vh,20px);font-weight:800;margin-top:6px;color:#e9d9ff;}
+
+  /* timer bar */
+  #timerbar{position:absolute;top:0;left:0;right:0;height:12px;background:rgba(255,255,255,.25);
+    display:none;z-index:40;}
+  #timerbar.on{display:block;}
+  #timerfill{height:100%;width:100%;background:linear-gradient(90deg,#ffd23f,#e53935);}
+  #timeup{position:absolute;top:8%;left:50%;transform:translateX(-50%) scale(var(--iscale,1));z-index:45;
+    display:none;background:#fff;border:4px solid var(--red);color:var(--red);border-radius:999px;
+    font-weight:900;font-size:clamp(15px,2.6vh,26px);padding:6px 22px;box-shadow:0 6px 0 rgba(0,0,0,.35);}
+  #timeup.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes pop{from{transform:translateX(-50%) scale(.7);}to{transform:translateX(-50%) scale(1);}}
+
+  /* ---------- banners ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;background:#eafaf0;border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  #abanner .line{font-size:clamp(19px,3.2vh,34px);font-weight:900;}
+  #abanner .spell{margin-top:2px;font-size:clamp(12px,1.8vh,17px);font-weight:900;color:#8a5a1a;
+    background:#fff3d6;border:2px dashed #c97b2d;border-radius:999px;padding:2px 14px;}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-pro{color:var(--skyblue);background:#e3f0ff;border-radius:6px;padding:0 5px;}
+  .hl-verb{color:#c97b2d;}
+  .hl-ing{color:#d6406e;background:#ffe1ec;border-radius:5px;padding:0 2px;}
+  .hint{color:#8a70a0;font-size:.72em;background:#f3eaff;border-radius:8px;padding:2px 10px;margin-left:10px;}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:8px 18px;font-size:clamp(14px,2.1vh,21px);
+    box-shadow:0 6px 0 rgba(0,0,0,.4);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4);}
+  .gbtn.used{opacity:.55;}
+  .gbtn.off{opacity:.35;pointer-events:none;}
+  #showbtn{background:linear-gradient(180deg,#b06ee8,#7b3fb8);}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:radial-gradient(120% 120% at 50% 0%,#3d2352 0%,#241233 60%,#170a22 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;color:#fff;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%;max-width:1300px;}
+  .gcell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;}
+  .gcell .cap{font-size:clamp(10px,1.5vh,15px);font-weight:900;text-align:center;line-height:1.15;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 120% at 50% 0%,#3d2352 0%,#241233 60%,#170a22 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:860px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(0,0,0,.4);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#7b3fb8;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b090a8;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed #c97b2d;border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(0,0,0,.4);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🎭 Action Charades<span class="sub">GE5 · U2C7 · ON THE PHONE · WHAT ARE YOU DOING?</span></div>
+    <div id="rounds">🎬 <span id="rnum">0</span></div>
+    <button id="timerbtn" class="tbtn" title="30-second timer on/off">⏱ 30s</button>
+    <button id="gridbtn" class="tbtn" title="Pick an action yourself">🗂 Actions</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage">
+    <div id="floor"></div>
+    <div id="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="timerbar"><div id="timerfill"></div></div>
+    <div id="timeup">⏰ Time's up!</div>
+    <div id="backscard">
+      <div class="big">🙈🙈</div>
+      <div class="t1">Guessers — backs to the TV!</div>
+      <div class="t2">No peeking! Teams, get ready to MIME! 🤫</div>
+    </div>
+    <div id="picwrap"><img id="pic" src="" alt="action"></div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="showbtn" class="gbtn">🎬 Show the action!<small>guessers, no peeking!</small></button>
+    <button id="qbtn" class="gbtn">❓ Question<small>mime, then ask!</small></button>
+    <button id="abtn" class="gbtn">✅ Reveal<small>the sentence</small></button>
+    <button id="nbtn" class="gbtn">▶ Next action!<small>new guessers?</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick an action!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🎭 Action <span class="mag">Charades</span></h1>
+    <div class="unit">GE5 · UNIT 2 CLASS 7 · ON THE PHONE · WHAT ARE YOU DOING?</div>
+    <div class="story">Two guessers sit with their <b>backs to the TV</b>. An action appears on the screen…<br>
+      Their teams must <b>mime it</b>! Which guesser will say the sentence first? 🏁</div>
+    <div class="howto">
+      <ol>
+        <li>🙈 Two guessers turn their <b>backs to the TV</b> — no peeking!</li>
+        <li>🎬 Press <b>Show the action</b> — the picture pops up on the big screen.</li>
+        <li>🎭 Teams <b>mime the action</b> — big, silly, fast!</li>
+        <li>❓ Press <b>Question</b> — everyone asks: “What are you doing?”</li>
+        <li>🗣️ First guesser to answer “I'm …-ing!” wins the round — award points your usual way!</li>
+        <li>✅ Press <b>Reveal</b> — read the sentence together. Then ▶ <b>Next action</b>!</li>
+        <li>🙈 The <b>Hide</b> button covers the picture again — handy while guessers swap places!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURE</div>
+      <div class="rline">❓ “What are <b>you</b> doing?”</div>
+      <div class="rline">🗣️ “I'm <b>writing</b> a letter.” · “I'm <b>shopping</b>.”</div>
+      <div class="rline">🌟 Spelling watch: bake → bak<span style="color:#d6406e;">ing</span> · shop → shop<span style="color:#d6406e;">ping</span> · mop → mop<span style="color:#d6406e;">ping</span></div>
+    </div>
+    <div class="tip">💡 Teacher tip: ⏱ adds a 30-second timer · 🗂 <b>Actions</b> = pick any picture yourself (12 actions, fair no-repeat mix).</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   12 actions: U2C7 lesson verbs (bake, call→talk on the phone, homework,
+   housework, letter, radio) + review actions from U2C6–U2C8.
+   spell: optional spelling-watch chip text (drop -e / double letter). */
+const ACTIONS=[
+  {id:"baking",   img:"assets/baking-cookies.jpg",       cap:"bake cookies",        stem:"bake",             verbHtml:'<span class="hl-verb">bak<span class="hl-ing">ing</span></span>',            rest:"cookies",        spell:"✏️ bake → baking (bye-bye, e!)"},
+  {id:"housework",img:"assets/doing-housework.jpg",      cap:"do housework",        stem:"do",               verbHtml:'<span class="hl-verb">do<span class="hl-ing">ing</span></span>',             rest:"housework"},
+  {id:"banana",   img:"assets/eating-a-banana.jpg",      cap:"eat a banana",        stem:"eat",              verbHtml:'<span class="hl-verb">eat<span class="hl-ing">ing</span></span>',            rest:"a banana"},
+  {id:"icecream", img:"assets/eating-ice-cream.jpg",     cap:"eat ice cream",       stem:"eat",              verbHtml:'<span class="hl-verb">eat<span class="hl-ing">ing</span></span>',            rest:"ice cream"},
+  {id:"radio",    img:"assets/listening-to-the-radio.jpg",cap:"listen to the radio",stem:"listen",           verbHtml:'<span class="hl-verb">listen<span class="hl-ing">ing</span></span>',         rest:"to the radio"},
+  {id:"mopping",  img:"assets/mopping-the-floor.jpg",    cap:"mop the floor",       stem:"mop",              verbHtml:'<span class="hl-verb">mop<span class="hl-ing">ping</span></span>',           rest:"the floor",      spell:"✏️ mop → mopping (double p!)"},
+  {id:"planting", img:"assets/planting-flowers.jpg",     cap:"plant flowers",       stem:"plant",            verbHtml:'<span class="hl-verb">plant<span class="hl-ing">ing</span></span>',          rest:"flowers"},
+  {id:"hamster",  img:"assets/playing-with-a-hamster.jpg",cap:"play with a hamster",stem:"play",             verbHtml:'<span class="hl-verb">play<span class="hl-ing">ing</span></span>',           rest:"with a hamster"},
+  {id:"shopping", img:"assets/shopping.jpg",             cap:"shop",                stem:"shop",             verbHtml:'<span class="hl-verb">shop<span class="hl-ing">ping</span></span>',          rest:"",               spell:"✏️ shop → shopping (double p!)"},
+  {id:"homework", img:"assets/doing-homework.jpg",       cap:"do homework",         stem:"do",               verbHtml:'<span class="hl-verb">do<span class="hl-ing">ing</span></span>',             rest:"my homework"},
+  {id:"letter",   img:"assets/writing-a-letter.jpg",     cap:"write a letter",      stem:"write",            verbHtml:'<span class="hl-verb">writ<span class="hl-ing">ing</span></span>',           rest:"a letter",       spell:"✏️ write → writing (bye-bye, e!)"},
+  {id:"phone",    img:"assets/talking-on-the-phone.jpg", cap:"talk on the phone",   stem:"talk",             verbHtml:'<span class="hl-verb">talk<span class="hl-ing">ing</span></span>',           rest:"on the phone"}
+];
+
+/* ==================== WeightedPool (Game conventions #1B) ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(ACTIONS.map((_,i)=>i));
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sTada(){tone(300,.5,"sawtooth",.08,0,900);tone(1046.5,.35,"triangle",.16,.4);}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+function sTick(){tone(880,.05,"sine",.07);}
+function sTimeUp(){[880,660,440].forEach((f,i)=>tone(f,.22,"square",.12,i*.14));}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const picwrap=$("picwrap"),pic=$("pic"),backscard=$("backscard"),nbtn=$("nbtn");
+let cur=null,visible=false,revealed=false,qShown=false,aShown=false,started=false;
+let rounds=0;
+let timerOn=false,timerInt=null,timeLeft=0,timerStarted=false;
+
+function questionOf(a){
+  return `What are <span class="hl-pro">you</span> do<span class="hl-ing">ing</span>?`;
+}
+function answerOf(a){
+  return `I'm ${a.verbHtml}${a.rest?" "+a.rest:""}.`;
+}
+
+/* ==================== ROUND FLOW ==================== */
+function nextRound(fixedIdx){
+  stopTimer();
+  const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+  cur=ACTIONS[idx];
+  visible=false;revealed=false;qShown=false;aShown=false;timerStarted=false;
+  rounds++;$("rnum").textContent=rounds;
+  picwrap.classList.remove("on","in","wiggle");
+  backscard.style.display="block";
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("timeup").classList.remove("on");
+  setShowBtn(false);
+  $("showbtn").classList.remove("used");
+  $("qbtn").classList.remove("used");
+  $("abtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+}
+
+/* Show <-> Hide toggle: teacher can cover the picture while guessers swap */
+function setShowBtn(isHide){
+  $("showbtn").innerHTML=isHide
+    ?"🙈 Hide the action<small>cover it up!</small>"
+    :"🎬 Show the action!<small>guessers, no peeking!</small>";
+}
+function showPic(){
+  visible=true;revealed=true;
+  pic.src=cur.img;
+  backscard.style.display="none";
+  picwrap.style.setProperty("--rot",((Math.random()*5)-2.5).toFixed(1)+"deg");
+  picwrap.classList.remove("in");void picwrap.offsetWidth;
+  picwrap.classList.add("on","in");
+  sTada();
+  setShowBtn(true);
+  if(timerOn&&!timerStarted){timerStarted=true;startTimer();}
+}
+function hidePic(){
+  visible=false;
+  picwrap.classList.remove("on","in");
+  backscard.style.display="block";
+  sPop(0);
+  setShowBtn(false);
+}
+$("showbtn").addEventListener("click",()=>{
+  if(!started)return;
+  if(visible)hidePic();else showPic();
+});
+
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown)return;qShown=true;
+  sPop(2);
+  const b=$("qbanner");
+  b.innerHTML="<span>"+questionOf(cur)+"</span>";
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+
+$("abtn").addEventListener("click",()=>{
+  if(!started||aShown)return;
+  if(!revealed){sDenied();return;}
+  aShown=true;
+  stopTimer();$("timeup").classList.remove("on");
+  sYes();burst(80);
+  const b=$("abanner");
+  b.innerHTML=`<div class="line">${answerOf(cur)}</div>`
+            +(cur.spell?`<div class="spell">${cur.spell}</div>`:"");
+  b.classList.add("on","win");
+  $("abtn").classList.add("used");
+  nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+  setTimeout(()=>{picwrap.classList.remove("wiggle");void picwrap.offsetWidth;picwrap.classList.add("wiggle");},150);
+});
+nbtn.addEventListener("click",()=>{if(aShown)nextRound();});
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if(aShown&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();nextRound();}
+});
+
+/* ---- optional 30-second timer ---- */
+function startTimer(){
+  stopTimer();
+  const bar=$("timerbar"),fill=$("timerfill");
+  bar.classList.add("on");
+  fill.style.transition="none";fill.style.width="100%";
+  void fill.offsetWidth;
+  fill.style.transition="width 30s linear";fill.style.width="0%";
+  timeLeft=30;
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    if(timeLeft<=5&&timeLeft>0)sTick();
+    if(timeLeft<=0){
+      stopTimer();sTimeUp();
+      $("timeup").classList.remove("on");void $("timeup").offsetWidth;
+      $("timeup").classList.add("on");
+    }
+  },1000);
+}
+function stopTimer(){
+  clearInterval(timerInt);timerInt=null;
+  $("timerbar").classList.remove("on");
+}
+$("timerbtn").addEventListener("click",()=>{
+  timerOn=!timerOn;
+  $("timerbtn").classList.toggle("active",timerOn);
+  sPop(1);
+  if(timerOn&&revealed&&!aShown){timerStarted=true;startTimer();}
+  if(!timerOn){stopTimer();$("timeup").classList.remove("on");}
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+(function buildGrid(){
+  const g=$("gridmain");
+  ACTIONS.forEach((a,i)=>{
+    const c=document.createElement("div");c.className="gcell";
+    c.innerHTML=`<img src="${a.img}" alt="${a.cap}"><div class="cap">${a.cap}</div>`;
+    c.addEventListener("click",()=>{
+      sPop(1);
+      /* mark as used so the no-repeat pool stays fair (conventions §11) */
+      pool.last[i]=pool.turn;
+      gridscreen.classList.remove("open");
+      nextRound(i);
+    });
+    g.appendChild(c);
+  });
+})();
+$("gridbtn").addEventListener("click",()=>{if(started){sPop(0);gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  ACTIONS.forEach(a=>{const im=new Image();im.src=a.img;});
+  nextRound();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK (headless screenshots; harmless in class) ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  nextRound(10); /* writing a letter — deterministic state */
+  if(d==="show"){$("showbtn").click();}
+  else if(d==="hide"){$("showbtn").click();$("showbtn").click();}
+  else if(d==="q"){$("showbtn").click();$("qbtn").click();}
+  else if(d==="a"){$("showbtn").click();$("qbtn").click();$("abtn").click();}
+  else if(d==="timer"){$("timerbtn").click();$("showbtn").click();}
+  else if(d==="grid"){gridscreen.classList.add("open");}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+Vacation Scene Questions — teacher bank (GE5 U3C9)
+Target: “Are you …ing?” — “Yes, I am. / No, I'm not.”
+Flow: show a scene on the board → ask about a character (“Look at the girl!
+Are you building a sandcastle?” — “Yes, I am!”) → students invent their own
+questions about the picture and quiz each other.
+
+────────────────────────────────────────────
+01 · Beach (vacation-01-beach.png)
+  – Are you building a sandcastle? (girl, left) → Yes, I am.
+  – Are you swimming? (boy in the sea) → Yes, I am.
+  – Are you reading a book? (mum under the umbrella) → Yes, I am.
+  – Are you drinking juice? (dad) → Yes, I am.
+  – Trap: Is the boy building a sandcastle? → No, he isn't! He's swimming!
+
+02 · Park picnic (vacation-02-park-picnic.png)
+  – Are you playing badminton? (two kids) → Yes, we are!
+  – Are you cooking? (dad at the barbecue) → Yes, I am.
+  – Are you flying a kite? (boy, right) → Yes, I am.
+  – Are you drinking juice? (girl at the table) → Yes, I am.
+
+03 · Camping (vacation-03-camping.png)
+  – Are you putting up a tent? (two kids) → Yes, we are!
+  – Are you fishing? (boy by the lake) → Yes, I am.
+  – Are you taking photos? (girl with the camera) → Yes, I am.
+
+04 · Snow (vacation-04-snow.png)
+  – Are you making a snowman? (two kids) → Yes, we are!
+  – Are you skiing? (boy on the hill) → Yes, I am.
+  – Are you drinking hot chocolate? (girl at the lodge) → Yes, I am.
+
+05 · Water park (vacation-05-pool.png)
+  – Are you going down the slide? (boy) → Yes, I am.
+  – Are you swimming? (kids in the pool) → Yes, we are!
+  – Are you eating ice cream? (girl on the sun chair) → Yes, I am.
+
+06 · Zoo (vacation-06-zoo.png)
+  – Are you watching the giraffe? (kids) → Yes, we are!
+  – Are you taking photos? (boy with the camera) → Yes, I am.
+  – Are you eating a sandwich? (girl on the bench) → Yes, I am.
+
+Tip: the “trap” questions (asking the wrong action about a character)
+force the “No, I'm not. / No, he isn't!” answer — way more fun.

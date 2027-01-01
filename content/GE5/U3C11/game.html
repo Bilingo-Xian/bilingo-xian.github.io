@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U3C11 · Room Rescue — Where do you use a …?</title>
+<style>
+  :root{
+    --ink:#3a2a20; --gold:#ffd23f; --good:#2e9e5b;
+    --skyblue:#3f8fe8; --berry:#d6406e; --caramel:#c97b2d; --leaf:#58a85c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:linear-gradient(180deg,#8fd3ff 0%,#bfe8ff 55%,#8fce7e 56%,#6db45f 100%);
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#a08070;letter-spacing:1px;}
+  #rounds{margin-left:auto;font-size:clamp(12px,1.8vh,16px);font-weight:900;background:#eafaf0;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(58,42,32,.25);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  .tbtn.active{background:#ffe9bd;}
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;min-height:0;position:relative;border:5px solid var(--ink);border-radius:22px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(58,42,32,.25);
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 58%,#8fce7e 59%,#6db45f 100%);}
+  /* lazy drifting cloud — ambient juice */
+  .cloud{position:absolute;top:6%;font-size:clamp(28px,5vh,52px);opacity:.9;pointer-events:none;
+    animation:drift 60s linear infinite;}
+  .cloud.c2{top:16%;animation-duration:85s;animation-delay:-30s;font-size:clamp(20px,3.6vh,38px);}
+  @keyframes drift{from{transform:translateX(-15%);}to{transform:translateX(110%);}}
+
+  /* ---------- the house ---------- */
+  #house{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);
+    width:min(76%,128vh);height:80%;display:grid;
+    grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:7px;}
+  .cell{position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;
+    background-color:#fff;background-size:cover;background-position:center center;
+    box-shadow:0 5px 0 rgba(58,42,32,.25);cursor:pointer;transition:transform .12s;}
+  .cell:active{transform:scale(.985);}
+  .cell.down{background-size:auto 126%;background-position:center bottom;} /* cut the baked-in roof of ground floors */
+  .cell .rlabel{position:absolute;top:5%;left:50%;z-index:6;
+    transform:translateX(-50%) scale(var(--iscale,0));
+    background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 14px;
+    font-weight:900;font-size:clamp(12px,1.9vh,19px);white-space:nowrap;
+    box-shadow:0 3px 0 rgba(58,42,32,.25);pointer-events:none;}
+  .cell .rlabel.on{animation:labelpop .3s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes labelpop{from{transform:translateX(-50%) scale(.2);}to{transform:translateX(-50%) scale(1);}}
+  .cell .rlabel.out{background:#e5f7e0;border-color:#3d7a3a;color:#2c5e29;}
+  .cell.good{animation:goodflash 1s ease;}
+  @keyframes goodflash{0%,100%{box-shadow:0 5px 0 rgba(58,42,32,.25);}
+    30%{box-shadow:0 0 0 6px rgba(46,158,91,.75),0 5px 0 rgba(58,42,32,.25);}}
+  .cell.dim{filter:saturate(.55) brightness(.92);}
+  /* mini placed objects live along the cell floor */
+  .placed{position:absolute;bottom:3%;width:17%;aspect-ratio:1;z-index:5;
+    background-size:contain;background-repeat:no-repeat;background-position:center bottom;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+  .placed.pop{animation:placedpop .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes placedpop{from{transform:scale(.2);}to{transform:scale(1);}}
+
+  /* ---------- object podium ---------- */
+  #podium{position:absolute;left:50%;bottom:2.5%;z-index:40;
+    transform:translateX(-50%) scale(var(--iscale,1));
+    width:min(21%,24vh);aspect-ratio:1;
+    background:#fff;border:5px solid var(--ink);border-radius:20px;
+    box-shadow:0 10px 0 rgba(58,42,32,.3);display:none;}
+  #podium.on{display:block;}
+  #podium.in{animation:podiumpop .45s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes podiumpop{
+    0%{transform:translateX(-50%) scale(.3);}
+    70%{transform:translateX(-50%) scale(1.07);}
+    100%{transform:translateX(-50%) scale(1);}}
+  #podium img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;pointer-events:none;}
+  #podium.shake{animation:oshake .45s ease;}
+  @keyframes oshake{0%,100%{transform:translateX(-50%);}
+    20%{transform:translateX(calc(-50% - 12px));}40%{transform:translateX(calc(-50% + 12px));}
+    60%{transform:translateX(calc(-50% - 8px));}80%{transform:translateX(calc(-50% + 8px));}}
+
+  /* flying clone during delivery */
+  .flyer{position:fixed;z-index:500;pointer-events:none;object-fit:contain;
+    transition:all .55s cubic-bezier(.3,.9,.4,1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));}
+
+  /* ---------- GIANT delivery truck ---------- */
+  #bigtruck{position:fixed;z-index:600;top:56%;left:-40%;pointer-events:none;display:none;
+    font-size:clamp(90px,24vh,260px);line-height:1;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));}
+  #bigtruck.flip{transform:translate(-50%,-50%) scaleX(-1);}
+  #bigtruck.drive{transition:left 1.15s cubic-bezier(.55,.06,.45,1);}
+  #bigtruck.bob{animation:truckbob .5s ease-in-out infinite;}
+  @keyframes truckbob{0%,100%{margin-top:0;}50%{margin-top:-1.2vh;}}
+
+  /* ---------- banners ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;font-size:clamp(19px,3.2vh,34px);font-weight:900;background:#eafaf0;
+    border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-verb{color:var(--caramel);}
+  .hl-room{color:var(--berry);background:#ffe1ec;border-radius:6px;padding:0 5px;}
+  .hl-out{color:#2c5e29;background:#e5f7e0;border-radius:6px;padding:0 5px;}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.3vh,23px);
+    box-shadow:0 6px 0 rgba(58,42,32,.35);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+  .gbtn.used{opacity:.55;}
+  .gbtn.off{opacity:.35;pointer-events:none;}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #nbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);display:none;}
+  #nbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 58%,#8fce7e 59%,#6db45f 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%;max-width:1250px;}
+  .gcell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(58,42,32,.25);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:72%;aspect-ratio:1;object-fit:contain;}
+  .gcell .cap{font-size:clamp(10px,1.5vh,14px);font-weight:900;text-align:center;line-height:1.15;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#8fd3ff 0%,#c9ecff 58%,#8fce7e 59%,#6db45f 100%);
+    padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:880px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(58,42,32,.25);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#2e9e5b;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b09080;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed var(--caramel);border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(58,42,32,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(58,42,32,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🏠 Room Rescue<span class="sub">GE5 · U3C11 · INSIDE AND OUTSIDE · WHERE DO YOU USE A …?</span></div>
+    <div id="rounds">📦 Delivered: <span id="rnum">0</span></div>
+    <button id="namesbtn" class="tbtn" title="Show/hide ALL room names">🏷 Names</button>
+    <button id="gridbtn" class="tbtn" title="Pick an object yourself">🗂 Objects</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="stage">
+    <div class="cloud">☁️</div>
+    <div class="cloud c2">☁️</div>
+    <div id="house"></div>
+    <div id="podium">
+      <img id="objimg" src="" alt="object">
+    </div>
+    <div id="bigtruck">🚚</div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="qbtn" class="gbtn">❓ Question<small>ask together</small></button>
+    <button id="abtn" class="gbtn">💬 Answer<small>say it, then check</small></button>
+    <button id="nbtn" class="gbtn">▶ Next object!<small>new delivery</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick an object!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🏠 Room <span class="mag">Rescue</span></h1>
+    <div class="unit">GE5 · UNIT 3 CLASS 11 · INSIDE AND OUTSIDE · WHERE DO YOU USE A …?</div>
+    <div class="story">Oh no — the delivery truck 🚚 mixed everything up!<br>
+      A towel in the kitchen?? A fridge in the bedroom??<br>
+      <b>Put every object back in its room</b> — and watch out: some things live <b>outside</b>! 🌳</div>
+    <div class="howto">
+      <ol>
+        <li>🏠 Explore the house — <b>tap a room</b> to reveal its name. (🏷 <b>Names</b> shows them all.)</li>
+        <li>🚚 A <b>giant delivery truck</b> drives in, stops… and DROPS an object! What is it? Name it together.</li>
+        <li>❓ Press <b>Question</b> — everyone asks: “Where do you use a …?”</li>
+        <li>👆 A student comes and <b>taps the right room</b> — the object flies home! Wrong room? BOING — try again!</li>
+        <li>💬 Say the sentence, then press <b>Answer</b>: “I use a towel in the bathroom.” Then ▶ <b>Next</b>!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “Where do you use <b>a computer</b>?” · “Where do you use <b>soap</b>?”</div>
+      <div class="rline">🗣️ “I use a computer in the <b>study</b>.” · “I use soap in the <b>bathroom</b>.”</div>
+      <div class="rline">🌟 Trick answers: “I use a ball <b>outside</b>.” · “I use a swimsuit in the <b>swimming pool</b>!”</div>
+    </div>
+    <div class="tip">💡 Teacher tip: 🏷 <b>Names</b> = reveal/hide all room names at once · 🗂 <b>Objects</b> = pick any object yourself (12 objects, fair no-repeat mix) · objects stay in their rooms — the house fills up as you play!</div>
+    <div class="btns"><button id="startbtn">▶ Start!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   6 zones: 5 rooms inside + the garden (outside).
+   12 objects — 2 per zone. U3C11 vocab: inside, outside, soap, study,
+   swimming pool, telephone, towel, use. soap = uncountable (no "a"). */
+const ROOMS=[
+  {id:"bedroom",    name:"bedroom",      img:"assets/room-bedroom.jpg",     floor:"up"},
+  {id:"bathroom",   name:"bathroom",     img:"assets/room-bathroom.jpg",    floor:"up"},
+  {id:"study",      name:"study",        img:"assets/room-study.jpg",       floor:"up"},
+  {id:"kitchen",    name:"kitchen",      img:"assets/room-kitchen.jpg",     floor:"down"},
+  {id:"livingroom", name:"living room",  img:"assets/room-living-room.jpg", floor:"down"},
+  {id:"outside",    name:"outside 🌳",   img:"assets/garden-pool.jpg",      floor:"down", outside:true}
+];
+const OBJECTS=[
+  {id:"soap",     img:"assets/obj-soap.png",      qWord:"soap",         aWord:"soap",         room:"bathroom",   phrase:'in the <span class="hl-room">bathroom</span>'},
+  {id:"towel",    img:"assets/obj-towel.png",     qWord:"a towel",      aWord:"a towel",      room:"bathroom",   phrase:'in the <span class="hl-room">bathroom</span>'},
+  {id:"telephone",img:"assets/obj-telephone.png", qWord:"a telephone",  aWord:"a telephone",  room:"livingroom", phrase:'in the <span class="hl-room">living room</span>'},
+  {id:"tv",       img:"assets/obj-tv.png",        qWord:"a TV",         aWord:"a TV",         room:"livingroom", phrase:'in the <span class="hl-room">living room</span>'},
+  {id:"computer", img:"assets/obj-computer.png",  qWord:"a computer",   aWord:"a computer",   room:"study",      phrase:'in the <span class="hl-room">study</span>'},
+  {id:"book",     img:"assets/obj-book.png",      qWord:"a book",       aWord:"a book",       room:"study",      phrase:'in the <span class="hl-room">study</span>'},
+  {id:"pillow",   img:"assets/obj-pillow.png",    qWord:"a pillow",     aWord:"a pillow",     room:"bedroom",    phrase:'in the <span class="hl-room">bedroom</span>'},
+  {id:"bed",      img:"assets/obj-bed.png",       qWord:"a bed",        aWord:"a bed",        room:"bedroom",    phrase:'in the <span class="hl-room">bedroom</span>'},
+  {id:"fridge",   img:"assets/obj-fridge.png",    qWord:"a fridge",     aWord:"a fridge",     room:"kitchen",    phrase:'in the <span class="hl-room">kitchen</span>'},
+  {id:"plate",    img:"assets/obj-plate.png",     qWord:"a plate",      aWord:"a plate",      room:"kitchen",    phrase:'in the <span class="hl-room">kitchen</span>'},
+  {id:"ball",     img:"assets/obj-ball.png",      qWord:"a ball",       aWord:"a ball",       room:"outside",    phrase:'<span class="hl-out">outside</span>'},
+  {id:"swimsuit", img:"assets/obj-swimsuit.png",  qWord:"a swimsuit",   aWord:"a swimsuit",   room:"outside",    phrase:'in the <span class="hl-out">swimming pool</span>'}
+];
+
+/* ==================== WeightedPool (Game conventions #1B) ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(OBJECTS.map((_,i)=>i));
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sDenied(){tone(200,.15,"sawtooth",.1);}
+function sBoing(){tone(500,.3,"sine",.16,0,120);tone(300,.25,"sine",.12,.12,90);}
+function sFly(){tone(600,.4,"sine",.1,0,1400);}
+function sDing(){tone(987.77,.16,"triangle",.16);tone(1318.5,.24,"triangle",.16,.1);}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const house=$("house"),podium=$("podium"),objimg=$("objimg"),nbtn=$("nbtn");
+const cellEls={};   /* room id -> element */
+let cur=null,qShown=false,aShown=false,started=false,flying=false;
+let delivered=0;
+
+function questionOf(o){return `Where do you <span class="hl-verb">use</span> ${o.qWord}?`;}
+function answerOf(o){return `I <span class="hl-verb">use</span> ${o.aWord} ${o.phrase}.`;}
+
+/* ---------- build the house ---------- */
+ROOMS.forEach(r=>{
+  const c=document.createElement("div");
+  c.className="cell"+(r.floor==="down"?" down":"");
+  c.style.backgroundImage=`url("${r.img}")`;
+  c.dataset.room=r.id;
+  const lab=document.createElement("div");
+  lab.className="rlabel"+(r.outside?" out":"");
+  lab.textContent=r.name;
+  c.appendChild(lab);
+  c.addEventListener("click",()=>tapCell(r.id));
+  house.appendChild(c);
+  cellEls[r.id]=c;
+});
+
+/* ---------- room name reveal (always available) ---------- */
+function toggleLabel(id,force){
+  const lab=cellEls[id].querySelector(".rlabel");
+  const on=force!==undefined?force:!lab.classList.contains("on");
+  lab.classList.remove("on");
+  if(on){void lab.offsetWidth;lab.classList.add("on");}
+}
+let allNames=false;
+$("namesbtn").addEventListener("click",()=>{
+  allNames=!allNames;
+  $("namesbtn").classList.toggle("active",allNames);
+  ROOMS.forEach(r=>toggleLabel(r.id,allNames));
+  sPop(1);
+});
+
+/* ---------- round flow ---------- */
+/* GIANT truck delivery: drives in from one side, stops center,
+   drops the object on the podium, drives off the other side. */
+let FAST=false; /* demo mode: skip the truck animation */
+function truckDelivery(drop){
+  const t=$("bigtruck");
+  if(FAST){drop();return;}
+  const leftToRight=Math.random()<0.5;
+  t.classList.toggle("flip",leftToRight); /* 🚚 faces left natively */
+  t.classList.remove("drive","bob");
+  t.style.left=leftToRight?"-40%":"140%";
+  t.style.display="block";
+  void t.offsetWidth;
+  t.classList.add("drive","bob");
+  sFly();
+  t.style.left="50%";
+  setTimeout(()=>{                    /* arrived — drop the cargo! */
+    drop();
+    sDing();
+    setTimeout(()=>{                  /* drive off the other side */
+      sFly();
+      t.style.left=leftToRight?"140%":"-40%";
+      setTimeout(()=>{t.style.display="none";t.classList.remove("drive","bob");},1250);
+    },700);
+  },1200);
+}
+
+function nextObject(fixedIdx){
+  const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+  cur=OBJECTS[idx];
+  qShown=false;aShown=false;flying=true;   /* locked until the truck leaves */
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("qbtn").classList.remove("used");$("abtn").classList.remove("used");
+  nbtn.style.display="none";nbtn.classList.remove("pulse");
+  objimg.src=cur.img;
+  podium.classList.remove("on","in");   /* hidden until the truck drops the cargo */
+  truckDelivery(()=>{
+    podium.classList.remove("in");void podium.offsetWidth;
+    podium.classList.add("on","in");
+    sPop(2);
+    flying=false;
+  });
+}
+
+/* ---------- tap a room ---------- */
+function tapCell(id){
+  if(!started||flying)return;
+  /* explore mode: no object waiting -> just reveal the room name */
+  if(!cur||aShown){toggleLabel(id);sPop(0);return;}
+  const cell=cellEls[id];
+  toggleLabel(id,true);
+  if(id===cur.room){deliver(cell);}
+  else{
+    /* wrong room: boing + shake (Bilingo FX plays the fail sound + red flash) */
+    sBoing();
+    cell.classList.add("wrong");
+    podium.classList.remove("shake");void podium.offsetWidth;podium.classList.add("shake");
+    setTimeout(()=>cell.classList.remove("wrong"),650);
+  }
+}
+
+/* ---------- object flies home ---------- */
+function deliver(cell){
+  flying=true;
+  sFly();
+  const from=objimg.getBoundingClientRect();
+  const to=cell.getBoundingClientRect();
+  const fly=document.createElement("img");
+  fly.src=cur.img;fly.className="flyer";
+  fly.style.left=from.left+"px";fly.style.top=from.top+"px";
+  fly.style.width=from.width+"px";fly.style.height=from.height+"px";
+  document.body.appendChild(fly);
+  podium.classList.remove("on","in");
+  void fly.offsetWidth;
+  /* land in the cell's lower area */
+  const w=to.width*0.34;
+  fly.style.left=(to.left+to.width*0.5-w/2)+"px";
+  fly.style.top=(to.top+to.height*0.62-w/2)+"px";
+  fly.style.width=w+"px";fly.style.height=w+"px";
+  setTimeout(()=>{
+    fly.remove();
+    sDing();
+    /* park a mini copy on the room's floor */
+    const mini=document.createElement("div");
+    mini.className="placed pop";
+    mini.style.backgroundImage=`url("${cur.img}")`;
+    const n=cell.querySelectorAll(".placed").length;
+    mini.style.left=(6+(n%5)*18)+"%";
+    mini.style.bottom=(3+Math.floor(n/5)*16)+"%";
+    cell.appendChild(mini);
+    cell.classList.remove("good");void cell.offsetWidth;cell.classList.add("good");
+    burst(50,to.left+to.width/2,to.top+to.height/2,true);
+    delivered++;$("rnum").textContent=delivered;
+    $("abtn").classList.remove("used");
+    flying=false;
+  },580);
+}
+
+/* ---------- question / answer / next ---------- */
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown||!cur)return;qShown=true;
+  sPop(2);
+  const b=$("qbanner");
+  b.innerHTML="<span>"+questionOf(cur)+"</span>";
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+$("abtn").addEventListener("click",()=>{
+  if(!started||aShown||!cur)return;
+  if(flying||podium.classList.contains("on")){sDenied();return;} /* place it first! */
+  aShown=true;
+  sYes();burst(80);
+  const b=$("abanner");
+  b.innerHTML="<span>"+answerOf(cur)+"</span>";
+  b.classList.add("on","win");
+  $("abtn").classList.add("used");
+  nbtn.style.display="inline-block";nbtn.classList.add("pulse");
+});
+nbtn.addEventListener("click",()=>{if(aShown)nextObject();});
+addEventListener("keydown",e=>{
+  if(!started)return;
+  if(aShown&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();nextObject();}
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+(function buildGrid(){
+  const g=$("gridmain");
+  OBJECTS.forEach((o,i)=>{
+    const c=document.createElement("div");c.className="gcell";
+    c.innerHTML=`<img src="${o.img}" alt="${o.qWord}"><div class="cap">${o.qWord}</div>`;
+    c.addEventListener("click",()=>{
+      if(flying)return;
+      sPop(1);
+      /* mark as used so the no-repeat pool stays fair (conventions §11) */
+      pool.last[i]=pool.turn;
+      gridscreen.classList.remove("open");
+      nextObject(i);
+    });
+    g.appendChild(c);
+  });
+})();
+$("gridbtn").addEventListener("click",()=>{if(started){sPop(0);gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  ROOMS.forEach(r=>{const im=new Image();im.src=r.img;});
+  OBJECTS.forEach(o=>{const im=new Image();im.src=o.img;});
+  nextObject();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK (headless screenshots; harmless in class) ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  FAST=true;
+  beginGame();
+  nextObject(1); /* a towel — deterministic state */
+  if(d==="truck"){FAST=false;nextObject(2);return;} /* watch the giant truck */
+  if(d==="explore"){toggleLabel("bathroom",true);podium.classList.remove("on","in");cur=null;}
+  else if(d==="q"){$("qbtn").click();}
+  else if(d==="place"){$("qbtn").click();tapCell("bathroom");}
+  else if(d==="a"){$("qbtn").click();tapCell("bathroom");setTimeout(()=>$("abtn").click(),700);}
+  else if(d==="grid"){gridscreen.classList.add("open");}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

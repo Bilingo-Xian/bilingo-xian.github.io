@@ -118,21 +118,12 @@
 </div>
 
 <script>
-/* === SOUND KIT (added Oct 2026) === */
-let _AC=null;
-function _ac(){if(!_AC)_AC=new(window.AudioContext||window.webkitAudioContext)();if(_AC.state==='suspended')_AC.resume();return _AC}
-function _t(f,type,dur,vol,del){const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,c.currentTime+del);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+del+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+del);o.stop(c.currentTime+del+dur)}
-function tone(f,type,dur,vol=.2,del=0){try{_t(f,type,dur,vol,del)}catch(e){}}
-function sndOK(){tone(523,'sine',.18,.22);tone(659,'sine',.18,.22,.09);tone(784,'sine',.25,.28,.18);tone(1047,'sine',.35,.18,.3)}
-function sndPop(){try{const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(600,c.currentTime);o.frequency.exponentialRampToValueAtTime(1300,c.currentTime+.07);g.gain.setValueAtTime(.13,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12)}catch(e){}}
-function sndNext(){try{const c=_ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(350,c.currentTime);o.frequency.exponentialRampToValueAtTime(900,c.currentTime+.12);g.gain.setValueAtTime(.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
-
 /* ===== DATA ===== */
 const countries = [
-  {name:'America',img:'America.png',code:'US'},
-  {name:'China',img:'China.png',code:'CN'},
-  {name:'England',img:'England.png',code:'EN'},
-  {name:'Japan',img:'Japan.png',code:'JP'}
+  {name:'America',img:'assets/America.png',code:'US'},
+  {name:'China',img:'assets/China.png',code:'CN'},
+  {name:'England',img:'assets/England.png',code:'EN'},
+  {name:'Japan',img:'assets/Japan.png',code:'JP'}
 ];
 const workplacePlaces = [
   {name:'bakery',icon:'🍞',the:true},
@@ -197,7 +188,6 @@ function showFlagFallback(){
 /* ===== CORE ===== */
 function nextRound(){
   revealed=false;
-  sndNext();
   const place=pick(getPlaces());
   const subject=pick(getSubjects());
 
@@ -232,7 +222,6 @@ function revealAnswer(){
   if(revealed)return;
   revealed=true;
   $('answerBox').innerHTML=currentAnswer;
-  sndOK();
 }
 
 /* ===== LEVEL BUTTONS ===== */
@@ -249,7 +238,6 @@ function toggleWorkplaces(){
     $('btnWorkers').textContent='➕ Add Workers';
   }
   updateBadge();nextRound();
-  sndPop();
 }
 function toggleWorkers(){
   includeWorkers=!includeWorkers;
@@ -257,7 +245,6 @@ function toggleWorkers(){
   btn.classList.toggle('active',includeWorkers);
   btn.textContent=includeWorkers?'✅ Workers':'➕ Add Workers';
   updateBadge();nextRound();
-  sndPop();
 }
 function updateBadge(){
   const b=$('levelBadge');
@@ -279,9 +266,10 @@ nextRound();
 </script>
 
 
+
 <!-- Bilingo title screen: how-to-play -->
 <style>
-.bts-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:linear-gradient(180deg,rgba(18,10,38,.97) 0%,rgba(38,20,66,.97) 55%,rgba(56,26,84,.97) 100%);}
+.bts-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:linear-gradient(180deg,rgba(18,10,38,.97) 0%,rgba(38,20,66,.97) 55%,rgba(56,26,84,.97) 100%);}
 .bts-card{width:100%;max-width:560px;background:linear-gradient(165deg,#fffdf5,#fdf3dd);border:1px solid #e5c877;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);padding:32px 28px;text-align:center;color:#2b2140;font-family:'PingFang SC','Microsoft YaHei','Segoe UI',Arial,sans-serif;}
 .bts-kicker{display:inline-block;font-size:.8em;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#6b4fa0;background:rgba(155,125,220,.16);border:1px solid rgba(155,125,220,.45);padding:6px 16px;border-radius:999px;margin-bottom:14px;}
 .bts-card h1{font-size:clamp(1.6em,5.5vw,2.3em);font-weight:900;line-height:1.15;background:linear-gradient(180deg,#5b3fa8,#8e6bdd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}

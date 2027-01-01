@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U4C14 · Find the Difference — where is it?</title>
+<style>
+  :root{--ink:#3a2a20;--blue:#3b82f6;--orange:#f59e0b;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",sans-serif;background:#e8f4ff;}
+  #app{display:flex;flex-direction:column;height:100vh;padding:8px;gap:6px;}
+
+  /* ---------- topbar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;flex:none;}
+  #topbar .title{font-size:clamp(15px,2.4vh,24px);font-weight:900;color:var(--ink);line-height:1.05;}
+  #topbar .title .sub{display:block;font-size:clamp(9px,1.3vh,12px);letter-spacing:2px;color:#8aa5c0;}
+  #found{margin-left:auto;font-size:clamp(14px,2.2vh,22px);font-weight:900;background:#fff;
+    border:3px solid var(--ink);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(13px,2vh,19px);color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 rgba(58,42,32,.25);}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+  .tbtn.pairon{background:#ffe08a;border-color:#b98c1f;}
+
+  /* ---------- pictures ---------- */
+  #pics{flex:1;min-height:0;display:flex;gap:8px;}
+  .panel{position:relative;flex:1;min-width:0;background:#bfe3ff;border:5px solid var(--ink);border-radius:20px;
+    overflow:hidden;box-shadow:0 6px 0 rgba(58,42,32,.2);cursor:crosshair;}
+  .imgbox{position:absolute;pointer-events:none;}
+  .imgbox img{width:100%;height:100%;display:block;pointer-events:none;border-radius:12px;}
+  .plabel{position:absolute;top:8px;left:8px;z-index:20;font-size:clamp(18px,3.4vh,34px);font-weight:900;color:#fff;
+    width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;border-radius:50%;
+    border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:none;}
+  #panA .plabel{background:var(--blue);}
+  #panB .plabel{background:var(--orange);}
+  .ring{position:absolute;z-index:15;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    border:6px solid;animation:ringpop .45s cubic-bezier(.2,1.6,.4,1);}
+  .ring .num{position:absolute;top:-14px;right:-14px;width:30px;height:30px;border-radius:50%;color:#fff;
+    font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;}
+  #panA .ring{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.25),inset 0 0 0 3px rgba(59,130,246,.2);}
+  #panA .ring .num{background:var(--blue);}
+  #panB .ring{border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,.25),inset 0 0 0 3px rgba(245,158,11,.2);}
+  #panB .ring .num{background:var(--orange);}
+  @keyframes ringpop{from{transform:translate(-50%,-50%) scale(.2);opacity:0;}to{transform:translate(-50%,-50%) scale(1);opacity:1;}}
+  .missx{position:absolute;z-index:25;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#e53935;
+    pointer-events:none;animation:missfade .8s ease-out forwards;text-shadow:0 2px 0 #fff;}
+  @keyframes missfade{0%{opacity:0;transform:translate(-50%,-50%) scale(.4);}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2);}100%{opacity:0;transform:translate(-50%,-90%) scale(1);}}
+
+  /* ---------- sentence banner ---------- */
+  #banner{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;gap:2px;
+    min-height:11vh;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:4px 14px;
+    box-shadow:0 4px 0 rgba(58,42,32,.2);}
+  #banner .q{font-size:clamp(16px,2.8vh,28px);font-weight:900;color:#7c3aed;}
+  #banner .ab{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:clamp(15px,2.5vh,25px);font-weight:900;}
+  #banner .sa{color:var(--blue);}
+  #banner .sb{color:#d97706;}
+  #banner.idle .q{color:#8aa5c0;}
+  #banner .revealbtn{margin-top:3px;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;
+    font-size:clamp(14px,2.4vh,23px);background:linear-gradient(180deg,#c58bff,#8b5cf6);
+    border:4px solid var(--ink);border-radius:16px;padding:5px 22px;box-shadow:0 4px 0 rgba(58,42,32,.35);}
+  #banner .revealbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(58,42,32,.35);}
+
+  /* ---------- recap overlay ---------- */
+  #recap{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;background:rgba(40,30,20,.55);}
+  #recap.open{display:flex;}
+  #recap .sheet{max-width:1000px;width:94%;max-height:92vh;overflow:auto;background:#fff;border:5px solid var(--ink);
+    border-radius:28px;padding:18px 26px;box-shadow:0 10px 0 rgba(0,0,0,.3);}
+  #recap h2{font-size:clamp(22px,4vh,40px);font-weight:900;text-align:center;}
+  #recap .rrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:clamp(14px,2.3vh,23px);font-weight:900;
+    background:#f4f8ff;border:3px solid #cfe0f5;border-radius:14px;padding:5px 14px;}
+  #recap .rrow .emo{font-size:1.3em;}
+  #recap .rrow .sa{color:var(--blue);}
+  #recap .rrow .sb{color:#d97706;}
+  #recap .again{display:block;margin:14px auto 2px;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(40,30,20,.55);}
+  #overlay .sheet{max-width:900px;width:94%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:18px 26px;box-shadow:0 10px 0 rgba(0,0,0,.3);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#e03b8f;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#8aa5c0;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff8e1;border:3px solid #e8c85a;border-radius:18px;padding:8px 16px;}
+  #overlay .rline{font-size:clamp(12px,1.8vh,16px);font-weight:800;margin-top:4px;text-align:center;}
+  #startbtn{display:block;margin:14px auto 0;font-size:clamp(18px,3vh,28px);padding:8px 34px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">🔍 Find the Difference!<span class="sub">GE5 · U4C14 · WHERE IS IT?</span></div>
+    <button class="tbtn pairbtn" data-p="pair1">🏠 House</button>
+    <button class="tbtn pairbtn" data-p="pair2">🏫 Classroom</button>
+    <button class="tbtn pairbtn" data-p="pair3">🏢 Office</button>
+    <div id="found">found 0 / 6</div>
+    <button class="tbtn" id="revealbtn">👀 reveal all</button>
+    <button class="tbtn" id="restartbtn">🔁</button>
+    <button class="tbtn" id="helpbtn">❓</button>
+  </div>
+  <div id="pics">
+    <div class="panel" id="panA"><div class="imgbox" id="boxA"><img id="imgA" alt="picture A"></div><div class="plabel">A</div></div>
+    <div class="panel" id="panB"><div class="imgbox" id="boxB"><img id="imgB" alt="picture B"></div><div class="plabel">B</div></div>
+  </div>
+  <div id="banner" class="idle">
+    <div class="q">👆 Two pictures — SIX differences! Find one, say it, tap it!</div>
+    <div class="ab"><span class="sa">🔵 Picture A</span><span class="sb">🟠 Picture B</span></div>
+  </div>
+</div>
+
+<div id="recap"><div class="sheet">
+  <h2>🎉 ALL 6 DIFFERENCES! 🎉</h2>
+  <div id="recaplist"></div>
+  <button class="tbtn again" id="againbtn">🔁 Play again!</button>
+</div></div>
+
+<div id="overlay">
+  <div class="sheet">
+    <h1>🔍 Find the <span class="mag">Difference!</span></h1>
+    <div class="unit">GE5 · UNIT 4 CLASS 14 · WHERE IS IT? · ON / IN / UNDER / BEHIND / NEXT TO / IN FRONT OF</div>
+    <div class="story">Look at the two pictures. They look the same… but <b>SIX things</b> moved! 🙀<br>
+      In picture A the ball is <b>under</b> the table — and in picture B?</div>
+    <div class="howto">
+      <ol>
+        <li>👀 Look at pictures <b>A</b> and <b>B</b>. Something is different!</li>
+        <li>👆 <b>Tap</b> the difference — in either picture. The question appears!</li>
+        <li>🗣️ Everybody answers: “In picture A it's <b>under the table</b>. In picture B it's <b>on the table</b>!”</li>
+        <li>💬 Press <b>Reveal the sentence</b> — the rings appear on both pictures!</li>
+        <li>🏠🏫🏢 Three places to play — find all <b>6 differences</b> in each!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a6d1f;text-align:center;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">🗣️ “Where is it? — It's <b>on</b> the shelf.” · “Where are they? — They're <b>on</b> the rug.”</div>
+      <div class="rline">“In picture A it's <b>under</b> the table… but in picture B it's <b>on</b> the table!”</div>
+    </div>
+    <button class="tbtn" id="startbtn">🔍 Let's find them!</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ==================== DATA ==================== */
+const PLURAL={glasses:1,flowers:1};
+const PAIRS={
+  pair1:{name:"House",emoji:"🏠",diffs:[
+    {emoji:"⚽",noun:"ball",a:"under the table",b:"on the table",A:[44.6,90.9],B:[50.0,80.6]},
+    {emoji:"🛏️",noun:"pillow",a:"on the bed",b:"next to the bed",A:[35.0,38.8],B:[47.1,46.6]},
+    {emoji:"📖",noun:"book",a:"on the shelf",b:"under the shelf",A:[48.2,23.6],B:[40.0,46.9]},
+    {emoji:"👟",noun:"shoe",a:"next to the sofa",b:"in front of the sofa",A:[55.6,87.0],B:[37.1,92.8]},
+    {emoji:"👓",noun:"glasses",a:"on the rug",b:"on the windowsill",A:[30.7,90.6],B:[26.6,32.2]},
+    {emoji:"🌸",noun:"flowers",a:"in the vase",b:"next to the vase",A:[43.9,72.0],B:[37.3,77.4]},
+  ]},
+  pair2:{name:"Classroom",emoji:"🏫",diffs:[
+    {emoji:"✏️",noun:"pencil",a:"on the table",b:"under the table",A:[50.7,40.3],B:[50.7,56.6]},
+    {emoji:"🍱",noun:"lunchbox",a:"on the desk",b:"under the desk",A:[75.0,37.7],B:[75.7,71.0]},
+    {emoji:"☂️",noun:"umbrella",a:"next to the bin",b:"in front of the door",A:[89.3,59.1],B:[21.4,52.6]},
+    {emoji:"💰",noun:"money",a:"on the chair",b:"under the chair",A:[41.3,43.2],B:[41.8,56.6]},
+    {emoji:"📖",noun:"book",a:"on the shelf",b:"in front of the bookcase",A:[9.3,34.9],B:[13.2,65.1]},
+    {emoji:"🍽️",noun:"plate",a:"on the desk",b:"in the bin",A:[85.0,38.8],B:[95.0,49.7]},
+  ]},
+  pair3:{name:"Office",emoji:"🏢",diffs:[
+    {emoji:"🍕",noun:"pizza",a:"on the desk",b:"in the box",A:[25.7,42.5],B:[70.0,82.6]},
+    {emoji:"🖊️",noun:"pen",a:"on the desk",b:"in front of the door",A:[21.4,50.1],B:[37.1,47.7]},
+    {emoji:"⚽",noun:"ball",a:"in front of the bin",b:"next to the box",A:[13.2,85.5],B:[62.0,89.8]},
+    {emoji:"👓",noun:"glasses",a:"on the shelf",b:"next to the bin",A:[95.0,15.0],B:[20.7,80.5]},
+    {emoji:"🍌",noun:"banana",a:"on the fridge",b:"in the bin",A:[61.4,14.3],B:[13.7,70.3]},
+    {emoji:"✏️",noun:"pencil",a:"on the chair",b:"next to the mug",A:[7.5,60.5],B:[40.1,86.2]},
+  ]},
+};
+
+/* ==================== STATE ==================== */
+let curPair="pair1";
+let found=[];           // indexes found, in find order
+let pending=-1;         // tapped but sentence not revealed yet
+let started=false;
+
+function pair(){return PAIRS[curPair];}
+function plural(d){return !!PLURAL[d.noun];}
+function verb(d){return plural(d)?"are":"is";}
+function pron(d){return plural(d)?"They're":"It's";}
+function the(d){return "the "+d.noun;}
+
+/* ==================== LAYOUT (keep true 3:2, no squish) ==================== */
+const AR={pair1:1400/933,pair2:1400/922,pair3:1400/922};
+function fitBoxes(){
+  [["panA","boxA"],["panB","boxB"]].forEach(([p,b])=>{
+    const pan=$(p),box=$(b);
+    const pw=pan.clientWidth,ph=pan.clientHeight,ar=AR[curPair];
+    let w=pw,h=w/ar;
+    if(h>ph){h=ph;w=h*ar;}
+    box.style.width=w+"px";box.style.height=h+"px";
+    box.style.left=(pw-w)/2+"px";box.style.top=(ph-h)/2+"px";
+  });
+}
+window.addEventListener("resize",fitBoxes);
+
+/* ==================== RENDER ==================== */
+function loadPair(p){
+  curPair=p;found=[];pending=-1;
+  $("imgA").src=`assets/ftd/${p}-a.jpg`;
+  $("imgB").src=`assets/ftd/${p}-b.jpg`;
+  document.querySelectorAll(".ring").forEach(r=>r.remove());
+  document.querySelectorAll(".pairbtn").forEach(b=>b.classList.toggle("pairon",b.dataset.p===p));
+  $("found").textContent="found 0 / 6";
+  $("recap").classList.remove("open");
+  idleBanner();
+  fitBoxes();
+}
+function idleBanner(){
+  const b=$("banner");
+  b.classList.add("idle");b.classList.remove("correct");
+  b.querySelector(".q").textContent="👆 Two pictures — SIX differences! Find one, say it, tap it!";
+  b.querySelector(".ab").innerHTML=`<span class="sa">🔵 Picture A</span><span class="sb">🟠 Picture B</span>`;
+  const rb=b.querySelector(".revealbtn");if(rb)rb.remove();
+}
+function showQuestion(d){
+  const b=$("banner");
+  b.classList.remove("idle","correct");
+  b.querySelector(".q").textContent=`${d.emoji} Where ${verb(d)} ${the(d)}?  🗣️ Ask and answer!`;
+  b.querySelector(".ab").innerHTML=`<span class="sa">🔵 Picture A</span><span class="sb">🟠 Picture B</span>`;
+  let rb=b.querySelector(".revealbtn");
+  if(!rb){
+    rb=document.createElement("button");
+    rb.className="revealbtn";
+    rb.textContent="💬 Reveal the sentence!";
+    rb.addEventListener("click",revealSentence);
+    b.appendChild(rb);
+  }
+}
+function revealSentence(){
+  if(pending<0)return;
+  const i=pending;pending=-1;
+  found.push(i);
+  const d=pair().diffs[i];
+  addRing("boxA",d.A[0],d.A[1],found.length);
+  addRing("boxB",d.B[0],d.B[1],found.length);
+  $("found").textContent=`found ${found.length} / 6`;
+  const b=$("banner");
+  const rb=b.querySelector(".revealbtn");if(rb)rb.remove();
+  b.classList.remove("idle");
+  b.classList.remove("correct");void b.offsetWidth;b.classList.add("correct");
+  b.querySelector(".q").textContent=`${d.emoji} Where ${verb(d)} ${the(d)}?`;
+  b.querySelector(".ab").innerHTML=
+    `<span class="sa">🔵 A: ${pron(d)} <u>${d.a}</u>!</span>`+
+    `<span class="sb">🟠 B: ${pron(d)} <u>${d.b}</u>!</span>`;
+  if(found.length===6)setTimeout(showRecap,1600);
+}
+function addRing(boxId,cx,cy,n){
+  const box=$(boxId);
+  const r=document.createElement("div");
+  r.className="ring";r.dataset.n=n;
+  r.style.left=cx+"%";r.style.top=cy+"%";
+  r.style.width="13%";r.style.aspectRatio="1";
+  r.innerHTML=`<div class="num">${n}</div>`;
+  box.appendChild(r);
+}
+
+/* ==================== GAME ==================== */
+function findDiff(i){           // teacher shortcut: tap = ask, reveal = mark
+  if(found.includes(i))return;
+  if(pending===i)return;
+  pending=i;
+  showQuestion(pair().diffs[i]);
+}
+function showRecap(){
+  const list=$("recaplist");
+  list.innerHTML="";
+  pair().diffs.forEach((d,i)=>{
+    const row=document.createElement("div");
+    row.className="rrow";
+    row.innerHTML=`<span class="emo">${d.emoji}</span>`+
+      `<span class="sa">A: ${pron(d)} ${d.a}.</span>`+
+      `<span>·</span>`+
+      `<span class="sb">B: ${pron(d)} ${d.b}!</span>`;
+    list.appendChild(row);
+  });
+  $("recap").classList.add("open");
+}
+function miss(pan,x,y){
+  const box=pan.querySelector(".imgbox");
+  const m=document.createElement("div");
+  m.className="missx wrong";
+  m.textContent="❌";
+  m.style.left=x+"%";m.style.top=y+"%";
+  box.appendChild(m);
+  setTimeout(()=>m.remove(),850);
+}
+function tapPanel(e){
+  if(!started||$("recap").classList.contains("open"))return;
+  const pan=e.currentTarget;
+  const box=pan.querySelector(".imgbox");
+  const r=box.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*100, py=(e.clientY-r.top)/r.height*100;
+  if(px<0||px>100||py<0||py>100)return;   // tapped the frame, not the picture
+  const isA=pan.id==="panA";
+  const diffs=pair().diffs;
+  let best=-1,bestD=1e9;
+  diffs.forEach((d,i)=>{
+    if(found.includes(i))return;
+    const c=isA?d.A:d.B;
+    const dx=(px-c[0])*r.width/100, dy=(py-c[1])*r.height/100;
+    const dist=Math.hypot(dx,dy);
+    if(dist<bestD){bestD=dist;best=i;}
+  });
+  if(best>=0&&bestD<r.width*0.085){
+    findDiff(best);
+  }else{
+    miss(pan,px,py);
+  }
+}
+$("panA").addEventListener("pointerdown",tapPanel);
+$("panB").addEventListener("pointerdown",tapPanel);
+
+document.querySelectorAll(".pairbtn").forEach(b=>{
+  b.addEventListener("click",()=>{if(started)loadPair(b.dataset.p);});
+});
+$("restartbtn").addEventListener("click",()=>{if(started)loadPair(curPair);});
+$("againbtn").addEventListener("click",()=>loadPair(curPair));
+$("revealbtn").addEventListener("click",()=>{
+  if(!started)return;
+  pending=-1;
+  const rb=$("banner").querySelector(".revealbtn");if(rb)rb.remove();
+  pair().diffs.forEach((d,i)=>{
+    if(found.includes(i))return;
+    found.push(i);
+    addRing("boxA",d.A[0],d.A[1],found.length);
+    addRing("boxB",d.B[0],d.B[1],found.length);
+  });
+  $("found").textContent=`found ${found.length} / 6`;
+  if(found.length===6)setTimeout(showRecap,900);
+});
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+
+/* ==================== START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  started=true;
+  loadPair(curPair);
+  fitBoxes();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")beginGame();});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  const map={a:"pair1",b:"pair2",c:"pair3"};
+  if(map[d])loadPair(map[d]);
+  const n=(d==="b")?3:6;
+  for(let i=0;i<n;i++)setTimeout(()=>{findDiff(i);setTimeout(revealSentence,250);},500+i*550);
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

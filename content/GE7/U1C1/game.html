@@ -37,8 +37,8 @@
     background:#fff;border:5px solid var(--ink);border-radius:20px;padding:10px;
     box-shadow:0 8px 0 rgba(43,43,58,.25);
     display:flex;align-items:center;justify-content:center;}
-  #pic{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;
-    object-fit:contain;animation:picin .5s cubic-bezier(.2,1.2,.4,1);}
+  #pic{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;
+    animation:picin .5s cubic-bezier(.2,1.2,.4,1);}
   @keyframes picin{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
   #loading{font-size:clamp(14px,2vh,18px);font-weight:800;color:#999;}
 
@@ -53,21 +53,21 @@
   #adv.everyday{background:linear-gradient(180deg,#ff9d4d,var(--everyday));}
   @keyframes pop{from{transform:scale(.5);opacity:0;}}
 
-  /* ---------- hint chip (reserved row — no overlap) ---------- */
+  /* ---------- hint chip (collapsed until shown — no dead space) ---------- */
   #hintchip{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;
-    min-height:4.5vh;visibility:hidden;
+    visibility:hidden;
     background:#fff;border:3px dashed #d99a2b;border-radius:999px;padding:4px 18px;
     font-size:clamp(15px,2.4vh,24px);font-weight:900;color:#a3701a;
     animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
   #hintchip.on{visibility:visible;}
   #hintchip b{color:#7a4d00;}
 
-  /* ---------- question + answer banners (reserved rows) ---------- */
-  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+  /* ---------- question + answer banners (collapsed until shown — no dead space) ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;
     visibility:hidden;font-size:clamp(17px,2.8vh,29px);font-weight:900;background:#f4f8ff;
     border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
   #qbanner.on{visibility:visible;}
-  #abanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:7vh;
+  #abanner{display:flex;align-items:center;justify-content:center;flex:none;
     visibility:hidden;font-size:clamp(19px,3.2vh,34px);font-weight:900;background:#eafaf0;
     border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
   #abanner.on{visibility:visible;}
@@ -334,7 +334,7 @@ function nextRound(pi,ak){
   adv.textContent=cur.adv.chip;
   adv.className=cur.adv.cls;
   adv.style.animation="none";void adv.offsetWidth;adv.style.animation="";
-  /* reset reveal rows (space stays reserved — no overlap) */
+  /* reset reveal rows (collapsed until shown — frame flexes to fit) */
   $("hintchip").classList.remove("on");$("hinttxt").textContent="";
   $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
   $("abanner").classList.remove("on");$("abanner").innerHTML="";

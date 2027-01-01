@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U2C8 · Find the Difference!</title>
+<style>
+  :root{--ink:#2b2d42;--red:#e03b3b;--green:#2e9e5b;--blue:#3fa7ff;--purple:#8b5cf6;--teal:#0d9488;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",sans-serif;background:#e8f4ff;}
+  #app{display:flex;flex-direction:column;height:100vh;padding:8px;gap:8px;}
+
+  #topbar{display:flex;align-items:center;gap:10px;flex:none;}
+  #topbar .title{font-size:clamp(15px,2.4vh,24px);font-weight:900;color:var(--ink);line-height:1.05;}
+  #topbar .title .sub{display:block;font-size:clamp(9px,1.3vh,12px);letter-spacing:2px;color:#7aa3c4;}
+  #counter{margin-left:auto;font-size:clamp(14px,2.2vh,22px);font-weight:900;background:#fff;
+    border:3px solid var(--ink);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 rgba(43,45,66,.25);}
+  .tbtn{cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(13px,2vh,19px);color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 rgba(43,45,66,.25);}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- pictures ---------- */
+  #pairs{flex:1;min-height:0;display:flex;gap:8px;}
+  .picbox{position:relative;flex:1;min-width:0;border:5px solid var(--ink);border-radius:20px;overflow:hidden;
+    background:#fff;box-shadow:0 5px 0 rgba(43,45,66,.2);}
+  .picbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef7ff;}
+  .piclabel{position:absolute;top:8px;left:10px;z-index:5;font-weight:900;font-size:clamp(16px,3vh,30px);
+    color:#fff;background:var(--blue);border:3px solid var(--ink);border-radius:12px;padding:0 12px;
+    box-shadow:0 3px 0 rgba(43,45,66,.3);pointer-events:none;}
+  .picbox.bbox .piclabel{background:var(--red);left:auto;right:10px;}
+
+  /* ---------- question bar ---------- */
+  #qbar{display:flex;align-items:center;justify-content:center;gap:14px;flex:none;min-height:11vh;
+    background:#fff;border:4px solid var(--ink);border-radius:18px;padding:6px 16px;box-shadow:0 4px 0 rgba(43,45,66,.2);}
+  #qtext{font-size:clamp(18px,3.2vh,32px);font-weight:900;color:var(--teal);text-align:center;}
+  #guessedbtn{display:none;font-size:clamp(16px,2.8vh,28px);background:var(--green);color:#fff;border-color:#1d6b3d;}
+  #guessedbtn.on{display:inline-block;animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
+  #nextbtn{display:none;font-size:clamp(15px,2.6vh,26px);background:var(--purple);color:#fff;border-color:#5b21b6;}
+  #nextbtn.on{display:inline-block;animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes pop{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  /* ---------- grid mode ---------- */
+  #grid{display:none;flex:1;min-height:0;overflow:auto;padding:6px;}
+  #grid.on{display:block;}
+  #grid .cells{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;height:100%;}
+  .gcell{position:relative;cursor:pointer;border:5px solid var(--ink);border-radius:20px;overflow:hidden;
+    background:#fff;box-shadow:0 5px 0 rgba(43,45,66,.2);min-height:0;}
+  .gcell img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gcell .glabel{position:absolute;bottom:8px;left:8px;font-weight:900;font-size:clamp(12px,1.9vh,19px);
+    color:#fff;background:var(--blue);border:3px solid var(--ink);border-radius:12px;padding:2px 12px;}
+  .gcell .gcheck{position:absolute;top:6px;right:8px;display:none;font-size:clamp(28px,5.5vh,56px);
+    color:var(--green);text-shadow:0 0 12px #fff,0 0 22px #fff;}
+  .gcell.done .gcheck{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
+  .gcell:active{transform:scale(.98);}
+
+  /* ---------- confetti ---------- */
+  .confetti{position:fixed;top:-20px;z-index:2000;pointer-events:none;border-radius:3px;
+    animation:confall linear forwards;}
+  @keyframes confall{to{transform:translateY(110vh) rotate(720deg);opacity:.9;}}
+
+  /* ---------- overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.55);}
+  #overlay .sheet{max-width:920px;width:94%;max-height:94vh;overflow:auto;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:18px 26px;box-shadow:0 10px 0 rgba(0,0,0,.3);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:var(--red);}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#7aa3c4;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff8e1;border:3px solid #e8c85a;border-radius:18px;padding:8px 16px;}
+  #overlay .rline{font-size:clamp(12px,1.8vh,16px);font-weight:800;margin-top:4px;text-align:center;}
+  #startbtn{display:block;margin:14px auto 0;font-size:clamp(18px,3vh,28px);padding:8px 34px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">🔍 Find the Difference!<span class="sub">GE5 · U2C8 · WHAT IS HE/SHE DOING?</span></div>
+    <div id="counter">Pair 1 / 12</div>
+    <button class="tbtn" id="gridbtn">🖼️ Grid</button>
+    <button class="tbtn" id="helpbtn">❓</button>
+  </div>
+
+  <div id="pairs">
+    <div class="picbox" id="picA">
+      <img id="imgA" alt="picture A">
+      <div class="piclabel">🅰️ Picture A</div>
+    </div>
+    <div class="picbox bbox" id="picB">
+      <img id="imgB" alt="picture B">
+      <div class="piclabel">🅱️ Picture B</div>
+    </div>
+  </div>
+
+  <div id="grid"><div class="cells" id="cells"></div></div>
+
+  <div id="qbar">
+    <div id="qtext">👀 Find the difference!</div>
+    <button class="tbtn" id="guessedbtn">🎉 Guessed!</button>
+    <button class="tbtn" id="nextbtn">➡️ Next pair</button>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="sheet">
+    <h1>🔍 Find the <span class="mag">Difference!</span></h1>
+    <div class="unit">GE5 · UNIT 2 CLASS 8 · ACTIONS · PRESENT CONTINUOUS</div>
+    <div class="story">Twelve pairs of pictures. Same action in both pictures… but ONE thing is different! 🍦🚌⚽<br>
+      Look very carefully — who is it? What are they doing? What is different?</div>
+    <div class="howto">
+      <ol>
+        <li>👀 Look at picture A and picture B. The action is the same… but something is different!</li>
+        <li>🗣️ Say it with full sentences: “In picture A <b>he's eating an apple</b>. In picture B <b>he's eating a pear</b>!”</li>
+        <li>🎉 Teacher taps “Guessed!” when the class finds the difference.</li>
+        <li>➡️ Twelve pairs — one difference in each. Green ✅ in the Grid = already done!</li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a6d1f;text-align:center;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">🗣️ “What is he doing? — <b>He's eating</b> ice cream.” / “What are they doing? — <b>They're eating</b> ice cream!”</div>
+      <div class="rline">“In picture A he is <b>getting off</b> the bus. In picture B he is <b>getting on</b> the bus!”</div>
+    </div>
+    <button class="tbtn" id="startbtn">🔍 Start hunting!</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ==================== DATA ==================== */
+const PAIRS=[
+  {n:"01",label:"🍦 Ice cream",      diff:"A: one boy is eating ice cream → B: TWO kids are eating ice cream (he → they)"},
+  {n:"02",label:"🚌 The bus",        diff:"A: he is getting OFF the bus → B: he is getting ON the bus"},
+  {n:"03",label:"🍎 Apple",          diff:"A: she is eating an apple → B: she is eating a pear"},
+  {n:"04",label:"🛹 Skateboard",     diff:"A: a BOY is skateboarding → B: a GIRL is skateboarding (he → she)"},
+  {n:"05",label:"🚲 Bike",           diff:"A: he is riding a blue bike → B: he is riding a red scooter"},
+  {n:"06",label:"⚽ Soccer",         diff:"A: ONE boy is playing soccer → B: THREE boys are playing (he → they)"},
+  {n:"07",label:"📖 Reading",        diff:"A: grandpa is reading a book → B: he is reading a newspaper"},
+  {n:"08",label:"🥛 Drinking",       diff:"A: she is drinking water → B: she is drinking orange juice"},
+  {n:"09",label:"🏃 Jogging",        diff:"A: a MAN is jogging → B: a WOMAN is jogging (he → she)"},
+  {n:"10",label:"🐕 The dog",        diff:"A: a big brown dog → B: a tiny white dog"},
+  {n:"11",label:"🎨 Painting",       diff:"A: he is painting a cat → B: he is painting a red car"},
+  {n:"12",label:"📻 Radio",          diff:"A: he is listening to the radio → B: he is watching TV"},
+];
+
+/* ==================== STATE ==================== */
+let idx=0,started=false,gridMode=false;
+const visited=new Set();
+
+/* ==================== RENDER ==================== */
+function renderPair(){
+  const p=PAIRS[idx];
+  $("imgA").src=`find-the-difference/v2/pair${p.n}-a.png`;
+  $("imgB").src=`find-the-difference/v2/pair${p.n}-b.png`;
+  $("counter").textContent=`Pair ${idx+1} / ${PAIRS.length}`;
+  $("qtext").textContent="👀 Find the difference!";
+  $("guessedbtn").classList.add("on");
+  $("nextbtn").classList.remove("on");
+}
+function renderGrid(){
+  const cells=$("cells");cells.innerHTML="";
+  PAIRS.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className="gcell"+(visited.has(i)?" done":"");
+    d.innerHTML=`<img src="find-the-difference/v2/pair${p.n}-a.png" alt="${p.label}">
+      <div class="glabel">${i+1}. ${p.label}</div><div class="gcheck">✅</div>`;
+    d.addEventListener("click",()=>{idx=i;toggleGrid(false);renderPair();});
+    cells.appendChild(d);
+  });
+}
+function toggleGrid(force){
+  gridMode=(force!==undefined)?force:!gridMode;
+  $("pairs").style.display=gridMode?"none":"flex";
+  $("grid").classList.toggle("on",gridMode);
+  $("gridbtn").textContent=gridMode?"🔙 Back":"🖼️ Grid";
+  if(gridMode)renderGrid();
+}
+
+/* ==================== CONFETTI ==================== */
+const CONF_COLORS=["#e03b3b","#ffb703","#2e9e5b","#3fa7ff","#8b5cf6","#ff7ac8","#0d9488"];
+function confetti(n){
+  n=n||90;
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    const s=6+Math.random()*10;
+    c.style.left=Math.random()*100+"vw";
+    c.style.width=s+"px";c.style.height=s*(0.5+Math.random())+"px";
+    c.style.background=CONF_COLORS[Math.floor(Math.random()*CONF_COLORS.length)];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3400);
+  }
+}
+
+/* ==================== FLOW ==================== */
+$("guessedbtn").addEventListener("click",()=>{
+  visited.add(idx);
+  confetti();
+  const sp=document.createElement("span");sp.className="correct";sp.style.display="none";document.body.appendChild(sp);
+  setTimeout(()=>sp.remove(),300);
+  $("guessedbtn").classList.remove("on");
+  $("qtext").textContent= idx<PAIRS.length-1 ? "🎉 Great eyes! Difference found!" : "🏆 ALL twelve found! Amazing detectives!";
+  $("nextbtn").textContent= idx<PAIRS.length-1 ? "➡️ Next pair" : "🔁 Play again";
+  $("nextbtn").classList.add("on");
+});
+$("nextbtn").addEventListener("click",()=>{
+  if(idx<PAIRS.length-1){idx++;}else{idx=0;visited.clear();}
+  renderPair();
+});
+$("gridbtn").addEventListener("click",()=>toggleGrid());
+
+/* ==================== START ==================== */
+function beginGame(){$("overlay").style.display="none";started=true;renderPair();}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Keep going!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&started)beginGame();});
+
+/* ==================== DEMO HOOK ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  if(d==="guessed"){setTimeout(()=>$("guessedbtn").click(),600);}
+  if(d==="grid"){setTimeout(()=>toggleGrid(true),400);}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

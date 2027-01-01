@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GE5 · U2C8 · Bus Window — What's he doing?</title>
+<style>
+  :root{
+    --ink:#263238; --gold:#ffd23f; --good:#2e9e5b;
+    --bus1:#ffc94d; --bus2:#f0a92e; --frame:#37474f;
+    --skyblue:#3f8fe8; --berry:#d6406e; --caramel:#c97b2d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;
+    background:#8a6210;
+    color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  #app{display:flex;flex-direction:column;height:100dvh;gap:8px;padding:10px 12px;max-width:1560px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;
+    background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);}
+  #topbar .title{font-size:clamp(14px,2.1vh,21px);font-weight:900;white-space:nowrap;}
+  #topbar .title .sub{display:block;font-size:9px;font-weight:800;color:#a08a60;letter-spacing:1px;}
+  #stopchip{margin-left:auto;font-size:clamp(13px,2vh,18px);font-weight:900;background:#fff3d6;
+    border:2.5px solid var(--ink);border-radius:12px;padding:4px 12px;white-space:nowrap;}
+  .tbtn{font-size:clamp(12px,1.7vh,16px);font-weight:900;background:#fff;border:2.5px solid var(--ink);
+    border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3);
+    white-space:nowrap;font-family:inherit;}
+  .tbtn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* ---------- the bus ---------- */
+  #bus{flex:1;min-height:0;position:relative;border:5px solid var(--ink);border-radius:24px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.4);
+    background:linear-gradient(180deg,var(--bus1) 0%,var(--bus2) 78%,#d18a1d 100%);}
+  /* wall panel lines */
+  #bus::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0 64px,rgba(120,70,0,.10) 64px 68px);}
+
+  /* LED display */
+  #led{position:absolute;top:1.2%;left:50%;transform:translateX(-50%);z-index:30;
+    background:#1b1b1b;border:4px solid #000;border-radius:10px;padding:.6vh 3vh;
+    font-family:"Courier New",monospace;font-weight:900;letter-spacing:3px;
+    font-size:clamp(13px,2.4vh,24px);color:#ff9d1a;text-shadow:0 0 10px rgba(255,157,26,.8);
+    white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.35);}
+  #led .dot{animation:blink 1.2s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+
+  /* window frame — taller and raised so scene tops (kites!) stay visible */
+  #winframe{position:absolute;left:8%;right:8%;top:10%;bottom:9.5%;
+    background:var(--frame);border-radius:34px;padding:14px;
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.18),0 10px 0 rgba(0,0,0,.3);}
+  #winframe .screw{position:absolute;width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#cfd8dc,#546e7a 70%);
+    box-shadow:inset 0 -2px 2px rgba(0,0,0,.4);}
+  .screw.tl{top:8px;left:10px;}.screw.tr{top:8px;right:10px;}
+  .screw.bl{bottom:8px;left:10px;}.screw.br{bottom:8px;right:10px;}
+  #viewport{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;
+    background:#aee2ff;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);}
+  #scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;}
+  /* glass shine */
+  #shine{position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 38%,rgba(255,255,255,.03) 46%,transparent 55%);}
+  /* speed lines while driving */
+  #speed{position:absolute;top:0;bottom:0;left:-160px;right:0;pointer-events:none;z-index:4;
+    opacity:0;transition:opacity .25s;
+    background:repeating-linear-gradient(100deg,transparent 0 60px,rgba(255,255,255,.4) 60px 70px,transparent 70px 160px);
+    animation:slide .3s linear infinite;}
+  @keyframes slide{from{transform:translateX(0);}to{transform:translateX(160px);}}
+  #bus.moving #speed{opacity:.75;}
+  #bus.moving #winframe{animation:vibe .16s linear infinite;}
+  @keyframes vibe{0%,100%{transform:translateY(0);}50%{transform:translateY(1.6px);}}
+  /* arrival rock */
+  #winframe.rock{animation:busrock .55s ease-out;}
+  @keyframes busrock{
+    0%{transform:rotate(0);}25%{transform:rotate(.9deg);}
+    55%{transform:rotate(-.7deg);}80%{transform:rotate(.3deg);}100%{transform:rotate(0);}}
+
+  /* hand straps */
+  .strap{position:absolute;top:0;z-index:35;display:flex;flex-direction:column;align-items:center;
+    transform-origin:top center;animation:sway 3.4s ease-in-out infinite alternate;}
+  .strap.s1{left:22%;animation-delay:.3s;}
+  .strap.s2{left:50%;animation-delay:1.1s;}
+  .strap.s3{left:78%;animation-delay:1.9s;}
+  .strap .bar{width:9px;height:8.5vh;background:linear-gradient(90deg,#455a64,#263238);border-radius:5px;}
+  .strap .ring{width:40px;height:50px;margin-top:-3px;border:7px solid var(--gold);
+    border-radius:48% 48% 44% 44%;background:rgba(255,255,255,.12);
+    box-shadow:0 3px 0 rgba(0,0,0,.25);}
+  @keyframes sway{from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+  #bus.moving .strap{animation-duration:.9s;}
+
+  /* seats in the foreground — side view, one under each strap */
+  .seat{position:absolute;bottom:-4%;width:13%;height:19%;z-index:20;}
+  .seat.s1{left:15.5%;}.seat.s2{left:43.5%;}.seat.s3{left:71.5%;}
+  .seat .back{position:absolute;left:0;top:0;width:38%;height:100%;
+    background:linear-gradient(180deg,#ef5350,#b71c1c);
+    border:5px solid #7f1010;border-bottom:none;border-radius:14px 14px 0 0;
+    box-shadow:inset 0 6px 0 rgba(255,255,255,.2);}
+  .seat .head{position:absolute;left:3%;top:-9px;width:32%;height:13px;
+    background:#ef5350;border:5px solid #7f1010;border-bottom:none;border-radius:9px 9px 0 0;}
+  .seat .cushion{position:absolute;left:26%;bottom:0;width:74%;height:40%;
+    background:linear-gradient(180deg,#e57373,#c62828);
+    border:5px solid #7f1010;border-bottom:none;border-radius:12px 20px 0 0;
+    box-shadow:inset 0 5px 0 rgba(255,255,255,.18);}
+  #bus.moving .seat{animation:seatbob .5s ease-in-out infinite;}
+  @keyframes seatbob{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
+
+  /* ---------- banners ---------- */
+  #qbanner{display:flex;align-items:center;justify-content:center;flex:none;min-height:6vh;
+    visibility:hidden;font-size:clamp(17px,2.9vh,30px);font-weight:900;background:#f4f8ff;
+    border:4px solid #9ec2f5;border-radius:16px;padding:4px 20px;}
+  #qbanner.on{visibility:visible;animation:popb .3s cubic-bezier(.2,1.6,.4,1);}
+  #abanner{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;min-height:7vh;
+    visibility:hidden;background:#eafaf0;border:4px solid #7fce9d;border-radius:16px;padding:5px 24px;}
+  #abanner.on{visibility:visible;animation:popb .35s cubic-bezier(.2,1.6,.4,1);}
+  #abanner .line{font-size:clamp(19px,3.2vh,34px);font-weight:900;}
+  #abanner .spell{margin-top:2px;font-size:clamp(12px,1.8vh,17px);font-weight:900;color:#8a5a1a;
+    background:#fff3d6;border:2px dashed var(--caramel);border-radius:999px;padding:2px 14px;}
+  @keyframes popb{from{transform:scale(.85);}to{transform:scale(1);}}
+  .hl-pro{color:var(--skyblue);background:#e3f0ff;border-radius:6px;padding:0 5px;}
+  .hl-verb{color:var(--caramel);}
+  .hl-ing{color:var(--berry);background:#ffe1ec;border-radius:5px;padding:0 2px;}
+
+  /* ---------- buttons ---------- */
+  #btnrow{display:flex;gap:14px;justify-content:center;flex-wrap:nowrap;flex:none;padding-bottom:4px;}
+  .gbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:9px 24px;font-size:clamp(15px,2.3vh,23px);
+    box-shadow:0 6px 0 rgba(0,0,0,.4);white-space:nowrap;}
+  .gbtn small{display:block;font-size:.6em;font-weight:800;opacity:.85;}
+  .gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4);}
+  .gbtn.used{opacity:.55;}
+  .gbtn.off{opacity:.35;pointer-events:none;}
+  #qbtn{background:linear-gradient(180deg,#6fb7ff,#3f8fe8);}
+  #abtn{background:linear-gradient(180deg,#43c46f,#2e9e5b);}
+  #dbtn{background:linear-gradient(180deg,#ff9d4d,#ff7a1a);}
+  #dbtn.pulse{animation:bob 1.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  /* ---------- grid overlay ---------- */
+  #gridscreen{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:1.4vh;padding:14px 18px;overflow-y:auto;
+    background:linear-gradient(180deg,var(--bus1) 0%,var(--bus2) 100%);}
+  #gridscreen.open{display:flex;}
+  #gridhead h2{font-size:clamp(20px,3.2vh,32px);font-weight:900;}
+  #closegrid{position:absolute;top:12px;right:16px;}
+  .ggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%;max-width:1300px;}
+  .gcell{cursor:pointer;border:4px solid var(--ink);border-radius:14px;background:#fff;
+    padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .15s;}
+  .gcell:hover{transform:scale(1.05);}
+  .gcell img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;}
+  .gcell .cap{font-size:clamp(10px,1.5vh,14px);font-weight:900;text-align:center;line-height:1.15;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+
+  /* ---------- start overlay ---------- */
+  #overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,var(--bus1) 0%,var(--bus2) 100%);padding:16px;overflow-y:auto;}
+  #overlay .sheet{max-width:880px;width:100%;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    padding:clamp(14px,2.6vh,30px);box-shadow:0 12px 0 rgba(0,0,0,.35);}
+  #overlay h1{font-size:clamp(24px,4.2vh,42px);font-weight:900;text-align:center;line-height:1.1;}
+  #overlay h1 .mag{color:#e68600;}
+  #overlay .unit{text-align:center;font-weight:900;letter-spacing:2px;color:#b09080;font-size:clamp(10px,1.5vh,13px);margin-top:6px;}
+  #overlay .story{margin-top:10px;font-size:clamp(13px,1.9vh,18px);font-weight:700;line-height:1.45;text-align:center;}
+  #overlay .howto{margin-top:12px;background:#f4f8ff;border:3px solid #9ec2f5;border-radius:18px;padding:10px 16px;}
+  #overlay .howto ol{margin-left:24px;font-size:clamp(12px,1.8vh,16px);font-weight:800;line-height:1.6;}
+  #overlay .rulebox{margin-top:10px;background:#fff3d6;border:3px dashed var(--caramel);border-radius:18px;padding:10px 16px;}
+  #overlay .rulebox .rline{font-size:clamp(13px,2vh,19px);font-weight:900;line-height:1.6;}
+  #overlay .tip{margin-top:8px;text-align:center;font-size:clamp(11px,1.6vh,14px);font-weight:700;color:#999;}
+  #overlay .btns{margin-top:14px;display:flex;gap:14px;justify-content:center;}
+  #startbtn{cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border:4px solid var(--ink);
+    border-radius:18px;padding:12px 30px;font-size:clamp(16px,2.4vh,23px);
+    background:linear-gradient(180deg,#43c46f,#2e9e5b);box-shadow:0 7px 0 rgba(0,0,0,.35);
+    animation:bob 1.4s ease-in-out infinite;}
+  #startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <div id="topbar">
+    <div class="title">🚌 Bus Window<span class="sub">GE5 · U2C8 · ON THE BUS · WHAT'S HE/SHE DOING? · WHAT ARE THEY DOING?</span></div>
+    <div id="stopchip">🚏 Stop <span id="stopnum">1</span></div>
+    <button id="gridbtn" class="tbtn" title="Jump to any scene">🗂 Stops</button>
+    <button id="helpbtn" class="tbtn" title="How to play">❓</button>
+    <button id="soundbtn" class="tbtn" title="Sound on/off">🔊</button>
+  </div>
+
+  <div id="bus">
+    <div id="led">🚏 STOP <span id="lednum">1</span> <span class="dot">●</span> LOOK OUTSIDE!</div>
+    <div id="winframe">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="screw bl"></div><div class="screw br"></div>
+      <div id="viewport">
+        <img id="scene" src="" alt="scene outside the bus window">
+        <div id="speed"></div>
+        <div id="shine"></div>
+      </div>
+    </div>
+    <div class="strap s1"><div class="bar"></div><div class="ring"></div></div>
+    <div class="strap s2"><div class="bar"></div><div class="ring"></div></div>
+    <div class="strap s3"><div class="bar"></div><div class="ring"></div></div>
+    <div class="seat s1"><div class="head"></div><div class="back"></div><div class="cushion"></div></div>
+    <div class="seat s2"><div class="head"></div><div class="back"></div><div class="cushion"></div></div>
+    <div class="seat s3"><div class="head"></div><div class="back"></div><div class="cushion"></div></div>
+  </div>
+
+  <div id="qbanner"></div>
+  <div id="abanner"></div>
+
+  <div id="btnrow">
+    <button id="qbtn" class="gbtn">❓ Question<small>ask together</small></button>
+    <button id="abtn" class="gbtn">💬 Answer<small>kids on the bus first!</small></button>
+    <button id="dbtn" class="gbtn">🚌 Drive on!<small>next stop…</small></button>
+  </div>
+</div>
+
+<!-- GRID OVERLAY -->
+<div id="gridscreen">
+  <button id="closegrid" class="tbtn">✖ Close</button>
+  <div id="gridhead"><h2>🗂 Pick a stop!</h2></div>
+  <div class="ggrid" id="gridmain"></div>
+</div>
+
+<!-- START OVERLAY -->
+<div id="overlay">
+  <div class="sheet">
+    <h1>🚌 Bus <span class="mag">Window</span></h1>
+    <div class="unit">GE5 · UNIT 2 CLASS 8 · ON THE BUS · PRESENT CONTINUOUS · HE / SHE / THEY</div>
+    <div class="story">Ring ring — the bus is here! 🚌 Two lucky kids ride <b>on the bus</b>…<br>
+      Look out of the window! The bus passes parks, streets and squares — <b>what are people doing?</b></div>
+    <div class="howto">
+      <ol>
+        <li>🪑 Put <b>two desks</b> in front of the TV — that's your bus! Two kids sit “on the bus”.</li>
+        <li>👀 The bus stops at a scene — look out of the window!</li>
+        <li>❓ Press <b>Question</b> — everyone asks: “What's he doing?” / “What's she doing?” / “What are they doing?”</li>
+        <li>🗣️ The kids <b>on the bus</b> answer first — then the whole class repeats!</li>
+        <li>💬 Press <b>Answer</b> to check — watch the -<b>ing</b> ending! Then 🚌 <b>Drive on!</b></li>
+      </ol>
+    </div>
+    <div class="rulebox">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;color:#8a8a99;">🎯 TARGET STRUCTURES</div>
+      <div class="rline">❓ “What's <b>he</b> doing?” · “What's <b>she</b> doing?” · “What are <b>they</b> doing?”</div>
+      <div class="rline">🗣️ “He's <b>mopping</b>.” · “She's <b>jogging</b>.” · “They're <b>shopping</b>.”</div>
+      <div class="rline">🌟 Spelling watch: mop → mop<span style="color:#d6406e;">ping</span> · shop → shop<span style="color:#d6406e;">ping</span> · jog → jog<span style="color:#d6406e;">ging</span></div>
+    </div>
+    <div class="tip">💡 Teacher tip: 🗂 <b>Stops</b> = jump to any of the 12 scenes yourself · scenes come in a fair no-repeat mix · 🔊 sound toggle is top-right.</div>
+    <div class="btns"><button id="startbtn">▶ Start the bus!</button></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ====================
+   12 outside scenes, balanced pronouns: he x4 / she x4 / they x4.
+   Vocab: U2C8 targets (bus stop, mop, plant, shopping) + review actions
+   from U2C6–U2C8 and GE5 Unit 1–2. spell: spelling-watch chip. */
+const SCENES=[
+  {id:"mopping",   img:"assets/mopping.jpg",                pro:"he",   stem:"mop",      verbHtml:'<span class="hl-verb">mop<span class="hl-ing">ping</span></span>',     rest:"",                     spell:"✏️ mop → mopping (double p!)",     cap:"He's mopping."},
+  {id:"planting",  img:"assets/planting.jpg",               pro:"she",  stem:"plant",    verbHtml:'<span class="hl-verb">plant<span class="hl-ing">ing</span></span>',    rest:"flowers",              cap:"She's planting flowers."},
+  {id:"shopping",  img:"assets/shopping.jpg",               pro:"they", stem:"shop",     verbHtml:'<span class="hl-verb">shop<span class="hl-ing">ping</span></span>',    rest:"",                     spell:"✏️ shop → shopping (double p!)",   cap:"They're shopping."},
+  {id:"icecream",  img:"assets/eating-ice-cream.jpg",       pro:"he",   stem:"eat",      verbHtml:'<span class="hl-verb">eat<span class="hl-ing">ing</span></span>',      rest:"ice cream",            cap:"He's eating ice cream."},
+  {id:"letter",    img:"assets/writing-a-letter.jpg",       pro:"she",  stem:"write",    verbHtml:'<span class="hl-verb">writ<span class="hl-ing">ing</span></span>',     rest:"a letter",             spell:"✏️ write → writing (bye-bye, e!)", cap:"She's writing a letter."},
+  {id:"radio",     img:"assets/listening-to-radio.jpg",     pro:"he",   stem:"listen",   verbHtml:'<span class="hl-verb">listen<span class="hl-ing">ing</span></span>',   rest:"to the radio",         cap:"He's listening to the radio."},
+  {id:"phone",     img:"assets/talking-on-the-phone.jpg",   pro:"she",  stem:"talk",     verbHtml:'<span class="hl-verb">talk<span class="hl-ing">ing</span></span>',     rest:"on the phone",         cap:"She's talking on the phone."},
+  {id:"soccer",    img:"assets/playing-soccer.jpg",         pro:"they", stem:"play",     verbHtml:'<span class="hl-verb">play<span class="hl-ing">ing</span></span>',     rest:"soccer",               cap:"They're playing soccer."},
+  {id:"jogging",   img:"assets/jogging.jpg",                pro:"she",  stem:"jog",      verbHtml:'<span class="hl-verb">jog<span class="hl-ing">ging</span></span>',     rest:"",                     spell:"✏️ jog → jogging (double g!)",     cap:"She's jogging."},
+  {id:"kungfu",    img:"assets/practicing-kung-fu.jpg",     pro:"they", stem:"practice", verbHtml:'<span class="hl-verb">practic<span class="hl-ing">ing</span></span>',  rest:"kung fu",              cap:"They're practicing kung fu."},
+  {id:"kite",      img:"assets/flying-a-kite.jpg",          pro:"he",   stem:"fly",      verbHtml:'<span class="hl-verb">fly<span class="hl-ing">ing</span></span>',      rest:"a kite",               cap:"He's flying a kite."},
+  {id:"busstop",   img:"assets/waiting-at-the-bus-stop.jpg",pro:"they", stem:"wait",     verbHtml:'<span class="hl-verb">wait<span class="hl-ing">ing</span></span>',     rest:"at the bus stop",      cap:"They're waiting at the bus stop."}
+];
+const PRO_SUBJ={he:"He's",she:"She's",they:"They're"};
+
+/* ==================== WeightedPool (Game conventions #1B) ==================== */
+class WeightedPool{
+  constructor(keys){this.keys=[...keys];this.n=keys.length;this.last={};this.turn=0;}
+  weight(k){
+    if(this.last[k]===undefined)return this.n;
+    const tsu=this.turn-this.last[k];
+    if(tsu<=this.n-1)return 0;
+    return tsu-(this.n-1);
+  }
+  pick(){
+    this.turn++;
+    const ws=this.keys.map(k=>this.weight(k));
+    const total=ws.reduce((a,b)=>a+b,0);
+    let r=Math.random()*total;
+    for(let i=0;i<this.keys.length;i++){
+      r-=ws[i];
+      if(r<=0){this.last[this.keys[i]]=this.turn;return this.keys[i];}
+    }
+    const k=this.keys[ws.findIndex(w=>w>0)]||this.keys[0];
+    this.last[k]=this.turn;return k;
+  }
+}
+const pool=new WeightedPool(SCENES.map((_,i)=>i));
+
+/* ==================== SOUND (game-specific WebAudio) ==================== */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,v,delay,slide){
+  if(!soundOn)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function sPop(step){tone(420+(step||0)*45,.09,"triangle",.16,0,700+(step||0)*45);}
+function sYes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.18,"triangle",.18,i*.08));}
+function sBrake(){tone(420,.5,"sawtooth",.05,0,110);tone(180,.35,"square",.05,.12,70);}
+function sDing(){tone(987.77,.18,"triangle",.18);tone(1318.5,.28,"triangle",.18,.13);}
+/* real bus engine recording for the drive (from GE4 U2C7 sound pack) */
+const busSnd=new Audio("assets/bus2.m4a");busSnd.preload="auto";
+function playBus(){if(!soundOn)return;
+  try{busSnd.currentTime=0;busSnd.play().catch(()=>{});}catch(e){}}
+document.getElementById("soundbtn").addEventListener("click",e=>{
+  soundOn=!soundOn;e.target.textContent=soundOn?"🔊":"🔇";
+  if(!soundOn)busSnd.pause();});
+
+/* ==================== CONFETTI ==================== */
+const cvs=document.getElementById("confetti"),cx=cvs.getContext("2d");let parts=[],crun=false;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+addEventListener("resize",sizeCvs);sizeCvs();
+const CCOL=["#ff5d8f","#ffd23f","#3fa7ff","#2e9e5b","#ff8f3f","#8b5cf6"];
+function burst(n,x,y,pw){
+  for(let i=0;i<n;i++){parts.push({x:x!==undefined?x:Math.random()*cvs.width,y:y!==undefined?y:-10,
+    vx:(Math.random()-.5)*(pw?7:3),vy:pw?(Math.random()*-8-2):(Math.random()*3+2),g:pw?0.25:0.12,
+    s:Math.random()*8+5,c:CCOL[i%CCOL.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});}
+  if(!crun){crun=true;requestAnimationFrame(cloop);}}
+function cloop(){cx.clearRect(0,0,cvs.width,cvs.height);parts=parts.filter(p=>p.y<cvs.height+30);
+  if(!parts.length){crun=false;return;}
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  requestAnimationFrame(cloop);}
+
+/* ==================== HELPERS / STATE ==================== */
+const $=id=>document.getElementById(id);
+const bus=$("bus"),scene=$("scene"),winframe=$("winframe");
+let cur=null,qShown=false,aShown=false,started=false,driving=false;
+let stopN=0;
+
+function questionOf(s){
+  const head=(s.pro==="they")
+    ?`What are <span class="hl-pro">they</span>`
+    :`What's <span class="hl-pro">${s.pro}</span>`;
+  return `${head} do<span class="hl-ing">ing</span>?`;
+}
+function answerOf(s){
+  return `<span class="hl-pro">${PRO_SUBJ[s.pro]}</span> ${s.verbHtml}${s.rest?" "+s.rest:""}.`;
+}
+function setStop(n){
+  $("stopnum").textContent=n;$("lednum").textContent=n;
+}
+function clearBanners(){
+  qShown=false;aShown=false;
+  $("qbanner").classList.remove("on");$("qbanner").innerHTML="";
+  $("abanner").classList.remove("on","win");$("abanner").innerHTML="";
+  $("qbtn").classList.remove("used");$("abtn").classList.remove("used");
+}
+
+/* ---- arrival: scene settles, ding, banners reset ---- */
+function arrive(){
+  bus.classList.remove("moving");
+  winframe.classList.remove("rock");void winframe.offsetWidth;winframe.classList.add("rock");
+  sDing();
+  driving=false;
+  $("dbtn").classList.remove("off","pulse");
+}
+
+/* ---- first scene, already parked ---- */
+function firstStop(fixedIdx){
+  stopN=1;setStop(stopN);
+  const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+  cur=SCENES[idx];
+  scene.src=cur.img;
+  clearBanners();
+}
+
+/* ---- drive to the next stop ---- */
+function drive(fixedIdx){
+  if(!started||driving)return;
+  driving=true;
+  clearBanners();
+  $("dbtn").classList.add("off");$("dbtn").classList.remove("pulse");
+  playBus();
+  bus.classList.add("moving");
+  /* 1) current scene slides away left with motion blur */
+  scene.style.transition="transform .9s ease-in, filter .9s ease-in";
+  scene.style.transform="translateX(-115%)";scene.style.filter="blur(8px)";
+  setTimeout(()=>{
+    /* 2) swap to the next scene off-screen right */
+    const idx=(fixedIdx!==undefined)?fixedIdx:pool.pick();
+    cur=SCENES[idx];
+    stopN++;setStop(stopN);
+    scene.style.transition="none";
+    scene.style.transform="translateX(115%)";scene.style.filter="blur(8px)";
+    scene.src=cur.img;
+    void scene.offsetWidth;
+    /* 3) slide in with a soft brake */
+    scene.style.transition="transform .85s cubic-bezier(.2,1.05,.35,1), filter .85s ease";
+    scene.style.transform="translateX(0)";scene.style.filter="none";
+    sBrake();
+    setTimeout(arrive,900);
+  },950);
+}
+
+/* ==================== BUTTONS ==================== */
+$("qbtn").addEventListener("click",()=>{
+  if(!started||qShown||driving)return;qShown=true;
+  sPop(2);
+  const b=$("qbanner");
+  b.innerHTML="<span>"+questionOf(cur)+"</span>";
+  b.classList.add("on");
+  $("qbtn").classList.add("used");
+});
+$("abtn").addEventListener("click",()=>{
+  if(!started||aShown||driving)return;aShown=true;
+  sYes();burst(80);
+  const b=$("abanner");
+  b.innerHTML=`<div class="line">${answerOf(cur)}</div>`
+            +(cur.spell?`<div class="spell">${cur.spell}</div>`:"");
+  b.classList.add("on","win");
+  $("abtn").classList.add("used");
+  $("dbtn").classList.add("pulse");
+});
+$("dbtn").addEventListener("click",()=>drive());
+addEventListener("keydown",e=>{
+  if(!started||driving)return;
+  if(e.key===" "||e.key==="Enter"||e.key==="ArrowRight"){e.preventDefault();drive();}
+});
+
+/* ==================== GRID OVERLAY ==================== */
+const gridscreen=$("gridscreen");
+(function buildGrid(){
+  const g=$("gridmain");
+  SCENES.forEach((s,i)=>{
+    const c=document.createElement("div");c.className="gcell";
+    c.innerHTML=`<img src="${s.img}" alt="${s.cap}"><div class="cap">${s.cap}</div>`;
+    c.addEventListener("click",()=>{
+      if(driving)return;
+      sPop(1);
+      /* mark as used so the no-repeat pool stays fair (conventions §11) */
+      pool.last[i]=pool.turn;
+      gridscreen.classList.remove("open");
+      stopN++;setStop(stopN);
+      cur=SCENES[i];
+      clearBanners();
+      /* teleport: quick slide-in from the right */
+      scene.style.transition="none";
+      scene.style.transform="translateX(115%)";scene.style.filter="blur(8px)";
+      scene.src=s.img;
+      void scene.offsetWidth;
+      scene.style.transition="transform .7s cubic-bezier(.2,1.05,.35,1), filter .7s ease";
+      scene.style.transform="translateX(0)";scene.style.filter="none";
+      sBrake();
+      setTimeout(arrive,720);
+    });
+    g.appendChild(c);
+  });
+})();
+$("gridbtn").addEventListener("click",()=>{if(started&&!driving){sPop(0);gridscreen.classList.add("open");}});
+$("closegrid").addEventListener("click",()=>gridscreen.classList.remove("open"));
+
+/* ==================== OVERLAY / START ==================== */
+function beginGame(){
+  $("overlay").style.display="none";
+  ac();started=true;
+  SCENES.forEach(s=>{const im=new Image();im.src=s.img;});
+  firstStop();
+}
+$("startbtn").addEventListener("click",beginGame);
+$("helpbtn").addEventListener("click",()=>{
+  $("startbtn").textContent="▶ Back to the bus!";
+  $("overlay").style.display="flex";
+});
+$("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay")beginGame();
+});
+
+/* ==================== DEMO HOOK (headless screenshots; harmless in class) ==================== */
+(function(){
+  const d=new URLSearchParams(location.search).get("demo");
+  if(!d)return;
+  beginGame();
+  firstStop(0); /* he's mopping — deterministic state */
+  if(d==="q"){$("qbtn").click();}
+  else if(d==="a"){$("qbtn").click();$("abtn").click();}
+  else if(d==="they"){firstStop(2);$("qbtn").click();}
+  else if(d==="grid"){gridscreen.classList.add("open");}
+})();
+</script>
+
+<!-- Bilingo sound FX: synthesized WebAudio, no asset files needed -->
+<style>
+.bilingo-redflash{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:rgba(229,57,53,.22);animation:bilingoFlash .45s ease-out forwards}
+@keyframes bilingoFlash{from{opacity:1}to{opacity:0}}
+.bilingo-shake{animation:bilingoShake .4s ease!important}
+@keyframes bilingoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+<script>
+(function(){
+if(window.__bilingoSfx)return;window.__bilingoSfx=true;
+var GOOD=[".correct",".matched",".right",".win",".success",".solved",".reveal-btn.next"];
+var BAD=[".wrong",".incorrect",".bad",".miss",".error",".lose"];
+var GOOD_TXT=/✅|✔|🎉|Correct!|Well done|Excellent|Great job/i;
+var BAD_TXT=/❌|✗|Wrong!|Try again/i;
+var TAP="button, .btn, .card, .tile, .emoji-choice, .choice, .option, .seat, .passport, .ticket";
+var ctx=null,lastGood=0,lastBad=0,armed=false;
+function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d,type,v,delay,slide){var c=ac();if(!c)return;var t=c.currentTime+(delay||0);var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function gate(t,ms){var n=Date.now();if(n-t<ms)return 0;return n}
+function tap(){if(!armed)return;tone(950,.05,'sine',.05)}
+function good(){var t=gate(lastGood,120);if(!t)return;lastGood=t;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.18,'triangle',.18,i*.07)})}
+function bad(){var t=gate(lastBad,120);if(!t)return;lastBad=t;tone(170,.3,'sawtooth',.15,0,85)}
+function redflash(){var d=document.createElement('div');d.className='bilingo-redflash';(document.body||document.documentElement).appendChild(d);setTimeout(function(){d.remove()},500);var b=document.body;if(!b)return;b.classList.remove('bilingo-shake');void b.offsetWidth;b.classList.add('bilingo-shake');setTimeout(function(){b.classList.remove('bilingo-shake')},450)}
+document.addEventListener('pointerdown',function(e){if(!armed){armed=true;ac()}var t=e.target;if(t&&t.closest&&t.closest(TAP))tap()},true);
+var fired=new Map();
+function scan(){
+GOOD.concat(BAD).forEach(function(sel){
+document.querySelectorAll(sel).forEach(function(el){
+var rec=fired.get(el);if(!rec){rec={};fired.set(el,rec)}
+if(!rec[sel]){rec[sel]=1;
+if(GOOD.indexOf(sel)>=0)good();else{bad();redflash()}}})});
+fired.forEach(function(rec,el){Object.keys(rec).forEach(function(sel){try{if(!el.matches(sel))delete rec[sel]}catch(e){delete rec[sel]}});if(!Object.keys(rec).length)fired.delete(el)})}
+var scanT=null;
+function schedule(){if(!armed)return;clearTimeout(scanT);scanT=setTimeout(scan,80)}
+var mo=new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){var m=muts[i];
+if(m.type==='attributes'){need=true}
+else if(m.type==='childList'){need=true;
+if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++){var n=muts[i].addedNodes[j];
+if(n&&n.nodeType===1&&n.textContent&&n.textContent.length<150){
+if(GOOD_TXT.test(n.textContent))good();else if(BAD_TXT.test(n.textContent)){bad();redflash()}}}}}}
+if(need)schedule()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- Bilingo game controls: zoom + fullscreen + sound (gear toggle, auto-hide 7s) -->
+<style>
+  .bilingo-ui {
+    position: fixed; right: 12px; bottom: 12px; z-index: 2147483646;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif;
+  }
+  .bilingo-ui button {
+    width: 48px; height: 48px; border: 0; border-radius: 14px;
+    background: rgba(18, 18, 32, .55); color: #fff; font-size: 1.2rem; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    display: grid; place-items: center; transition: background .15s, transform .15s;
+  }
+  .bilingo-ui button:hover { background: rgba(70, 60, 150, .75); transform: scale(1.08); }
+  .bilingo-ui .b-pct { font-size: .95rem; font-weight: 800; color: #fff; opacity: .9;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  /* the gear always stays; everything else only shows while open */
+  .bilingo-ui:not(.open) > *:not(.b-handle) { display: none; }
+  /* never let the buttons leak into a paper printout */
+  @media print { .bilingo-ui { display: none !important; } }
+</style>
+<div id="bilingo-ui" class="bilingo-ui">
+  <button type="button" class="b-plus" title="Bigger (zoom in)" aria-label="Bigger">+</button>
+  <div class="b-pct">100%</div>
+  <button type="button" class="b-minus" title="Smaller (zoom out)" aria-label="Smaller">−</button>
+  <button type="button" class="b-mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+  <button type="button" class="b-fs" title="Fullscreen on/off" aria-label="Fullscreen">⛶</button>
+  <button type="button" class="b-handle" title="Show / hide controls" aria-label="Show or hide controls">⚙️</button>
+</div>
+<script>
+(function () {
+  if (window.__bilingoUI) return;
+  window.__bilingoUI = true;
+  var bar = document.getElementById('bilingo-ui');
+  var pct = bar.querySelector('.b-pct');
+  var MIN = 0.5, MAX = 2.5, STEP = 0.1, KEY = 'bilingo-zoom', IDLE = 7000;
+  var z = parseFloat(localStorage.getItem(KEY) || '1');
+  if (isNaN(z)) z = 1;
+  z = Math.min(MAX, Math.max(MIN, z));
+  function apply() {
+    document.documentElement.style.setProperty('zoom', z);
+    pct.textContent = Math.round(z * 100) + '%';
+  }
+  function shrink() { z = Math.max(MIN, Math.round((z - STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function grow() { z = Math.min(MAX, Math.round((z + STEP) * 100) / 100); localStorage.setItem(KEY, z); apply(); poke(); }
+  function toggleFS() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    poke();
+  }
+
+  /* ----- sound on/off: one switch for EVERY sound system a game might use -----
+     Synthesized WebAudio games create oscillators/buffer sources at play time,
+     so patching the prototype constructors silences them even if their context
+     was created earlier. Games using <audio> elements are covered by patching
+     play(). The flag is read live, so un-muting works instantly too. */
+  var MUTE_KEY = 'bilingo-muted';
+  window.__bilingoMuted = localStorage.getItem(MUTE_KEY) === '1';
+  function dummyParam() {
+    return { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {},
+             exponentialRampToValueAtTime: function () {}, cancelScheduledValues: function () {} };
+  }
+  function dummyNode() {
+    var n = { connect: function (d) { return d || n; }, disconnect: function () {},
+              start: function () {}, stop: function () {},
+              gain: dummyParam(), frequency: dummyParam(), detune: dummyParam(),
+              playbackRate: dummyParam(), Q: dummyParam(),
+              type: '', buffer: null, loop: false, onended: null };
+    return n;
+  }
+  [window.AudioContext, window.webkitAudioContext].forEach(function (AC) {
+    if (!AC || !AC.prototype) return;
+    ['createOscillator', 'createBufferSource'].forEach(function (m) {
+      var orig = AC.prototype[m];
+      AC.prototype[m] = function () { return window.__bilingoMuted ? dummyNode() : orig.apply(this, arguments); };
+    });
+  });
+  var origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    if (window.__bilingoMuted) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  var muteBtn = bar.querySelector('.b-mute');
+  function showMute() { muteBtn.textContent = window.__bilingoMuted ? '🔇' : '🔊'; }
+  function setMute(m) {
+    window.__bilingoMuted = m;
+    localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    if (m) { /* stop anything already ringing this second */
+      document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
+    }
+    showMute();
+  }
+  muteBtn.addEventListener('click', function () { setMute(!window.__bilingoMuted); poke(); });
+  showMute();
+
+  bar.querySelector('.b-plus').addEventListener('click', grow);
+  bar.querySelector('.b-minus').addEventListener('click', shrink);
+  bar.querySelector('.b-fs').addEventListener('click', toggleFS);
+  bar.querySelector('.b-handle').addEventListener('click', function () {
+    bar.classList.toggle('open');
+    poke();
+  });
+  /* collapse 7 s after the last tap anywhere on the bar */
+  var idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { bar.classList.remove('open'); }, IDLE);
+  }
+  bar.addEventListener('pointerdown', poke);
+  apply();
+})();
+</script>
+</body>
+</html>

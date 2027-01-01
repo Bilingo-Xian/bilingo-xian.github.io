@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blind Guess: Listen Carefully! (GE4 U2C7)</title>
+<title>What Can You Hear? — Sound Mystery</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
@@ -14,7 +14,7 @@ body{
   background:linear-gradient(135deg,#48dbfb,#0abde3 45%,#3867d6);
 }
 #confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
-.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:920px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:860px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
 h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 .togs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .rc{background:rgba(255,255,255,.22);padding:4px 14px;border-radius:20px;font-size:.85em;font-weight:700;white-space:nowrap}
@@ -27,25 +27,62 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 .tg:hover{transform:scale(1.05)}
 
 .stage{
-  width:100%;max-width:920px;position:relative;
+  width:100%;max-width:860px;position:relative;
   background:linear-gradient(180deg,#2c3e50,#1e2a38);
   border:3px solid #48dbfb;border-radius:24px;
   padding:14px 14px 18px;
   box-shadow:0 20px 60px rgba(0,0,0,.35);
 }
+.skyline{position:absolute;top:0;left:0;right:0;height:26px;overflow:hidden;border-radius:21px 21px 0 0;opacity:.3;
+  background:linear-gradient(90deg,transparent 0 6%,#000 6% 12%,transparent 12% 18%,#000 18% 27%,transparent 27% 33%,#000 33% 38%,transparent 38% 47%,#000 47% 56%,transparent 56% 63%,#000 63% 70%,transparent 70% 78%,#000 78% 85%,transparent 85% 92%,#000 92% 100%);}
+
+.picwrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:20px auto 6px;min-height:150px;justify-content:center}
+.picwrap .big{font-size:clamp(4em,14vw,6.6em);line-height:1.1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.picwrap .big.img{width:clamp(110px,24vw,160px);height:auto}
+.picwrap .big.mystery{animation:a-wob 1.6s ease-in-out infinite}
+@keyframes a-wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.picwrap .fname{font-size:clamp(1.2em,3.2vw,1.8em);font-weight:900;text-shadow:1px 1px 4px rgba(0,0,0,.3);min-height:1.4em}
+
+.listenbtn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:2px auto 6px;width:fit-content;cursor:pointer;user-select:none;
+  background:linear-gradient(135deg,#48dbfb,#3867d6);color:#fff;
+  border:3px solid rgba(255,255,255,.5);border-radius:50px;
+  padding:10px 30px;font-size:clamp(.95em,2.4vw,1.2em);font-weight:900;
+  font-family:'Nunito',sans-serif;box-shadow:0 8px 24px rgba(72,219,251,.35);
+  transition:all .2s;animation:glow 2s ease-in-out infinite;
+}
+.listenbtn:hover{transform:scale(1.05)}
+.listenbtn:active{transform:scale(.97)}
+.listenbtn.stop{background:linear-gradient(135deg,#ff6b6b,#ee5253);box-shadow:0 8px 24px rgba(238,82,83,.35)}
+.sndrow{display:flex;gap:10px;justify-content:center;width:100%}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:620px;margin:8px auto}
+.opt{
+  border-radius:18px;padding:16px 8px;text-align:center;cursor:pointer;user-select:none;
+  font-weight:900;font-size:clamp(1em,2.8vw,1.45em);line-height:1.25;
+  border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);
+  transition:all .2s;color:#fff;font-family:'Nunito',sans-serif;
+}
+.opt:hover{transform:scale(1.04);border-color:#48dbfb;background:rgba(72,219,251,.18)}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-12px)}20%,40%,60%,80%{transform:translateX(12px)}}
+.opt.wrong{animation:wrongShake .5s ease;border-color:#ff3333!important;box-shadow:0 0 35px rgba(255,0,0,.5)!important}
+@keyframes correctGlow{0%{box-shadow:0 0 0 rgba(46,213,115,0)}50%{box-shadow:0 0 50px rgba(46,213,115,.9)}100%{box-shadow:0 0 15px rgba(46,213,115,.4)}}
+.opt.correct{border-color:#2ed573!important;animation:correctGlow .8s ease;background:rgba(46,213,115,.25)}
+.opt.dim{opacity:.4;filter:grayscale(.6);pointer-events:none}
 
 .banner{
-  width:100%;max-width:640px;margin:8px auto 8px;min-height:70px;
+  width:100%;max-width:640px;margin:8px auto 10px;min-height:70px;
   background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.35);
   border-radius:18px;padding:12px 16px;text-align:center;
   display:flex;flex-direction:column;justify-content:center;gap:4px;
-  font-size:clamp(.95em,2.4vw,1.45em);font-weight:900;line-height:1.4;transition:.35s;
+  font-size:clamp(.95em,2.4vw,1.45em);font-weight:900;line-height:1.4;
+  transition:.35s;
 }
 .banner.solid{border-style:solid;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.16)}
 .banner .row{animation:fadeUp .35s ease-out;line-height:1.5}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.banner.bigquestion{font-size:clamp(1.3em,4vw,2.1em);border-color:#48dbfb;background:rgba(72,219,251,.14)}
-.banner.hide{display:none}
 
 .prompt{
   text-align:center;font-size:clamp(.85em,2.2vw,1.05em);font-weight:700;
@@ -54,8 +91,8 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 }
 
 .mainbtn{
-  display:block;margin:6px auto 10px;
-  padding:13px 40px;font-size:clamp(1em,2.6vw,1.2em);font-weight:900;
+  display:block;margin:6px auto 0;
+  padding:14px 44px;font-size:clamp(1em,2.6vw,1.25em);font-weight:900;
   background:linear-gradient(135deg,#f9ca24,#f0932b);color:#1e2a38;
   border:none;border-radius:50px;cursor:pointer;font-family:'Nunito',sans-serif;
   box-shadow:0 8px 26px rgba(249,202,36,.4);transition:all .25s;
@@ -64,73 +101,17 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 .mainbtn:hover{transform:scale(1.06)}
 .mainbtn:active{transform:scale(.97)}
 .mainbtn.hide{display:none}
-@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.mainbtn.green{background:linear-gradient(135deg,#34d399,#10b981);color:#022c22;box-shadow:0 8px 26px rgba(16,185,129,.4)}
 
-/* group toggle buttons — a column to the RIGHT of the game box */
-.gamewrap{display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%;max-width:1000px}
-.addbtns{display:flex;flex-direction:column;gap:10px;z-index:5;padding-top:14px}
-@media(max-width:820px){.gamewrap{flex-direction:column;align-items:center}.addbtns{flex-direction:row;padding-top:0}}
-.addbtn{
-  width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.5);
-  background:linear-gradient(135deg,#48dbfb,#3867d6);color:#fff;font-size:1.5em;cursor:pointer;
-  display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:all .2s;
+.count{
+  position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);
+  font-size:clamp(5em,20vw,11em);font-weight:900;z-index:1000;pointer-events:none;
+  text-shadow:5px 5px 24px rgba(0,0,0,.4);opacity:0;
 }
-.addbtn:hover{transform:scale(1.12)}
-.addbtn:active{transform:scale(.94)}
-.addbtn.off{opacity:.35;filter:grayscale(.8);pointer-events:none}
-.addbtn .plus{position:absolute;margin-left:30px;margin-top:30px;font-size:.6em;background:#2ed573;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-weight:900}
-.addbtn{position:relative}
+.count.show{animation:cPop .9s ease forwards}
+@keyframes cPop{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(.7);opacity:0}}
 
-/* the tiles */
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;margin:4px auto 8px;min-height:170px}
-.tile{
-  width:clamp(120px,17vw,158px);border-radius:18px;padding:8px 6px 10px;text-align:center;
-  background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.28);
-  position:relative;user-select:none;
-  animation:popIn .45s cubic-bezier(.34,1.56,.64,1);
-  transition:box-shadow .2s,border-color .2s;
-}
-@keyframes popIn{0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-.tile.leaving{animation:popOut .28s ease-in forwards}
-@keyframes popOut{to{transform:scale(0);opacity:0}}
-.tile img.tpic{width:100%;border-radius:12px;display:block;filter:drop-shadow(0 5px 9px rgba(0,0,0,.35))}
-.tile .temo{font-size:clamp(3.2em,8vw,4.4em);line-height:1.15;filter:drop-shadow(0 5px 9px rgba(0,0,0,.35))}
-.tile .tname{font-weight:900;font-size:clamp(.95em,2.4vw,1.15em);margin:4px 0 6px;text-shadow:1px 1px 4px rgba(0,0,0,.3)}
-.tile .spk{
-  width:52px;height:40px;border-radius:12px;border:3px solid rgba(255,255,255,.5);cursor:pointer;
-  background:linear-gradient(135deg,#48dbfb,#3867d6);color:#fff;font-size:1.15em;font-family:'Nunito',sans-serif;
-  transition:all .15s;box-shadow:0 4px 12px rgba(72,219,251,.3);
-}
-.tile .spk:hover{transform:scale(1.1)}
-.tile .spk:active{transform:scale(.93)}
-.tile.locked .spk{opacity:.45;pointer-events:none}
-.tile .spk.playing{animation:spkPulse .5s ease infinite}
-@keyframes spkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18);box-shadow:0 0 22px rgba(72,219,251,.9)}}
-.tile .x{
-  position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;
-  border:2px solid #fff;background:#ee5253;color:#fff;font-size:.8em;font-weight:900;cursor:pointer;
-  display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:all .15s;z-index:2;
-}
-.tile .x:hover{transform:scale(1.2)}
-@keyframes wrongShake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-9px)}20%,40%,60%,80%{transform:translateX(9px)}}
-.tile.nope{animation:wrongShake .45s ease}
-.tile.won{border-color:#2ed573;box-shadow:0 0 0 4px rgba(46,213,115,.35),0 0 34px rgba(46,213,115,.55)}
-
-/* the big green GUESSED button */
-.guessbtn{
-  display:block;margin:10px auto 0;
-  padding:15px 54px;font-size:clamp(1.1em,3vw,1.45em);font-weight:900;
-  background:linear-gradient(135deg,#34d399,#10b981);color:#022c22;
-  border:none;border-radius:50px;cursor:pointer;font-family:'Nunito',sans-serif;
-  box-shadow:0 10px 30px rgba(16,185,129,.45);transition:all .25s;
-  animation:glow 2s ease-in-out infinite;
-}
-.guessbtn:hover{transform:scale(1.06)}
-.guessbtn:active{transform:scale(.97)}
-.guessbtn.hide{display:none}
-.guessbtn.wait{filter:grayscale(.5) brightness(.75);animation:none}
-
-.popup{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:clamp(1.7em,6.5vw,3.2em);font-weight:900;z-index:1000;pointer-events:none;text-shadow:3px 3px 12px rgba(0,0,0,.35);opacity:0;white-space:nowrap}
+.popup{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:clamp(2em,8vw,4em);font-weight:900;z-index:1000;pointer-events:none;text-shadow:3px 3px 12px rgba(0,0,0,.35);opacity:0}
 .popup.show{animation:popIn 1.2s ease forwards}
 @keyframes popIn{0%{transform:translate(-50%,-50%) scale(0);opacity:0}20%{transform:translate(-50%,-50%) scale(1.3);opacity:1}40%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
 
@@ -142,170 +123,80 @@ h1{font-size:clamp(1.05em,3.2vw,1.7em);text-shadow:2px 2px 8px rgba(0,0,0,.25)}
 }
 .startov .t{font-size:clamp(1.6em,6vw,3em);text-shadow:2px 2px 10px rgba(0,0,0,.3)}
 .startov .s{font-size:clamp(1em,3vw,1.4em);opacity:.9}
+
+@media(max-width:560px){.opts{gap:8px}}
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
 
 <div class="startov" id="startOv">
-  <div class="t">🙈 Blind Guess: Listen Carefully! 👂</div>
+  <div class="t">👂 What Can You Hear? 🔊</div>
   <div class="s">👆 Tap anywhere to start!</div>
 </div>
 
 <div class="topbar">
   <h1>👂 What Can You Hear?</h1>
   <div class="togs">
-    <div class="rc" id="rc">Round 1</div>
+    <div class="rc" id="rc">Sound 1</div>
+    <div class="tg on" id="tgQ" title="Show 'What can you hear?' in the dialogue">❓Q</div>
+    <div class="tg" id="tgH" title="Long dialogue: a wrong guess first (Is it a bus? — No, it's not!)">📖 long</div>
+    <div class="tg" id="tgA" title="Include animals">🐻</div>
+    <div class="tg" id="tgO" title="Include other sounds">📦</div>
     <div class="tg on" id="tgS" title="Sound on/off">🔊</div>
   </div>
 </div>
 
-<div class="gamewrap">
 <div class="stage">
-  <div class="banner hide" id="banner"></div>
+  <div class="skyline"></div>
+  <div class="picwrap">
+    <div class="big mystery" id="pic">👂</div>
+    <div class="fname" id="pname"></div>
+  </div>
+  <div class="sndrow">
+    <button class="listenbtn" id="listenBtn" style="display:none">🔊 <span>Listen again</span></button>
+    <button class="listenbtn stop" id="stopBtn" style="display:none">⏹ <span>Stop</span></button>
+  </div>
+
+  <div class="opts" id="opts"></div>
+
+  <div class="banner" id="banner" style="display:none"></div>
   <div class="prompt" id="prompt"></div>
   <button class="mainbtn hide" id="mainBtn"></button>
-
-  <div class="tiles" id="tiles"></div>
-
-  <button class="guessbtn hide wait" id="guessBtn">✅ Guessed it! 🎉</button>
-</div>
-<div class="addbtns">
-  <button class="addbtn" id="addV" title="Vehicles on/off (all at once)">🚗<span class="plus">+</span></button>
-  <button class="addbtn" id="addA" title="Animals on/off (all at once)">🐻<span class="plus">+</span></button>
-  <button class="addbtn" id="addO" title="Other sounds on/off (all at once)">📦<span class="plus">+</span></button>
-</div>
 </div>
 
+<div class="count" id="count"></div>
 <div class="popup" id="popup"></div>
 
 <script>
 /* ================================================================
-   ★★★ WHERE TO ADD MORE SOUNDS ★★★
-   ----------------------------------------------------------------
-   1) NEW THING: add one line to VEHICLES, ANIMALS or OTHERS below
-      (copy an existing line).  Its sound file goes into assets/sounds/
-      named EXACTLY like its id:
-          id:'train'  ->  assets/sounds/train.m4a   (or .mp3 / .wav)
-      Nothing else to change — buttons appear automatically.
-
-   2) EXTRA RECORDINGS ("variants"): drop up to 2 more files next
-      to the main one, numbered:
-          assets/sounds/car.m4a    assets/sounds/car2.m4a    assets/sounds/car3.m4a
-      The game checks which of them exist and randomly picks ONE —
-      separately for EVERY ROUND.  Replaying the speaker inside the
-      same round repeats the SAME recording, so the blindfolded kid
-      hears a consistent sound.  One or two files is totally fine —
-      the game simply uses whatever it finds.
-
-   3) FORMAT: .m4a is best (tiny + fast).  .mp3 and .wav also work.
-      Files load in the background when the game starts, so tapping
-      a speaker plays instantly.
-   ----------------------------------------------------------------
-   img: picture file (vehicles).  If no img, `e` (emoji) is shown.
-   dn:  the phrase used in the dialogue ("a car", "an elephant").
+   SOUND MIX — to add more sounds: drop the file into assets/sounds/,
+   then add one line here (copy an existing one and change it).
+   cat: 'v' = vehicle, 'a' = animal, 'o' = other
+   e: emoji shown after the correct answer; OR img: 'file.png'
+   dn: the noun phrase used in the dialogue line ("a bus")
    ================================================================ */
-const VEHICLES=[
-  {id:'car',   img:'assets/car.jpg',   dn:'a car'},
-  {id:'bus',   img:'assets/bus.jpg',   dn:'a bus'},
-  {id:'boat',  img:'assets/boat.jpg',  dn:'a boat'},
-  {id:'plane', img:'assets/plane.jpg', dn:'a plane'},
-  {id:'train', img:'assets/train.jpg', dn:'a train'}   // synth whistle+chuffs is only a fallback if assets/sounds/train.* is missing
+const SOUNDS=[
+  {id:'car',       cat:'v', e:'🚗', dn:'a car'},
+  {id:'bus',       cat:'v', e:'🚌', dn:'a bus'},
+  {id:'boat',      cat:'v', e:'🚤', dn:'a boat'},
+  {id:'plane',     cat:'v', e:'✈️', dn:'a plane'},
+  {id:'bear',      cat:'a', e:'🐻', dn:'a bear'},
+  {id:'birds',     cat:'a', e:'🐦', dn:'a bird'},
+  {id:'elephant',  cat:'a', e:'🐘', dn:'an elephant'},
+  {id:'fly',       cat:'a', e:'🪰', dn:'a fly'},
+  {id:'frog',      cat:'a', e:'🐸', dn:'a frog'},
+  {id:'TV',        cat:'o', e:'📺', dn:'a TV'},
+  {id:'computer',  cat:'o', e:'💻', dn:'a computer'},
+  {id:'game',      cat:'o', e:'🎮', dn:'a game'},
+  {id:'school',    cat:'o', e:'🏫', dn:'a school'},
+  {id:'whiteboard',cat:'o', img:'assets/whiteboard.png', dn:'a whiteboard'}
 ];
-const ANIMALS=[
-  {id:'bear',     e:'🐻', dn:'a bear'},
-  {id:'birds',    e:'🐦', dn:'a bird'},
-  {id:'elephant', e:'🐘', dn:'an elephant'},
-  {id:'fly',      e:'🪰', dn:'a fly'},
-  {id:'frog',     e:'🐸', dn:'a frog'}
-];
-const OTHERS=[
-  {id:'TV',         e:'📺', dn:'a TV'},
-  {id:'computer',   e:'💻', dn:'a computer'},
-  {id:'game',       e:'🎮', dn:'a game'},
-  {id:'school',     e:'🏫', dn:'a school'},
-  {id:'whiteboard', img:'assets/whiteboard.png', dn:'a whiteboard'}
-];
-const ALL=[...VEHICLES,...ANIMALS,...OTHERS];
-const byId=id=>ALL.find(s=>s.id===id);
-
 const qp=new URLSearchParams(location.search);
-const DBG_SND=qp.get('s');       // debug: this sound is the answer
-const DBG_PHASE=qp.get('phase'); // debug: 'question' | 'listen' | 'dialogue'
+const DBG_SND=qp.get('s');       // debug: force this sound id
+const DBG_PHASE=qp.get('phase'); // debug: jump to phase
 
-/* ============ SOUND BANK (preload → instant playback) ============
-   Every thing gets up to 3 slots: id.m4a / id2.m4a / id3.m4a
-   (.mp3 and .wav are tried as fallbacks for each slot).  Slots that
-   don't exist are quietly skipped. */
-const bank={};      // id -> {slots:[{el,ok,tried,url}]}
-function loadSound(id){
-  if(bank[id])return bank[id];
-  const entry={slots:[]};
-  bank[id]=entry;
-  for(let k=1;k<=3;k++){
-    const base='assets/sounds/'+id+(k>1?k:'');
-    const slot={el:new Audio(),ok:false,tried:0,urls:[base+'.m4a',base+'.mp3',base+'.wav'],url:''};
-    slot.el.preload='auto';
-    slot.el.addEventListener('canplaythrough',()=>{slot.ok=true},{once:true});
-    slot.el.addEventListener('loadeddata',()=>{slot.ok=true},{once:true});
-    slot.el.addEventListener('error',()=>{           // missing file → try next format
-      slot.tried++;
-      if(slot.tried<slot.urls.length){slot.el.src=slot.urls[slot.tried]}
-      else{slot.dead=true}
-    });
-    slot.url=slot.urls[0];
-    slot.el.src=slot.url;
-    entry.slots.push(slot);
-  }
-  return entry;
-}
-function aliveSlots(id){return (bank[id]?bank[id].slots:[]).filter(s=>!s.dead)}
-const pickMap={};   // `${round}:${id}` -> chosen slot index (same all round)
-function playSound(id){
-  if(!soundOn)return null;
-  const slots=aliveSlots(id);
-  if(!slots.length){                     // nothing on disk → built-in synth
-    if(id==='train')synthTrain();
-    else{initAudio();tone(500,'sine',.15,.2);tone(650,'sine',.15,.2,.12)}
-    return null;
-  }
-  const key=round+':'+id;
-  if(pickMap[key]==null||bank[id].slots[pickMap[key]].dead){
-    pickMap[key]=bank[id].slots.indexOf(slots[~~(Math.random()*slots.length)]);
-  }
-  const slot=bank[id].slots[pickMap[key]];
-  slot.el.pause();slot.el.currentTime=0;
-  slot.el.play().catch(()=>{});
-  return slot;
-}
-/* built-in train (used only while assets/sounds/train.* is missing) */
-function synthTrain(){
-  initAudio();if(!AC)return;
-  [[622,0],[740,.03],[466,.06]].forEach(([f,d])=>{   // whistle chord, slow fall
-    const o=AC.createOscillator(),g=AC.createGain();
-    o.type='triangle';o.frequency.setValueAtTime(f,AC.currentTime+d);
-    o.frequency.exponentialRampToValueAtTime(f*.93,AC.currentTime+d+1.15);
-    g.gain.setValueAtTime(0,AC.currentTime+d);
-    g.gain.linearRampToValueAtTime(.15,AC.currentTime+d+.12);
-    g.gain.setValueAtTime(.15,AC.currentTime+d+.8);
-    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+1.3);
-    o.connect(g);g.connect(AC.destination);
-    o.start(AC.currentTime+d);o.stop(AC.currentTime+d+1.35);
-  });
-  const dur=2,sr=AC.sampleRate,buf=AC.createBuffer(1,sr*dur,sr),dd=buf.getChannelData(0);
-  for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;   // chuff-chuff steam
-  for(let c=0;c<7;c++){
-    const src=AC.createBufferSource();src.buffer=buf;
-    const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=520;bp.Q.value=1.1;
-    const g=AC.createGain();const t0=AC.currentTime+.05+c*.27;
-    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.45,t0+.02);
-    g.gain.exponentialRampToValueAtTime(.001,t0+.15);
-    src.connect(bp);bp.connect(g);g.connect(AC.destination);
-    src.start(t0);src.stop(t0+.18);
-  }
-}
-
-/* ============ AUDIO FX (synth only) ============ */
+/* ============ AUDIO (effects synthesized; sounds played from files) ============ */
 let AC,soundOn=true;
 function initAudio(){if(!soundOn)return;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}
 function tone(f,type,dur,vol=.25,del=0){
@@ -316,6 +207,16 @@ function tone(f,type,dur,vol=.25,del=0){
   o.connect(g);g.connect(AC.destination);
   o.start(AC.currentTime+del);o.stop(AC.currentTime+del+dur);
 }
+let curSnd=null;
+function playCur(){
+  if(!soundOn)return;
+  try{
+    if(curSnd){curSnd.pause();curSnd.currentTime=0}
+    curSnd=new Audio('assets/sounds/'+cur.id+'.m4a');
+    curSnd.play().catch(()=>{});
+  }catch(e){}
+}
+function stopSnd(){if(curSnd){curSnd.pause();curSnd.currentTime=0}}
 function sndCorrect(){initAudio();tone(523,'sine',.18,.22,0);tone(659,'sine',.18,.22,.09);tone(784,'sine',.25,.28,.18);tone(1047,'sine',.35,.18,.3)}
 function sndWrong(){initAudio();tone(160,'square',.3,.16);tone(120,'sawtooth',.22,.1,.1)}
 function sndCheer(){
@@ -329,8 +230,8 @@ function sndCheer(){
   src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start();
   for(let i=0;i<5;i++)tone(500+Math.random()*500,'sine',.18,.1,Math.random()*.5);
 }
+function sndCount(){initAudio();tone(700,'triangle',.12,.2);tone(700,'triangle',.12,.2,.14)}
 function sndReveal(){initAudio();tone(660,'triangle',.12,.15,0);tone(880,'triangle',.14,.15,.08);tone(1100,'triangle',.2,.18,.16)}
-function sndPop(){initAudio();tone(700,'sine',.07,.16);tone(1050,'sine',.08,.14,.05)}
 function sndNext(){initAudio();
   const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';
   o.frequency.setValueAtTime(350,AC.currentTime);o.frequency.exponentialRampToValueAtTime(900,AC.currentTime+.12);
@@ -368,15 +269,30 @@ function aLoop(){cx.clearRect(0,0,cvs.width,cvs.height);
   if(pts.length>0)afr=requestAnimationFrame(aLoop);else{afr=null;cx.clearRect(0,0,cvs.width,cvs.height);}
 }
 
-/* ============ STATE ============ */
-let round=0,phase='',playedId=null;
-const $=id=>document.getElementById(id);
-const tiles=$('tiles'),banner=$('banner'),prompt=$('prompt'),mainBtn=$('mainBtn'),rc=$('rc'),guessBtn=$('guessBtn');
+/* ============ STATE / SETTINGS ============ */
+let round=0,phase='',cur=null,lastId=null,locked=false;
+const showQ={v:true},hardDlg={v:false},incA={v:false},incO={v:false};
 
+const $=id=>document.getElementById(id);
+const pic=$('pic'),pname=$('pname'),opts=$('opts'),banner=$('banner'),prompt=$('prompt'),
+      mainBtn=$('mainBtn'),listenBtn=$('listenBtn'),stopBtn=$('stopBtn'),count=$('count'),rc=$('rc');
+let distractors=[];
+
+function activePool(){
+  return SOUNDS.filter(s=>s.cat==='v'||(s.cat==='a'&&incA.v)||(s.cat==='o'&&incO.v));
+}
+function pickSound(){
+  const pool=activePool().filter(s=>s.id!==lastId);
+  const src=pool.length?pool:activePool();
+  const s=src[~~(Math.random()*src.length)];
+  lastId=s.id;return s;
+}
 function popup(txt){
   const p=$('popup');p.textContent=txt;p.className='popup show';
   setTimeout(()=>p.className='popup',1300);
 }
+
+/* ============ RENDER HELPERS ============ */
 function setPrompt(t){prompt.textContent=t}
 function setBtn(label,fn,cls){
   mainBtn.className='mainbtn'+(cls?' '+cls:'');
@@ -384,153 +300,108 @@ function setBtn(label,fn,cls){
   mainBtn.classList.remove('hide');
 }
 function hideBtn(){mainBtn.classList.add('hide')}
-function solidBanner(html,cls){banner.className='banner solid'+(cls?' '+cls:'');banner.classList.remove('hide');banner.innerHTML=`<div class="row">${html}</div>`}
-function hideBanner(){banner.className='banner hide';banner.innerHTML=''}
-
-/* ============ TILES ============ */
-function visibleIds(){return [...tiles.querySelectorAll('.tile')].map(t=>t.dataset.id)}
-function addTile(item){
-  if(visibleIds().includes(item.id)||tiles.querySelector(`[data-id="${item.id}"]`))return;
-  loadSound(item.id);sndPop();
-  const t=document.createElement('div');
-  t.className='tile'+(phase==='listen'?'':' locked');
-  t.dataset.id=item.id;
-  const media=item.img?`<img class="tpic" src="${item.img}" alt="${item.id}">`:`<div class="temo">${item.e}</div>`;
-  t.innerHTML=`${media}<div class="tname">${item.id}</div><button class="spk" title="Play the sound">🔊</button><button class="x" title="Pop this off the screen">✖</button>`;
-  tiles.appendChild(t);
-  t.querySelector('.spk').onclick=ev=>tapSpeaker(item.id,ev.currentTarget);
-  t.querySelector('.x').onclick=()=>removeTile(item.id);
-  refreshAddButtons();
-}
-function removeTile(id){
-  const t=tiles.querySelector(`[data-id="${id}"]`);
-  if(!t)return;
-  if(visibleIds().length<=2){
-    sndWrong();t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');
-    popup('Keep at least two! 🙅');return;
-  }
-  sndPop();t.classList.add('leaving');
-  setTimeout(()=>{t.remove();refreshAddButtons()},270);
-}
-function refreshAddButtons(){
-  // always clickable; the badge flips to '−' when the whole group is on
-  // screen (pressing it then pops them all off)
-  const vis=visibleIds();
-  [['addV',VEHICLES],['addA',ANIMALS],['addO',OTHERS]].forEach(([bid,list])=>{
-    $(bid).querySelector('.plus').textContent=list.every(x=>vis.includes(x.id))?'−':'+';
-  });
-}
-function toggleGroup(list){
-  const vis=visibleIds();
-  const on=list.filter(x=>vis.includes(x.id));
-  const off=list.filter(x=>!vis.includes(x.id));
-  if(on.length&&!off.length){
-    // whole group on screen → pop them ALL off (but keep ≥2 tiles total)
-    const removeCount=Math.min(on.length,Math.max(0,vis.length-2));
-    on.slice(0,removeCount).forEach((x,i)=>setTimeout(()=>{
-      const t=tiles.querySelector(`[data-id="${x.id}"]`);
-      if(t){sndPop();t.classList.add('leaving');setTimeout(()=>{t.remove();refreshAddButtons()},270)}
-    },i*90));
-    return;
-  }
-  // some (or none) on screen → pop the missing ones on, one by one
-  off.forEach((x,i)=>setTimeout(()=>addTile(x),i*110));
-}
-$('addV').onclick=()=>toggleGroup(VEHICLES);
-$('addA').onclick=()=>toggleGroup(ANIMALS);
-$('addO').onclick=()=>toggleGroup(OTHERS);
-
-/* ============ SPEAKERS ============ */
-let lastSpkBtn=null,playingEl=null;
-function stopPulse(){if(lastSpkBtn){lastSpkBtn.classList.remove('playing')}lastSpkBtn=null}
-function tapSpeaker(id,btn){
-  initAudio();
-  if(phase!=='listen'){
-    sndWrong();
-    const t=btn.closest('.tile');
-    t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');
-    return;
-  }
-  stopPulse();
-  if(playingEl){playingEl.pause();playingEl.currentTime=0}
-  const slot=playSound(id);
-  playingEl=slot?slot.el:null;
-  btn.classList.add('playing');lastSpkBtn=btn;
-  if(playingEl){playingEl.onended=()=>{btn.classList.remove('playing');if(lastSpkBtn===btn)lastSpkBtn=null}}
-  playedId=id;
-  const item=byId(id);
-  const first=!pickMap['asked:'+round+':'+id];
-  pickMap['asked:'+round+':'+id]=true;
-  setPrompt(first
-    ?'🙈 Guess! "Is it '+item.dn+'?" — 🔁 tap 🔊 to hear it again (same sound!)'
-    :'🔁 Same sound! 🙈 Keep guessing — or press the green button!');
-  guessBtn.classList.remove('wait');
-  sndPop();
-}
+function hideBanner(){banner.style.display='none';banner.className='banner'}
 
 /* ============ FLOW ============
-   show question -> listen & guess -> dialogue -> next round   */
+   guess -> correct (fanfare, replay sound, countdown) -> dialogue -> next */
 function newRound(){
   round++;
-  playedId=null;stopPulse();if(playingEl){playingEl.pause()}
-  for(const k in pickMap)delete pickMap[k];
-  rc.textContent='Round '+round;
-  tiles.querySelectorAll('.tile').forEach(t=>t.classList.remove('won','locked'));
-  hideBanner();hideBtn();
-  guessBtn.classList.add('hide');guessBtn.classList.add('wait');
-  phase='idle';
-  setPrompt('🙈 Blindfold one kid! The helper watches the screen.');
-  setBtn('Show the Question ❓',phaseQuestion);
-  refreshAddButtons();
+  cur=DBG_SND&&round===1?SOUNDS.find(s=>s.id===DBG_SND)||pickSound():pickSound();
+  rc.textContent='Sound '+round;
+  // mystery picture
+  pic.textContent='👂';pic.className='big mystery';pname.textContent='';
+  opts.innerHTML='';hideBanner();hideBtn();
+  listenBtn.style.display='flex';
+  stopBtn.style.display='flex';
+  phase='guess';locked=false;
+  setPrompt('🔊 Listen! What can you hear? Ask: "Is it a …?"');
+  buildChoices();
+  playCur();
 }
-function phaseQuestion(){
-  phase='listen';sndReveal();
-  solidBanner('❓ What can you hear? ❓','bigquestion');
-  hideBtn();                                            // no Next — straight to listening
-  tiles.querySelectorAll('.tile').forEach(t=>t.classList.remove('locked'));
-  guessBtn.classList.remove('hide');guessBtn.classList.add('wait');   // grayed until a speaker is tapped
-  setPrompt('🔁 Everyone asks the blindfolded kid: "What can you hear?" — then 👆 the helper taps a speaker!');
+function buildChoices(){
+  const pool=activePool();
+  distractors=pool.filter(s=>s.id!==cur.id).sort(()=>Math.random()-.5).slice(0,3);
+  const four=[cur,...distractors].sort(()=>Math.random()-.5);
+  opts.innerHTML=four.map(s=>`<button class="opt" data-id="${s.id}">${s.id}</button>`).join('');
+  opts.querySelectorAll('.opt').forEach(el=>el.onclick=()=>tap(el));
+}
+function tap(el){
+  if(locked||phase!=='guess')return;
+  if(el.dataset.id===cur.id)onCorrect(el);else{
+    sndWrong();el.classList.add('wrong');
+    setTimeout(()=>el.classList.remove('wrong'),600);
+  }
+}
+function onCorrect(el){
+  locked=true;phase='correct';
+  sndCorrect();sndCheer();
+  el.classList.add('correct');
+  opts.querySelectorAll('.opt').forEach(o=>{if(o!==el)o.classList.add('dim');o.onclick=null});
+  const r=el.getBoundingClientRect();
+  boom(r.left+r.width/2,r.top+r.height/2,140);
+  popup(['🎉 YES!','⭐ Wonderful!','👂 Great ears!','🏆 Amazing!'][~~(Math.random()*4)]);
+  // reveal picture + word
+  if(cur.img){pic.innerHTML=`<img class="big" src="${cur.img}" alt="${cur.id}">`}
+  else{pic.textContent=cur.e;pic.className='big'}
+  pic.classList.remove('mystery');
+  pname.textContent=cur.id;
+  listenBtn.style.display='none';
+  stopBtn.style.display='none';
+  setPrompt('🔁 Say it: "It\'s '+cur.dn+'!"');
+  setTimeout(()=>{                    // sound plays once more after the fanfare
+    playCur();
+    setTimeout(startCountdown,900);
+  },1300);
+}
+function startCountdown(){
+  phase='countdown';
+  let n=3;
+  (function tick(){
+    count.textContent=n;count.className='count';void count.offsetWidth;
+    count.className='count show';sndCount();
+    if(n>1){n--;setTimeout(tick,900)}
+    else setTimeout(()=>{
+      count.className='count';
+      setBtn('Reveal the Dialogue 👀',phaseDialogue);
+      setPrompt('🗣️ Get ready to say the dialogue!');
+    },950);
+  })();
 }
 function phaseDialogue(){
-  if(!playedId){
-    sndWrong();
-    guessBtn.classList.remove('wait');void guessBtn.offsetWidth;
-    popup('Play a sound first! 🔊');return;
+  phase='dialogue';sndReveal();
+  const lines=[];
+  if(showQ.v)lines.push('— What can you hear?');
+  if(hardDlg.v){
+    const wrong=distractors.length?distractors[~~(Math.random()*distractors.length)]:null;
+    if(wrong)lines.push('— Is it '+wrong.dn+'?','— No, it\'s not!');
   }
-  phase='dialogue';sndReveal();stopPulse();
-  guessBtn.classList.add('hide');
-  const right=byId(playedId);
-  const wrongs=visibleIds().filter(i=>i!==playedId);
-  const wrong=wrongs.length?byId(wrongs[~~(Math.random()*wrongs.length)]):null;
-  const lines=['— What can you hear?'];
-  if(wrong)lines.push('— Is it '+wrong.dn+'?','— No, it\'s not.');
-  lines.push('— Is it '+right.dn+'?','— Yes, it is! 🎉');
-  solidBanner(lines.map((l,i)=>`<div class="row" style="animation-delay:${i*.22}s">${l}</div>`).join(''));
-  tiles.querySelectorAll('.tile').forEach(t=>t.classList.toggle('won',t.dataset.id===playedId));
-  setTimeout(()=>playSound(playedId),900);            // hear it one last time
-  setPrompt('🔁 Everyone say it! Then swap the blindfold and press Next!');
-  sndCorrect();sndCheer();
-  const t=tiles.querySelector(`[data-id="${playedId}"]`);
-  if(t){const r=t.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2,130)}
-  popup(['🎉 Great ears!','🏆 Amazing!','⭐ Wonderful!','👂 You got it!'][~~(Math.random()*4)]);
-  setBtn('Next ▶ 🔊',()=>{sndNext();newRound()},'');
+  lines.push('— Is it '+cur.dn+'?','— Yes, it is.');
+  banner.className='banner solid';banner.style.display='flex';
+  banner.innerHTML=lines.map((l,i)=>`<div class="row" style="animation-delay:${i*.22}s">${l}</div>`).join('');
+  setPrompt('🔁 Everyone say it! Then ask a friend: "What can you hear?"');
+  setBtn('Next ▶ 🔊',()=>{sndNext();newRound()},'green');
 }
-guessBtn.onclick=()=>phaseDialogue();
+
+/* ============ TOGGLES ============ */
+function bindToggle(id,obj,after){
+  const el=$(id);
+  el.classList.toggle('on',obj.v);
+  el.onclick=()=>{obj.v=!obj.v;el.classList.toggle('on',obj.v);if(after)after()};
+}
+bindToggle('tgQ',showQ);
+bindToggle('tgH',hardDlg);
+bindToggle('tgA',incA);
+bindToggle('tgO',incO);
+listenBtn.onclick=()=>{initAudio();playCur()};
+stopBtn.onclick=()=>stopSnd();
 
 /* ============ START ============ */
 function startGame(){
   const ov=$('startOv');if(ov)ov.remove();
   initAudio();
-  VEHICLES.forEach(v=>addTile(v));            // the five U2C7 vehicles
-  loadSound('train');                         // starts fetching — synth is the fallback
-  if(DBG_SND)playedId=DBG_SND;
   newRound();
-  if(DBG_PHASE==='question'){phaseQuestion()}
-  else if(DBG_PHASE==='listen'){phaseQuestion();if(DBG_SND)playSound(DBG_SND)}
-  else if(DBG_PHASE==='dialogue'){phaseQuestion();if(DBG_SND){playedId=DBG_SND;playSound(DBG_SND);phaseDialogue()}}
-  if(qp.get('all')){toggleGroup(ANIMALS);toggleGroup(OTHERS)}   // debug: everything on screen
-  const POP={'animals':'addA','others':'addO','vehicles':'addV'}[qp.get('pop')];
-  if(POP)$(POP).onclick();                                     // debug: simulate a group-button click
+  if(DBG_PHASE==='dialogue'){phaseDialogue()}
+  if(DBG_PHASE==='hard'){hardDlg.v=true;phaseDialogue()}
 }
 $('startOv').addEventListener('click',startGame,{once:true});
 if(DBG_SND||DBG_PHASE)startGame();   // debug/screenshot mode: skip the tap-to-start overlay
@@ -557,9 +428,9 @@ if(DBG_SND||DBG_PHASE)startGame();   // debug/screenshot mode: skip the tap-to-s
 <div class="bts-overlay" id="btsOverlay">
   <div class="bts-card">
     <span class="bts-kicker">GE4 · Unit 2 · Class 7</span>
-    <h1>🙈 Blind Guess</h1>
-    <p class="bts-sub">The sound game with NO picture!</p>
-    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>Press <b>🔊</b> — play the sound <b>without the picture</b>.</li><li>Students guess from the sound alone and say the full sentence.</li><li><b>❓ Reveal</b> the answer — who got it right?</li><li>Perfect as a harder round after “What Can You Hear?”</li></ol></div>
+    <h1>👂 What Can You Hear? 🔊</h1>
+    <p class="bts-sub">Sounds — listen and guess!</p>
+    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>Press <b>🔊 Sound 1</b> — everyone listens… no peeking!</li><li>Students <b>guess what it is</b> and say the full sentence.</li><li><b>❓Q</b> reveals the answer; 📖 <b>long</b> plays a longer version.</li><li><b>🔊 Listen again</b> or ⏹ Stop — 14 sounds in total!</li></ol></div>
     <button class="bts-start" id="btsStart">▶ Start!</button>
   </div>
 </div>
