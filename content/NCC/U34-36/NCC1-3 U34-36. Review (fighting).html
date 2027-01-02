@@ -146,6 +146,14 @@ h1.logo{
 /* ---------- REVIEW / PODIUM ---------- */
 .panelbox{width:min(980px,94vw);background:rgba(255,255,255,.09);border:3px solid rgba(255,255,255,.22);border-radius:26px;padding:24px 30px;margin-top:18px;backdrop-filter:blur(8px);box-shadow:0 14px 40px rgba(0,0,0,.5);}
 .winbanner{font-size:clamp(30px,4.6vw,50px);font-weight:700;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.5),0 0 30px rgba(253,224,71,.55);color:#fde047;animation:logoPulse 1.8s infinite;}
+.winscene{display:flex;justify-content:center;align-items:flex-end;gap:48px;min-height:150px;margin:6px 0 10px;}
+.ws-char{position:relative;height:136px;}
+.ws-char img{height:100%;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));}
+@keyframes crownBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+.ws-crown{position:absolute;top:-30px;left:50%;font-size:38px;animation:crownBob 1.1s ease-in-out infinite;z-index:2;text-shadow:0 3px 6px rgba(0,0,0,.45);}
+.ws-stars{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2;}
+.ws-loser{display:flex;align-items:flex-end;}
+.ws-loser img{height:82%;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) saturate(.75);}
 .revq{background:rgba(0,0,0,.28);border-left:6px solid #a78bfa;border-radius:14px;padding:14px 18px;margin-top:14px;text-align:left;}
 .revq .rp{font-size:18.5px;font-weight:600;line-height:1.35;}
 .revq .ra{color:#4ade80;font-weight:700;margin-top:6px;font-size:16.5px;}
@@ -188,7 +196,7 @@ h1.logo{
   <button class="bigbtn" id="btnToSelect">CHOOSE FIGHTERS! ➜</button>
   <div class="sub" style="margin-top:26px;font-size:15px;max-width:640px;">
     👆 Both players tap their answer on the TV — the fastest correct answer lands a hit!<br>
-    Wrong answer = stunned for 2 seconds. Three lives each — last student standing wins! 🏆
+    Careful: a wrong answer costs <b>−1 ❤️</b> AND stuns you for 2 seconds — no spam-tapping! Four lives each, up to 6 questions — last student standing wins! 🏆
   </div>
 </div>
 
@@ -236,6 +244,7 @@ h1.logo{
 <!-- ============ REVIEW ============ -->
 <div id="screen-review" class="screen hidden">
   <div class="panelbox">
+    <div class="winscene" id="winScene"></div>
     <div class="winbanner" id="winBanner"></div>
     <div class="sub" style="margin-top:8px;">Let's check the questions from this duel! 👀</div>
     <div id="revList"></div>
@@ -717,7 +726,7 @@ const CHAR_IMGS={Ola:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANIAAADcCAYA
 /* ================= CHARACTERS ================= */
 const CHARS={
  Ola:{emoji:'🦫',color:0xf5821f,ability:'⏭️ Time-Out',abilDesc:'⏭️ <b>Time-Out</b>: skip this question — nobody gets hit!',attacks:['tailwhip','bolt','dash']},
- Laki:{emoji:'👽',color:0x4ade80,ability:'❤️ Snack Break',abilDesc:'❤️ <b>Snack Break</b>: get +1 extra life (max 4)!',attacks:['bolt','spin','dash']},
+ Laki:{emoji:'👽',color:0x4ade80,ability:'❤️ Snack Break',abilDesc:'❤️ <b>Snack Break</b>: get +1 extra life (max 5)!',attacks:['bolt','spin','dash']},
  Pili:{emoji:'🐂',color:0x3b82f6,ability:'💥 Sneak Punch',abilDesc:'💥 <b>Sneak Punch</b>: one FREE hit on your opponent!',attacks:['dash','bolt','slam']},
  Lele:{emoji:'🐨',color:0xf9a8d4,ability:'🐌 Slow-Mo',abilDesc:'🐌 <b>Slow-Mo</b>: freeze your opponent for 5 seconds!',attacks:['bolt','spin','tailwhip']},
  Nani:{emoji:'🐱',color:0xd946ef,ability:'🔥 Power Cake',abilDesc:'🔥 <b>Power Cake</b>: your next hit does DOUBLE damage!',attacks:['bolt','slam','dash']}
@@ -788,8 +797,8 @@ function updDuelInfo(){$('duelInfo').textContent='⚔️ Duel '+G.duel+' of '+MA
 $('btnToSelect').onclick=()=>{SFX.click();
  const n1=$('name1').value.trim()||'Player 1',n2=$('name2').value.trim()||'Player 2';
  G.players=[
-  {name:n1,char:null,lives:3,maxLives:3,abilUsed:false,stunUntil:0,jamUntil:0,doubleNext:false,side:0},
-  {name:n2,char:null,lives:3,maxLives:3,abilUsed:false,stunUntil:0,jamUntil:0,doubleNext:false,side:1}];
+  {name:n1,char:null,lives:4,maxLives:4,abilUsed:false,stunUntil:0,jamUntil:0,doubleNext:false,side:0},
+  {name:n2,char:null,lives:4,maxLives:4,abilUsed:false,stunUntil:0,jamUntil:0,doubleNext:false,side:1}];
  buildSelect();show('screen-select');SFX.select();
 };
 let pickTurn=0;
@@ -843,7 +852,7 @@ function showReady(){
 /* ================= FIGHT FLOW ================= */
 function startFight(qdelay){
  G.phase='fight';G.qnum=0;G.duelQs=[];G.lock=false;
- G.players.forEach(p=>{p.lives=3;p.maxLives=3;p.abilUsed=false;p.stunUntil=0;p.jamUntil=0;p.doubleNext=false;p.hits=0;});
+ G.players.forEach(p=>{p.lives=4;p.maxLives=4;p.abilUsed=false;p.stunUntil=0;p.jamUntil=0;p.doubleNext=false;p.hits=0;});
  if(typeof BGS!=='undefined'){
   const bgi=Math.floor(Math.random()*BGS.length);
   $('stage').style.backgroundImage="url('"+BGS[bgi]+"')";
@@ -857,7 +866,17 @@ function startFight(qdelay){
  if(typeof applyStageCFG==='function')applyStageCFG(G.bgc||BGC[0]);
  updHearts();updAbils();
  show('screen-fight');onResize();
+ clearQuestionUI(); // blank slate during the countdown — no leftovers from last duel
  setTimeout(nextQuestion,qdelay||1200);
+}
+function clearQuestionUI(){
+ $('qlabel').textContent='⏳ GET READY…';
+ $('qprompt').textContent='';
+ $('qnum').textContent='';
+ $('qdiff').textContent='';$('qdiff').className='';
+ ['opts1','opts2'].forEach(id=>{$(id).innerHTML='';});
+ $('stun1').textContent='';$('stun2').textContent='';
+ $('timerfill').style.width='100%';
 }
 function updHearts(){
  G.players.forEach((p,i)=>{
@@ -874,6 +893,13 @@ function updAbils(){
 }
 function nextQuestion(){
  if(G.phase!=='fight')return;
+ if(G.qnum>=6){ // max 6 questions per duel — most hearts left wins
+  G.lock=true;clearInterval(G.timerInt);
+  const l0=G.players[0].lives,l1=G.players[1].lives;
+  if(l0===l1){announce('⏰ 6 ROUNDS — DRAW!');setTimeout(()=>endDuel(null,'draw'),1700);}
+  else{const w=l0>l1?0:1;announce('⏰ 6 ROUNDS! MOST ❤️ WINS!');setTimeout(()=>endDuel(w),1700);}
+  return;
+ }
  const diff=nextDiff();
  if(diff===null){endDuel(null);return;}
  const q=drawQ(diff);
@@ -937,6 +963,14 @@ function answer(side,oi){
   markOpt(side,oi,'miss');
   SFX.wrong();
   const p=G.players[side];
+  p.lives=Math.max(0,p.lives-1);updHearts(); // wrong answer costs a life — no spam-tapping!
+  hurtFx(side);
+  if(p.lives<=0){ // answered yourself to death…
+   G.lock=true;clearInterval(G.timerInt);
+   playKO(side);SFX.ko();announce('💀 K.O.!');
+   setTimeout(()=>{if(G.phase==='fight')endDuel(1-side);},2200);
+   return;
+  }
   p.stunUntil=performance.now()+2000;
   $('panel'+(side+1)).classList.add('wrong');
   $('stun'+(side+1)).textContent='😵 stunned…';
@@ -1016,7 +1050,7 @@ function useAbil(side){
   G.lock=true;clearInterval(G.timerInt);
   setTimeout(()=>{if(G.phase==='fight')nextQuestion();},1200);
  }else if(cn==='Laki'){ // heal
-  p.lives=Math.min(4,p.lives+1);
+  p.lives=Math.min(5,p.lives+1);
   if(p.lives>p.maxLives)p.maxLives=p.lives;
   SFX.heal();announce('❤️ +1 LIFE!');updHearts();
   healFx(side);
@@ -1065,6 +1099,7 @@ function doAttack(att,vic,dmg,isFree){
 }
 function endDuel(winnerSide,reason){
  G.phase='review';clearInterval(G.timerInt);
+ buildWinScene(winnerSide,reason);
  if(winnerSide!==null){
   const w=G.players[winnerSide];
   G.wins[w.name]=(G.wins[w.name]||0)+1;
@@ -1079,6 +1114,14 @@ function endDuel(winnerSide,reason){
  show('screen-review');
  if(G.duel<MAXDUELS){$('btnNextDuel').classList.remove('hidden');$('btnPodium').classList.remove('hidden');}
  else{$('btnNextDuel').classList.add('hidden');$('btnPodium').classList.remove('hidden');}
+}
+function buildWinScene(winnerSide,reason){
+ const sc=$('winScene');
+ const lying=p=>'<div class="ws-char ws-loser"><div class="ws-stars">💫</div><img src="'+frameFor(p.char,'hurt')+'" alt="'+p.char+'"></div>';
+ if(reason==='draw'){sc.innerHTML=lying(G.players[0])+lying(G.players[1]);return;}
+ if(winnerSide===null){sc.innerHTML=G.players.map(p=>'<div class="ws-char"><img src="'+frameFor(p.char,'idle')+'" alt="'+p.char+'"></div>').join('');return;}
+ const w=G.players[winnerSide],l=G.players[1-winnerSide];
+ sc.innerHTML='<div class="ws-char"><div class="ws-crown">👑</div><img src="'+frameFor(w.char,'win')+'" alt="'+w.char+'"></div>'+lying(l);
 }
 function buildReview(){
  const list=$('revList');list.innerHTML='';
