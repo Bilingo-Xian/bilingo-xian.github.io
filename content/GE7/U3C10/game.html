@@ -131,7 +131,7 @@ h1,h2,.baloo{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
   <div class="title">Festival Talk</div>
   <div class="stars" id="stars"></div>
   <div class="qstrip">
-    <div><span class="A who">A: </span>What <span id="qWill1">will</span> you do <span class="blank" id="bT">&nbsp;</span>?</div>
+    <div><span class="A who">A: </span>What <span id="qWill1">will you</span> do <span class="blank" id="bT">&nbsp;</span>?</div>
     <div><span class="B who">B: </span><span id="qWill2">I will</span> <span class="blank" id="bA">&nbsp;</span>.</div>
   </div>
   <div class="cards">
@@ -191,6 +191,8 @@ const ACTS=[
 ];
 
 let tIdx=0,aIdx=4,useWill=true,spinning=false,round=0,shownT=false,shownA=false,timers=[];
+const ICON_CACHE={};
+[...TIMES.map(t=>t.icon),...ACTS.map(a=>a.icon)].forEach(u=>{const i=new Image();i.src=u;ICON_CACHE[u]=i;});
 
 function startGame(){show('gameScreen');mix()}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
@@ -210,9 +212,11 @@ function mix(){
   document.getElementById('mixBtn').disabled=true;
   document.getElementById('bT').classList.remove('fill');
   document.getElementById('bA').classList.remove('fill');
-  const fT=0|Math.random()*TIMES.length, fA=0|Math.random()*ACTS.length;
+  let fT=0|Math.random()*TIMES.length, fA=0|Math.random()*ACTS.length;
+  while(fT===tIdx)fT=0|Math.random()*TIMES.length;
+  while(fA===aIdx)fA=0|Math.random()*ACTS.length;
   useWill=Math.random()<.5;
-  document.getElementById('qWill1').textContent=useWill?'will':'are you going to';
+  document.getElementById('qWill1').textContent=useWill?'will you':'are you going to';
   document.getElementById('qWill2').textContent=useWill?'I will':"I'm going to";
   // hide the words during spin
   document.getElementById('wT').classList.remove('show');
