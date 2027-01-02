@@ -124,6 +124,20 @@ h1 {
   transform: scale(1) !important;
   animation: pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.emoji-group.found::after {
+  content: '✓';
+  position: absolute;
+  top: -10px; right: -14px;
+  background: #4caf50;
+  color: white;
+  border-radius: 50%;
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(76,175,80,0.6);
+  animation: pop-in 0.4s 0.2s both;
+}
 
 /* Timer */
 .timer-area {
@@ -207,17 +221,9 @@ h1 {
   pointer-events: none;
 }
 .qline.shake-line { animation: mega-shake 0.7s; }
-.q-emoji {
-  font-size: 1.5rem;
-  min-width: 76px;
-  text-align: center;
-  line-height: 1.1;
-  word-break: break-all;
-  flex-shrink: 0;
-}
 .q-opts {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   flex: 1;
 }
@@ -340,7 +346,6 @@ h1 {
   .emoji-group { font-size: 1.7rem; }
   h1 { font-size: 1.2rem; }
   .quiz { height: 468px; }
-  .q-emoji { font-size: 1.2rem; min-width: 56px; }
   .option { font-size: 0.8rem; padding: 8px 4px; }
   .timer { font-size: 2rem; }
 }
@@ -348,8 +353,7 @@ h1 {
   .kitchen { height: 310px; }
   .emoji-group { font-size: 1.4rem; }
   .q-opts { grid-template-columns: 1fr 1fr; }
-}
-</style>
+}</style>
 </head>
 <body>
 
@@ -591,10 +595,7 @@ function startGame() {
 function hideKitchen() {
   document.getElementById('timer').style.display = 'none';
   document.getElementById('kitchen').classList.add('kitchen-hidden');
-  setTimeout(() => {
-    document.getElementById('kitchen').style.display = 'none';
-    buildQuiz();
-  }, 600);
+  setTimeout(buildQuiz, 600);
 }
 
 function buildQuiz() {
@@ -616,10 +617,6 @@ function buildQuiz() {
     line.className = 'qline';
     line.dataset.id = it.id;
 
-    const em = document.createElement('div');
-    em.className = 'q-emoji';
-    em.textContent = it.emoji.repeat(Math.min(it.n, 6));
-
     const grid = document.createElement('div');
     grid.className = 'q-opts';
     opts.forEach(opt => {
@@ -630,7 +627,6 @@ function buildQuiz() {
       grid.appendChild(btn);
     });
 
-    line.appendChild(em);
     line.appendChild(grid);
     quiz.appendChild(line);
   });
@@ -668,6 +664,10 @@ function handleChoice(line, btn, opt, it, e) {
     solvedCount++;
     updateProgress();
 
+    /* pop the item back onto the shelf */
+    const itemEl = document.getElementById('item-' + it.id);
+    if (itemEl) itemEl.classList.add('found');
+
     setTimeout(() => {
       line.classList.add('solved');
       setTimeout(() => { line.style.display = 'none'; }, 500);
@@ -675,9 +675,6 @@ function handleChoice(line, btn, opt, it, e) {
 
     if (solvedCount >= ITEMS.length) {
       setTimeout(() => {
-        document.getElementById('kitchen').style.display = 'block';
-        document.getElementById('kitchen').classList.remove('kitchen-hidden');
-        document.querySelectorAll('.emoji-group').forEach(el => el.classList.add('found'));
         document.getElementById('winMsg').style.display = 'block';
         document.getElementById('winMsg').textContent = '🎉 Amazing! You remembered everything! 🎉';
         document.getElementById('resetBtn').style.display = 'inline-block';
