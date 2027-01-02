@@ -217,9 +217,10 @@ h1{font-size:clamp(1.1em,3.4vw,1.8em);text-shadow:2px 2px 8px rgba(0,0,0,.3)}
    resort for the weakest students).
 
    TWO MODES (toggle 🔁 review up top):
-   - main: 11 rounds — each vegetable once alone (=> "a …") and once
-     as 2–10 runtime copies of the same picture (=> "some …s");
-     beans only ever appear as a pile (=> always "some beans").
+   - main: 12 rounds — each vegetable once alone (=> "a …") and once
+     as 2–10 runtime copies of the same picture (=> "some …s").
+     The solo bean uses its own single-seed picture (bean-one.webp) so
+     "a bean" shows ONE bean, while "some beans" shows the bean pods.
      The choice is A vs SOME + plural — the noun is a given.
    - review: the SAME vegetables, old structure from U4C14:
      "What vegetable do you like?" — boxes are 😋/🤢, the kid's
@@ -230,14 +231,14 @@ h1{font-size:clamp(1.1em,3.4vw,1.8em);text-shadow:2px 2px 8px rgba(0,0,0,.3)}
 const VEG=[
   {id:'carrot',   s:'carrot',    p:'carrots'},
   {id:'cabbage',  s:'cabbage',   p:'cabbages'},
-  {id:'bean',     s:'bean',      p:'beans', alwaysSome:true},
+  {id:'bean',     s:'bean',      p:'beans', soloImg:'bean-one'},
   {id:'cucumber', s:'cucumber',  p:'cucumbers'},
   {id:'potato',   s:'potato',    p:'potatoes'},
   {id:'tomato',   s:'tomato',    p:'tomatoes'}
 ];
-/* beans are always "some beans" — never a solo "a bean" round */
-const VEG_ROUNDS=VEG.flatMap(v=>v.alwaysSome?[{veg:v,many:true}]:[{veg:v,many:false},{veg:v,many:true}]);
-VEG.forEach(v=>{const i=new Image();i.src='assets/'+v.id+'.webp'});   // preload (tiny!)
+const VEG_ROUNDS=VEG.flatMap(v=>[{veg:v,many:false},{veg:v,many:true}]);
+VEG.forEach(v=>{const i=new Image();i.src='assets/'+v.id+'.webp';   // preload (tiny!)
+  if(v.soloImg){const s=new Image();s.src='assets/'+v.soloImg+'.webp'}});
 
 const qp=new URLSearchParams(location.search);
 const DBG_PIC=qp.get('pic');        // debug: force this vegetable id
@@ -361,7 +362,7 @@ function fillVeg(v,many){
   const n=many?2+~~(Math.random()*9):1;
   for(let i=0;i<n;i++){
     const im=document.createElement('img');
-    im.src='assets/'+v.id+'.webp';im.alt=v.id;
+    im.src='assets/'+((!many&&v.soloImg)||v.id)+'.webp';im.alt=v.id;
     if(n===1){
       im.style.width='74%';im.style.left='13%';im.style.top='13%';im.style.zIndex=1;
     }else{
@@ -634,7 +635,7 @@ if(DBG_PIC||DBG_PHASE)startGame();   // debug/screenshot mode: skip the tap-to-s
     <span class="bts-kicker">GE4 · Unit 4 · Class 15</span>
     <h1>🥕 Veggie Market 🍅</h1>
     <p class="bts-sub">a / some — one veggie or many?</p>
-    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>Look at the picture — <b>one veggie or many?</b></li><li>👆 <b>Tap the correct side</b> and say the full sentence: “It's a carrot!” / “They're some peas!”</li><li>Reveal to check, then on to the next one.</li><li>🔁 <b>Review</b> rounds up the tricky ones — all the veggies!</li></ol></div>
+    <div class="bts-howto"><h2>🎮 HOW TO PLAY</h2><ol><li>Look at the picture — <b>one veggie or many?</b></li><li>👆 <b>Tap the correct side</b> and say the full sentence: “It's a carrot!” / “They're some peas!”</li><li>Reveal to check, then on to the next one.</li><li>🔁 <b>Review</b> rounds up the tricky ones — 12 veggies!</li></ol></div>
     <button class="bts-start" id="btsStart">▶ Start!</button>
   </div>
 </div>
